@@ -74,7 +74,7 @@ int main() {
   for (auto& h : honeys) {
     float inflight = 3.0f;   // pro Hobbock gelernt, gilt für alle Gläser
     for (float nom : classes) {
-      fill::Core core; core.p.nominal_g = nom; core.p.overfill_g = 1.0f; core.p.inflight_g = inflight;
+      fill::Core core; core.p.nominal_g = nom; core.p.overfill_g = 1.0f; core.p.inflight_g = inflight; core.p.tareExpected_g = glassTare;
       printf("\n%-9s %4.0f g: ", h.name, nom);
       float sumAbs = 0, worst = 0, sumTime = 0; int under = 0;
       const int GL = 12;
@@ -115,6 +115,22 @@ int main() {
       if (under) failures++;
     }
   }
-  printf("\n\nKombinationen mit Unterfuellung: %d\n", failures);
+  // ---- Sicherheitstests: darf NICHT automatisch starten ----
+  auto noAutostart = [&](const char* name, float startGross, float expected, bool emptyFirst) {
+    fill::Core c; c.p.nominal_g = 500; c.p.tareExpected_g = expected; c.reset();
+    fill::Result r; bool opened = false;
+    for (int i = 0; i < 800; i++) {          // 10 s bei 80 SPS
+      float g = (emptyFirst && i < 40) ? 0 : startGross;
+      fill::Inputs in{}; in.t_ms = i * 12 + 1; in.gross = g; in.grossFast = g; in.flow = 0; in.stable = true;
+      in.scaleOk = in.powerOk = in.bufferReady = true;
+      if (c.step(in, r) > 0) opened = true;
+    }
+    printf("\nTest %-48s %s", name, opened ? "FEHLER: Hahn geoeffnet" : "ok");
+    if (opened) failures++;
+  };
+  noAutostart("volles Glas nach Neustart (kein leerer Teller)", 710, 210, false);
+  noAutostart("nicht eingelerntes Glas", 210, 0, true);
+  noAutostart("volles eingelerntes Glas auf leeren Teller", 710, 210, true);
+  printf("\n\nKombinationen mit Unterfuellung / fehlgeschlagene Tests: %d\n", failures);
   return failures ? 1 : 0;
 }

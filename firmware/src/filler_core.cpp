@@ -28,13 +28,16 @@ const char* errText(Err e) {
     case Err::GlassRemoved: return "Glas w\xC3\xA4hrend des F\xC3\xBCllens entfernt";
     case Err::Scale:        return "Waage antwortet nicht";
     case Err::Power:        return "Netzausfall \xE2\x80\x93 Hahn geschlossen";
+    case Err::Underfill:    return "Unterf\xC3\xBCllt \xE2\x80\x93 Glas pr\xC3\xBC" "fen";
   }
   return "";
 }
 
 void Core::reset() {
   st = State::Idle; err = Err::None; out = 0; integ = 0; nTopup = 0;
-  waitBuf = mismatch = autoBlocked = false;
+  waitBuf = mismatch = false;
+  autoBlocked = true;    // nach Reset/Neustart nie automatisch starten: erst leerer Teller
+  sawEmpty = false;
 }
 
 float Core::step(const Inputs& in, Result& res) {
@@ -63,6 +66,7 @@ float Core::step(const Inputs& in, Result& res) {
     // ------------------------------------------------------------------
     case State::Idle:
       out = 0;
+      if (in.gross < 10.0f) sawEmpty = true;
       if (in.gross > 15.0f && in.stable) {
         tare = in.gross;
         mismatch = false;
@@ -70,7 +74,10 @@ float Core::step(const Inputs& in, Result& res) {
           float tol = fmaxf(8.0f, 0.06f * p.tareExpected_g);
           mismatch = fabsf(in.gross - p.tareExpected_g) > tol;
         }
-        autoBlocked = false;
+        // Autostart nur, wenn vorher der Teller leer war UND das Glas eingelernt ist
+        // (sonst könnte ein volles Glas ein zweites Mal befüllt werden)
+        autoBlocked = !sawEmpty || p.tareExpected_g <= 0;
+        sawEmpty = false;
         enter(mismatch ? State::GlassCheck : State::Ready, t);
       }
       break;
@@ -86,7 +93,7 @@ float Core::step(const Inputs& in, Result& res) {
     // ------------------------------------------------------------------
     case State::Ready:
       out = 0;
-      if (in.gross < 10.0f) { enter(State::Idle, t); break; }
+      if (in.gross < 10.0f) { sawEmpty = true; enter(State::Idle, t); break; }
       if (in.stable && fabsf(in.gross - tare) > 2.0f) { tare = in.gross; tState = t; }  // Deckel/Glas getauscht
       ready_start: {
         bool want = in.cmdStart ||
@@ -95,15 +102,15 @@ float Core::step(const Inputs& in, Result& res) {
         if (!in.bufferReady) { waitBuf = true; break; }
         if (in.stable) tare = in.gross;
         netG = in.grossFast - tare;
-        tFill = tPhase = t; integ = p.startPct; lastFlow = 0; nTopup = 0;
+        tFill = tPhase = t; integ = p.startPct; lastFlow = 0; nTopup = 0; elapsedBeforePause = 0;
         enter(State::Filling, t);
       }
       break;
 
     // ------------------------------------------------------------------
     case State::Filling: {
-      if (in.cmdStop) { out = 0; enter(State::Paused, t); break; }
-      if (netG > p.nominal_g * 1.10f + 20.0f) { fail(Err::Overfill, t); break; }
+      if (in.cmdStop) { out = 0; elapsedBeforePause = t - tFill; enter(State::Paused, t); break; }
+      if (netG > aim() + fmaxf(5.0f, 0.03f * p.nominal_g)) { fail(Err::Overfill, t); break; }
       if (in.grossFast < tare * 0.5f - 10.0f) { fail(Err::GlassRemoved, t); break; }
       if ((t - tFill) > p.maxFillTime_s * 1000.0f) { fail(Err::Timeout, t); break; }
 
@@ -139,7 +146,7 @@ float Core::step(const Inputs& in, Result& res) {
       if (in.grossFast < tare * 0.5f - 10.0f) { fail(Err::GlassRemoved, t); break; }
       if (in.cmdStart) {
         if (!in.bufferReady) { waitBuf = true; break; }
-        tPhase = t; tFill = t; integ = p.startPct;
+        tPhase = t; tFill = t - elapsedBeforePause; integ = p.startPct;   // Füllzeit läuft weiter
         enter(State::Filling, t);
       }
       break;
@@ -149,9 +156,10 @@ float Core::step(const Inputs& in, Result& res) {
       out = 0;
       if (((t - tState) > 700 && in.stable) || (t - tState) > 4000) {
         const float net = in.gross - tare;
-        if (net < p.nominal_g && nTopup < 3) {          // zu wenig -> nachfüllen
-          nTopup++;
-          enter(State::Topup, t);
+        if (net < p.nominal_g) {                        // zu wenig
+          if (nTopup < 3) { nTopup++; enter(State::Topup, t); break; }
+          finalNet = net;
+          fail(Err::Underfill, t);                      // nie als "fertig" zählen
           break;
         }
         finalNet = net;
@@ -171,8 +179,9 @@ float Core::step(const Inputs& in, Result& res) {
 
     // ------------------------------------------------------------------
     case State::Topup: {
-      if (in.cmdStop) { out = 0; enter(State::Paused, t); break; }
+      if (in.cmdStop) { out = 0; elapsedBeforePause = t - tFill; enter(State::Paused, t); break; }
       if (in.grossFast < tare * 0.5f - 10.0f) { fail(Err::GlassRemoved, t); break; }
+      if (netG > aim() + fmaxf(5.0f, 0.03f * p.nominal_g)) { fail(Err::Overfill, t); break; }
       const float lead = 0.25f * p.inflight_g + 0.2f;
       if (netG >= aim() - lead || (t - tState) > 8000) { out = 0; enter(State::Settling, t); break; }
       out = p.topupPct;

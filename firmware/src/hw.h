@@ -31,7 +31,8 @@ namespace Valve {
   void  begin();                // PWM erst hier aktiv -> sofort ZU
   void  set(float pct);         // 0 = zu, 100 = ganz auf (Totzone wird linearisiert)
   void  close();
-  void  setRawUs(uint16_t us);  // nur Einrichtung
+  void  setRawUs(uint16_t us);  // nur Einrichtung (bleibt bis set()/close())
+  bool  enabled();              // Servo-Pulse aktiv (Hahn eingerichtet)
   float pct();
   bool  isClosed();
   void  update();               // Rampenbegrenzung, ca. alle 1 ms

@@ -30,6 +30,7 @@ const lv_color_t C_ERR    = lv_color_hex(0xE5483A);
 const char* MID = "  \xE2\x80\xA2  ";   // " • "
 
 lv_timer_t* pageTimer = nullptr;
+lv_timer_t* oneShot = nullptr;    // verzögerte Aktion der aktuellen Seite
 typedef void (*PageFn)();
 
 // --------------------------------------------------------------- Helfer -----
@@ -72,6 +73,7 @@ void btnAccent(lv_obj_t* b, bool accent) {
 
 lv_obj_t* newScreen() {
   if (pageTimer) { lv_timer_del(pageTimer); pageTimer = nullptr; }
+  if (oneShot)   { lv_timer_del(oneShot);   oneShot = nullptr; }
   lv_obj_t* s = lv_obj_create(nullptr);
   lv_obj_set_style_bg_color(s, C_BG, 0);
   lv_obj_clear_flag(s, LV_OBJ_FLAG_SCROLLABLE);
@@ -338,7 +340,9 @@ void mainTick(lv_timer_t*) {
 
   // Hinweiszeile – wichtigste Meldung zuerst
   bool unlearned = selProfile().tare_g <= 0;
-  if (!s.mainOk) {
+  if (!s.valveReady) {
+    setBanner("! Hahn nicht eingerichtet \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Hahn einrichten", C_WARN, lv_color_hex(0x1A1408));
+  } else if (!s.mainOk) {
     setBanner("Netzausfall \xE2\x80\x93 Hahn geschlossen", C_ERR, C_TEXT);
   } else if (s.err != fill::Err::None) {
     snprintf(b, sizeof b, "%s \xE2\x80\x93 Quittieren", fill::errText(s.err));
@@ -352,7 +356,7 @@ void mainTick(lv_timer_t*) {
   } else if (s.state == fill::State::GlassCheck) {
     setBanner("! Glas passt nicht oder ist nicht leer \xE2\x80\x93 Start = trotzdem", C_WARN, lv_color_hex(0x1A1408));
   } else if (unlearned && (s.state == fill::State::Idle || s.state == fill::State::Ready)) {
-    setBanner("! Glas nicht eingelernt \xE2\x80\x93 wird einzeln tariert", C_PANEL2, C_WARN);
+    setBanner("! Glas nicht eingelernt \xE2\x80\x93 einzeln tariert, Start von Hand", C_PANEL2, C_WARN);
   } else if (s.state == fill::State::Done) {
     fmtNum(n1, sizeof n1, s.lastFinal, 1);
     snprintf(b, sizeof b, "Fertig: %s g \xE2\x80\x93 Glas abnehmen", n1);
@@ -483,10 +487,11 @@ void showSelect(PageFn back) {
 //  Menü
 // ============================================================================
 void toMain(lv_event_t*) { Ctl::send(Ctl::Cmd::ExitService); showMain(); }
-void toMenu(lv_event_t*) { Ctl::send(Ctl::Cmd::ExitService); showMenu(); }
+void toMenu(lv_event_t*) { showMenu(); }   // im Menü bleibt die Regelung gesperrt
 void menuEvt(lv_event_t* e) { ((PageFn)lv_event_get_user_data(e))(); }
 
 void showMenu() {
+  Ctl::send(Ctl::Cmd::EnterService);   // Menü offen = kein Autostart, Hahn zu
   lv_obj_t* scr = newScreen();
   lv_obj_t* body = pageWithBody(scr, "Men\xC3\xBC", toMain);
   lv_obj_set_flex_flow(body, LV_FLEX_FLOW_ROW_WRAP);
@@ -761,7 +766,8 @@ void genBrightEvt(lv_event_t* e) {
 void genFactoryEvt(lv_event_t* e) {
   if (millis() - factoryArmed < 4000) {
     resetSettingsDefaults(); resetGlassDefaults(); saveSettings(); saveGlass();
-    ESP.restart();
+    Ctl::send(Ctl::Cmd::Restart);
+    return;
   }
   factoryArmed = millis();
   btnText(lv_event_get_target(e), "Nochmal dr\xC3\xBC" "cken = alles l\xC3\xB6schen");
@@ -821,7 +827,13 @@ void updTick(lv_timer_t*) {
   lv_label_set_text(U.err, Ota::lastError().c_str());
 }
 void updGo(lv_timer_t* t) {
-  lv_timer_del(t);
+  lv_timer_del(t); oneShot = nullptr;
+  if (Ctl::status().mode != Ctl::Mode::Update) {     // Regelung hat abgelehnt
+    U.started = false;
+    lv_label_set_text(U.state, "Nicht m\xC3\xB6glich \xE2\x80\x93 Glas abnehmen und erneut versuchen");
+    btnText(U.startBtn, "Update starten");
+    return;
+  }
   Ota::start();     // blockiert bis zu 15 s beim Verbinden
   updTick(nullptr);
 }
@@ -833,14 +845,14 @@ void updStartEvt(lv_event_t*) {
   U.started = true;
   lv_label_set_text(U.state, "Verbinde \xE2\x80\xA6 (bis 15 s)");
   btnText(U.startBtn, "Abbrechen = Neustart");
-  lv_timer_create(updGo, 200, nullptr);   // erst zeichnen, dann verbinden
+  oneShot = lv_timer_create(updGo, 300, nullptr);   // erst zeichnen, dann verbinden
 }
 void updCancelOrStart(lv_event_t* e) {
-  if (U.started) { ESP.restart(); return; }
+  if (U.started) { Ctl::send(Ctl::Cmd::Restart); return; }
   updStartEvt(e);
 }
 void updBack(lv_event_t*) {
-  if (U.started) { ESP.restart(); return; }
+  if (U.started) { Ctl::send(Ctl::Cmd::Restart); return; }
   WiFi.mode(WIFI_OFF);
   showMenu();
 }
@@ -903,7 +915,7 @@ void wifiHotspotEvt(lv_event_t*) { gSet.wifiSsid[0] = 0; gSet.wifiPass[0] = 0; s
 void wifiBack(lv_event_t*) { showUpdate(); }
 void wifiScan(lv_timer_t* t) {
   lv_obj_t* list = (lv_obj_t*)t->user_data;
-  lv_timer_del(t);
+  lv_timer_del(t); oneShot = nullptr;
   lv_obj_clean(list);
   int n = Ota::scan();
   if (n <= 0) lv_list_add_text(list, "Keine Netze gefunden");
@@ -924,7 +936,7 @@ void showWifi() {
   lv_obj_set_style_bg_color(list, C_PANEL, 0);
   lv_list_add_text(list, "Suche Netze \xE2\x80\xA6");
   show(scr);
-  lv_timer_create(wifiScan, 200, list);
+  oneShot = lv_timer_create(wifiScan, 200, list);
 }
 
 // ============================================================================

@@ -70,7 +70,16 @@ namespace Display {
     const size_t n = 480 * BUF_LINES;
     lv_color_t* b1 = (lv_color_t*)heap_caps_malloc(n * sizeof(lv_color_t), MALLOC_CAP_DMA);
     lv_color_t* b2 = (lv_color_t*)heap_caps_malloc(n * sizeof(lv_color_t), MALLOC_CAP_DMA);
-    lv_disp_draw_buf_init(&drawBuf, b1, b2, n);
+    if (!b1 || !b2) {                 // zu wenig DMA-RAM -> kleinere Puffer
+      if (b1) heap_caps_free(b1);
+      if (b2) heap_caps_free(b2);
+      const size_t s = 480 * 20;
+      b1 = (lv_color_t*)heap_caps_malloc(s * sizeof(lv_color_t), MALLOC_CAP_DMA);
+      b2 = (lv_color_t*)heap_caps_malloc(s * sizeof(lv_color_t), MALLOC_CAP_DMA);
+      lv_disp_draw_buf_init(&drawBuf, b1, b2, s);
+    } else {
+      lv_disp_draw_buf_init(&drawBuf, b1, b2, n);
+    }
 
     lv_disp_drv_init(&dispDrv);
     dispDrv.hor_res = 480; dispDrv.ver_res = 320;

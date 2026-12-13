@@ -3,6 +3,7 @@
 #include "storage.h"
 #include <freertos/queue.h>
 #include <esp_task_wdt.h>
+#include <Arduino.h>
 
 namespace Ctl {
 
@@ -52,6 +53,7 @@ namespace {
     bool cmdStart = false, cmdStop = false, cmdAck = false;
     bool paramsDirty = false;
     fill::State lastState = fill::State::Idle;
+    uint32_t svcOpenUntil = 0;     // Service: Hahn höchstens 3 s offen
 
     for (;;) {
       esp_task_wdt_reset();
@@ -81,6 +83,7 @@ namespace {
             if (idleLike() || mode == Mode::Service) { Valve::close(); Scale::zero(); }
             break;
           case Cmd::Calibrate: {
+            Valve::close();
             bool ok = (mode == Mode::Service) && Scale::calibrate(m.a);
             portENTER_CRITICAL(&mux); st.calOk = ok; st.calSeq++; portEXIT_CRITICAL(&mux);
             break;
@@ -109,13 +112,26 @@ namespace {
             break;
           }
           case Cmd::ParamsChanged: paramsDirty = true; break;
-          case Cmd::ServoUs:  if (mode == Mode::Service) Valve::setRawUs((uint16_t)m.a); break;
-          case Cmd::ServoPct: if (mode == Mode::Service && Power::mainOk()) Valve::set(m.a); break;
+          case Cmd::ServoUs:
+            if (mode == Mode::Service && Power::mainOk()) {
+              Valve::setRawUs((uint16_t)m.a);
+              if ((uint16_t)m.a != gSet.servoClosedUs) svcOpenUntil = millis() + 3000;
+              if (!gSet.valveConfigured) { gSet.valveConfigured = true; saveSettings(); }
+            }
+            break;
+          case Cmd::ServoPct:
+            if (mode == Mode::Service && Power::mainOk() && gSet.valveConfigured) {
+              Valve::set(m.a); svcOpenUntil = millis() + 2000;
+            }
+            break;
           case Cmd::EnterService:
-            if (idleLike()) { mode = Mode::Service; Valve::close(); }
+            if (idleLike()) { mode = Mode::Service; Valve::close(); core.reset(); }
             break;
           case Cmd::ExitService:
-            Valve::close(); mode = Mode::Normal; core.reset(); paramsDirty = true;
+            if (mode == Mode::Service) { Valve::close(); mode = Mode::Normal; core.reset(); paramsDirty = true; }
+            break;
+          case Cmd::Restart:
+            Valve::close(); delay(80); ESP.restart();
             break;
           case Cmd::EnterUpdate:
             if (idleLike() || mode == Mode::Service) { Valve::close(); mode = Mode::Update; }
@@ -141,7 +157,7 @@ namespace {
           in.stable = Scale::stable();
           in.scaleOk = Scale::ok();
           in.powerOk = Power::mainOk();
-          in.bufferReady = Power::bufferReady();
+          in.bufferReady = Power::bufferReady() && Valve::enabled();
           in.cmdStart = cmdStart; in.cmdStop = cmdStop; in.cmdAck = cmdAck;
           if (Input::footEvent()) {
             fill::State s = core.state();
@@ -162,9 +178,10 @@ namespace {
       } else if (mode == Mode::Update) {
         Valve::close();
         Input::footEvent();
-      } else {  // Service
+      } else {  // Service / Menü: Regelung gesperrt
         Input::footEvent();
         if (!Power::mainOk()) Valve::close();
+        if (svcOpenUntil && (int32_t)(millis() - svcOpenUntil) > 0) { Valve::close(); svcOpenUntil = 0; }
       }
 
       Valve::update();
@@ -182,6 +199,7 @@ namespace {
       s.mainOk = Power::mainOk(); s.bufferReady = Power::bufferReady();
       s.scaleOk = Scale::ok(); s.stable = Scale::stable();
       s.waitBuffer = core.waitingForBuffer(); s.glassMismatch = core.glassMismatch();
+      s.valveReady = Valve::enabled();
       s.topups = core.topups();
       s.learnN = selProfile().tare_n; s.learnTare = selProfile().tare_g;
       portENTER_CRITICAL(&mux);
@@ -195,6 +213,7 @@ namespace {
 }  // namespace
 
 void begin() {
+  esp_task_wdt_init(3, true);          // hängt der Regel-Task > 3 s -> Neustart
   q = xQueueCreate(16, sizeof(Msg));
   loadParams();
   core.reset();

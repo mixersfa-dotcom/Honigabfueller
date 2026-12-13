@@ -5,7 +5,7 @@
 namespace fill {
 
 enum class State : uint8_t { Idle, GlassCheck, Ready, Filling, Paused, Settling, Topup, Done, Error };
-enum class Err   : uint8_t { None, Overfill, Timeout, GlassRemoved, Scale, Power };
+enum class Err   : uint8_t { None, Overfill, Timeout, GlassRemoved, Scale, Power, Underfill };
 
 struct Params {
   float nominal_g   = 500;   // Nennfüllmenge
@@ -63,7 +63,8 @@ class Core {
   float tare = 0, netG = 0, out = 0, integ = 0, lastFlow = 0, finalNet = 0;
   uint32_t tState = 0, tFill = 0, tLast = 0, tPhase = 0;
   uint8_t nTopup = 0;
-  bool  waitBuf = false, mismatch = false, autoBlocked = false;
+  bool  waitBuf = false, mismatch = false, autoBlocked = true, sawEmpty = false;
+  uint32_t elapsedBeforePause = 0;
   void enter(State s, uint32_t t) { st = s; tState = t; }
   void fail(Err e, uint32_t t) { err = e; out = 0; enter(State::Error, t); }
 };

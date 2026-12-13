@@ -8,8 +8,12 @@
 // ============================================================================
 #include <Arduino.h>
 
+// version.h wird von der CI erzeugt (Tag v1.2.3 -> "1.2.3")
+#if __has_include("version.h")
+#include "version.h"
+#endif
 #ifndef FW_VERSION
-#define FW_VERSION "0.1.0-dev"
+#define FW_VERSION "lokal"
 #endif
 
 // ---------- Display (VSPI) ----------

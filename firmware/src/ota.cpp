@@ -20,6 +20,7 @@ namespace {
   bool      authOk = false;
   uint32_t  restartAt = 0;
   bool      isAp = false;
+  bool      notReady = false;
 
   String json() {
     Ctl::Status s = Ctl::status();
@@ -47,6 +48,7 @@ x.upload.onprogress=function(e){document.getElementById('s').textContent=Math.ro
 x.onload=function(){document.getElementById('s').textContent=x.responseText};x.send(d)}</script></body></html>)HTML";
 
   void handleUpdateDone() {
+    if (notReady) { notReady = false; server.send(409, "text/plain", err); return; }
     if (!authOk) { server.send(401, "text/plain", "Passwort falsch"); return; }
     if (Update.hasError() || ph == Ota::Phase::Failed) {
       server.send(500, "text/plain", "Update fehlgeschlagen: " + err);
@@ -60,10 +62,11 @@ x.onload=function(){document.getElementById('s').textContent=x.responseText};x.s
   void handleUpload() {
     HTTPUpload& up = server.upload();
     if (up.status == UPLOAD_FILE_START) {
+      notReady = false;
       authOk = checkAuth();
       if (!authOk) { ph = Ota::Phase::Failed; err = "Passwort falsch"; return; }
       Ctl::Status s = Ctl::status();
-      if (s.mode != Ctl::Mode::Update) { authOk = false; err = "Gerät nicht im Update-Modus"; return; }
+      if (s.mode != Ctl::Mode::Update) { notReady = true; ph = Ota::Phase::Failed; err = "Ger\xC3\xA4t nicht im Update-Modus"; return; }
       total = server.hasHeader("X-Size") ? server.header("X-Size").toInt() : 0;
       received = 0; prog = 0; err = "";
       ph = Ota::Phase::Receiving;
@@ -141,7 +144,7 @@ namespace Ota {
         udp.endPacket();
       }
     }
-    if (restartAt && (int32_t)(millis() - restartAt) > 0) ESP.restart();
+    if (restartAt && (int32_t)(millis() - restartAt) > 0) Ctl::send(Ctl::Cmd::Restart);
   }
 
   bool active() { return on; }

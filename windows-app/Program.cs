@@ -123,6 +123,7 @@ namespace HonigUpdater
 
         public MainForm()
         {
+            http.DefaultRequestHeaders.ExpectContinue = false;
             Text = "Honigabfüller – Firmware-Update";
             Font = new Font("Segoe UI", 10f);
             ClientSize = new Size(720, 600);

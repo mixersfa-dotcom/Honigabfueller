@@ -4,3 +4,4 @@ windows-app/bin/
 windows-app/obj/
 *.user
 .vscode/
+firmware/src/version.h

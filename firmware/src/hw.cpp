@@ -162,7 +162,7 @@ namespace Scale {
 // ============================================================================
 namespace {
   float targetPct = 0, curPct = 0;
-  bool  valveStarted = false;
+  bool  valveStarted = false, rawMode = false;
   uint32_t lastValveMs = 0;
   const float SLEW_PCT_PER_MS = 0.4f;   // 0 -> 100 % in 250 ms (schließen sofort)
 
@@ -178,21 +178,28 @@ namespace {
 }
 
 namespace Valve {
-  void begin() {
+  void attach() {
+    if (valveStarted) return;
     ledcSetup(SERVO_LEDC_CH, SERVO_FREQ_HZ, 16);
     writeUs(gSet.servoClosedUs);           // erster Puls = ZU
     ledcAttachPin(PIN_SERVO, SERVO_LEDC_CH);
-    targetPct = curPct = 0;
     valveStarted = true;
     lastValveMs = millis();
   }
-  void set(float p) { targetPct = constrain(p, 0.0f, 100.0f); }
-  void close() { targetPct = 0; curPct = 0; if (valveStarted) writeUs(gSet.servoClosedUs); }
-  void setRawUs(uint16_t us) { targetPct = curPct = 0; writeUs(us); }
+  // Ohne eingerichteten Hahn keine Pulse: ein falsch montierter Servo könnte sonst
+  // mit Standardwerten beim Booten öffnen.
+  void begin() {
+    targetPct = curPct = 0;
+    if (gSet.valveConfigured) attach();
+  }
+  bool enabled() { return valveStarted; }
+  void set(float p) { if (p > 0) attach(); rawMode = false; targetPct = constrain(p, 0.0f, 100.0f); }
+  void close() { rawMode = false; targetPct = 0; curPct = 0; if (valveStarted) writeUs(gSet.servoClosedUs); }
+  void setRawUs(uint16_t us) { attach(); rawMode = true; targetPct = curPct = 0; writeUs(us); }
   float pct() { return curPct; }
   bool isClosed() { return curPct <= 0.05f && targetPct <= 0.05f; }
   void update() {
-    if (!valveStarted) return;
+    if (!valveStarted || rawMode) return;
     uint32_t now = millis();
     float dt = (float)(now - lastValveMs); lastValveMs = now;
     if (targetPct < curPct) curPct = targetPct;                 // schließen ohne Verzögerung

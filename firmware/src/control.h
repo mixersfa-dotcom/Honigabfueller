@@ -22,7 +22,8 @@ enum class Cmd : uint8_t {
   EnterService, ExitService,
   EnterUpdate,
   NewDay,         // Tageszähler zurück
-  NewHobbock,     // a = Startgewicht g; Nachlauf neu lernen
+  NewHobbock,     // a = Startgewicht g
+  Restart,        // Hahn schließen, dann Neustart
 };
 
 struct Status {
@@ -32,7 +33,7 @@ struct Status {
   float gross, net, aim, tare, flow, valvePct, lastFinal;
   float mainV, capV;
   bool  mainOk, bufferReady, scaleOk, stable;
-  bool  waitBuffer, glassMismatch;
+  bool  waitBuffer, glassMismatch, valveReady;
   uint8_t topups;
   uint32_t doneSeq;     // erhöht sich mit jedem fertigen Glas
   uint16_t learnN;      // Anzahl eingelernter Gläser (gewählte Kombination)

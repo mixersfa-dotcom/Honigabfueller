@@ -5,7 +5,7 @@
 Settings    gSet;
 GlassMatrix gGlass;
 
-static const uint32_t SET_MAGIC   = 0x484F4E32;  // "HON1"
+static const uint32_t SET_MAGIC   = 0x484F4E33;  // "HON1"
 static const uint32_t GLASS_MAGIC = 0x474C5332;  // "GLS1"
 static Preferences prefs;
 
@@ -20,6 +20,7 @@ void resetSettingsDefaults() {
   gSet.valveMinFlowPct= 15;
   gSet.valveStartPct  = 60;
   gSet.valveTopupPct  = 25;
+  gSet.valveConfigured = false;
   gSet.kp = 1.2f; gSet.ki = 2.5f; gSet.kd = 0.0f;
   gSet.flowMax_gs     = 50.0f;
   gSet.flowMin_gs     = 4.0f;

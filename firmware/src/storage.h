@@ -28,6 +28,7 @@ struct Settings {
   uint8_t  valveMinFlowPct; // ab dieser Öffnung fließt Honig (Totzone)
   uint8_t  valveStartPct;   // Anfangsöffnung
   uint8_t  valveTopupPct;   // Öffnung beim Nachfüllen
+  bool     valveConfigured; // erst nach "Hahn einrichten" werden Servo-Pulse ausgegeben
   // Regelung
   float    kp, ki, kd;      // PID auf Fließrate (g/s -> % Öffnung)
   float    flowMax_gs;      // max. Fließrate
