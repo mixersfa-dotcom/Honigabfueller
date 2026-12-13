@@ -1,0 +1,215 @@
+#include "control.h"
+#include "hw.h"
+#include "storage.h"
+#include <freertos/queue.h>
+#include <esp_task_wdt.h>
+
+namespace Ctl {
+
+namespace {
+  struct Msg { Cmd c; float a; };
+  QueueHandle_t q;
+  portMUX_TYPE mux = portMUX_INITIALIZER_UNLOCKED;
+  Status st{};
+  fill::Core core;
+  Mode mode = Mode::Normal;
+
+  void loadParams() {
+    GlassProfile& gp = selProfile();
+    core.p.nominal_g      = selNominal();
+    core.p.overfill_g     = gp.overfill_g;
+    core.p.inflight_g     = gSet.inflight_g;
+    core.p.tareExpected_g = gp.tare_g;
+    core.p.kp = gSet.kp; core.p.ki = gSet.ki; core.p.kd = gSet.kd;
+    core.p.flowMax = gSet.flowMax_gs; core.p.flowMin = gSet.flowMin_gs;
+    core.p.brakeTime = gSet.brakeTime_s;
+    core.p.startPct = gSet.valveStartPct; core.p.topupPct = gSet.valveTopupPct;
+    core.p.maxFillTime_s = gSet.maxFillTime_s;
+    core.p.autoStart = gSet.autoStart;
+  }
+
+  bool idleLike() {
+    fill::State s = core.state();
+    return s == fill::State::Idle || s == fill::State::Ready || s == fill::State::Done ||
+           s == fill::State::GlassCheck || s == fill::State::Error;
+  }
+
+  void onDone(const fill::Result& r) {
+    GlassProfile& gp = selProfile();
+    gp.count++;
+    gSet.totalCount++;
+    gSet.dayCount++;
+    gSet.dayAmount_g += r.finalNet;
+    gSet.hobbockUsed_g += r.finalNet;
+    if (r.learned) gSet.inflight_g = r.newInflight;
+    saveSettings();
+    saveGlass();
+    Buzzer::beep(80, 2);
+  }
+
+  void task(void*) {
+    esp_task_wdt_add(nullptr);
+    bool cmdStart = false, cmdStop = false, cmdAck = false;
+    bool paramsDirty = false;
+    fill::State lastState = fill::State::Idle;
+
+    for (;;) {
+      esp_task_wdt_reset();
+
+      // 1) Netzausfall hat Vorrang: sofort zu
+      Power::poll();
+      if (!Power::mainOk()) Valve::close();
+
+      Input::poll();
+      Buzzer::poll();
+
+      // 2) Befehle
+      Msg m;
+      while (xQueueReceive(q, &m, 0) == pdTRUE) {
+        switch (m.c) {
+          case Cmd::StartStop: {
+            fill::State s = core.state();
+            if (s == fill::State::Filling || s == fill::State::Topup) cmdStop = true;
+            else if (s == fill::State::Error) cmdAck = true;
+            else cmdStart = true;
+            break;
+          }
+          case Cmd::Start: cmdStart = true; break;
+          case Cmd::Stop:  cmdStop = true; break;
+          case Cmd::Ack:   cmdAck = true; break;
+          case Cmd::Zero:
+            if (idleLike() || mode == Mode::Service) { Valve::close(); Scale::zero(); }
+            break;
+          case Cmd::Calibrate: {
+            bool ok = (mode == Mode::Service) && Scale::calibrate(m.a);
+            portENTER_CRITICAL(&mux); st.calOk = ok; st.calSeq++; portEXIT_CRITICAL(&mux);
+            break;
+          }
+          case Cmd::LearnTare: {
+            if (mode != Mode::Service) break;
+            float g = Scale::grams();
+            if (g > 15.0f && Scale::stable(0.5f)) {
+              GlassProfile& gp = selProfile();
+              uint16_t n = gp.tare_n < 10 ? gp.tare_n : 9;
+              gp.tare_g = (gp.tare_g * n + g) / (n + 1);
+              gp.tare_n = n + 1;
+              saveGlass();
+              Buzzer::beep(60, 1);
+            } else {
+              Buzzer::beep(300, 1);
+            }
+            portENTER_CRITICAL(&mux); st.learnSeq++; portEXIT_CRITICAL(&mux);
+            paramsDirty = true;
+            break;
+          }
+          case Cmd::ResetTare: {
+            GlassProfile& gp = selProfile();
+            gp.tare_g = 0; gp.tare_n = 0; saveGlass(); paramsDirty = true;
+            portENTER_CRITICAL(&mux); st.learnSeq++; portEXIT_CRITICAL(&mux);
+            break;
+          }
+          case Cmd::ParamsChanged: paramsDirty = true; break;
+          case Cmd::ServoUs:  if (mode == Mode::Service) Valve::setRawUs((uint16_t)m.a); break;
+          case Cmd::ServoPct: if (mode == Mode::Service && Power::mainOk()) Valve::set(m.a); break;
+          case Cmd::EnterService:
+            if (idleLike()) { mode = Mode::Service; Valve::close(); }
+            break;
+          case Cmd::ExitService:
+            Valve::close(); mode = Mode::Normal; core.reset(); paramsDirty = true;
+            break;
+          case Cmd::EnterUpdate:
+            if (idleLike() || mode == Mode::Service) { Valve::close(); mode = Mode::Update; }
+            break;
+          case Cmd::NewDay:
+            gSet.dayCount = 0; gSet.dayAmount_g = 0; saveSettings(); break;
+          case Cmd::NewHobbock:
+            gSet.hobbockStart_g = m.a; gSet.hobbockUsed_g = 0; saveSettings();
+            paramsDirty = true; break;
+        }
+      }
+
+      // 3) Waage + Füll-Logik mit jedem neuen Messwert (80 SPS)
+      bool fresh = Scale::poll();
+      if (mode == Mode::Normal) {
+        if (paramsDirty && idleLike()) { loadParams(); paramsDirty = false; }
+        if (fresh || !Scale::ok() || !Power::mainOk()) {
+          fill::Inputs in{};
+          in.t_ms = millis();
+          in.gross = Scale::grams();
+          in.grossFast = Scale::gramsFast();
+          in.flow = Scale::flow();
+          in.stable = Scale::stable();
+          in.scaleOk = Scale::ok();
+          in.powerOk = Power::mainOk();
+          in.bufferReady = Power::bufferReady();
+          in.cmdStart = cmdStart; in.cmdStop = cmdStop; in.cmdAck = cmdAck;
+          if (Input::footEvent()) {
+            fill::State s = core.state();
+            if (s == fill::State::Filling || s == fill::State::Topup) in.cmdStop = true;
+            else if (s == fill::State::Error) in.cmdAck = true;
+            else in.cmdStart = true;
+          }
+          cmdStart = cmdStop = cmdAck = false;
+          fill::Result res;
+          float out = core.step(in, res);
+          if (Power::mainOk()) Valve::set(out); else Valve::close();
+          if (res.done) { onDone(res); portENTER_CRITICAL(&mux); st.doneSeq++; portEXIT_CRITICAL(&mux); }
+          if (core.state() != lastState) {
+            if (core.state() == fill::State::Error) Buzzer::alarm();
+            lastState = core.state();
+          }
+        }
+      } else if (mode == Mode::Update) {
+        Valve::close();
+        Input::footEvent();
+      } else {  // Service
+        Input::footEvent();
+        if (!Power::mainOk()) Valve::close();
+      }
+
+      Valve::update();
+
+      // 4) Status für die Oberfläche
+      Status s;
+      portENTER_CRITICAL(&mux); s = st; portEXIT_CRITICAL(&mux);
+      s.mode = mode;
+      s.state = core.state(); s.err = core.error();
+      s.gross = Scale::grams(); s.flow = Scale::flow();
+      s.net = (core.state() == fill::State::Idle) ? 0 : s.gross - core.glassTare();
+      s.aim = core.aim(); s.tare = core.glassTare();
+      s.valvePct = Valve::pct(); s.lastFinal = core.lastFinal();
+      s.mainV = Power::mainV(); s.capV = Power::capV();
+      s.mainOk = Power::mainOk(); s.bufferReady = Power::bufferReady();
+      s.scaleOk = Scale::ok(); s.stable = Scale::stable();
+      s.waitBuffer = core.waitingForBuffer(); s.glassMismatch = core.glassMismatch();
+      s.topups = core.topups();
+      s.learnN = selProfile().tare_n; s.learnTare = selProfile().tare_g;
+      portENTER_CRITICAL(&mux);
+      s.doneSeq = st.doneSeq; s.learnSeq = st.learnSeq; s.calSeq = st.calSeq; s.calOk = st.calOk;
+      st = s;
+      portEXIT_CRITICAL(&mux);
+
+      vTaskDelay(1);
+    }
+  }
+}  // namespace
+
+void begin() {
+  q = xQueueCreate(16, sizeof(Msg));
+  loadParams();
+  core.reset();
+  xTaskCreatePinnedToCore(task, "ctl", 6144, nullptr, configMAX_PRIORITIES - 2, nullptr, 0);
+}
+
+void send(Cmd c, float a) {
+  Msg m{c, a};
+  xQueueSend(q, &m, 0);
+}
+
+Status status() {
+  Status s;
+  portENTER_CRITICAL(&mux); s = st; portEXIT_CRITICAL(&mux);
+  return s;
+}
+
+}  // namespace Ctl

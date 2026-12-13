@@ -1,0 +1,965 @@
+// ============================================================================
+//  Bedienoberfläche (LVGL 8) – 480 x 320, Touch + Drehgeber
+// ============================================================================
+#include "ui.h"
+#include "config.h"
+#include "display.h"
+#include "storage.h"
+#include "control.h"
+#include "ota.h"
+#include "hw.h"
+#include "fonts/fonts.h"
+#include <lvgl.h>
+#include <WiFi.h>
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+
+namespace {
+
+// ---------------------------------------------------------------- Farben ----
+const lv_color_t C_BG     = lv_color_hex(0x15120E);
+const lv_color_t C_PANEL  = lv_color_hex(0x27211A);
+const lv_color_t C_PANEL2 = lv_color_hex(0x352C22);
+const lv_color_t C_HONEY  = lv_color_hex(0xF2A900);
+const lv_color_t C_TEXT   = lv_color_hex(0xF5EFE6);
+const lv_color_t C_DIM    = lv_color_hex(0xA89C8C);
+const lv_color_t C_OK     = lv_color_hex(0x4CC38A);
+const lv_color_t C_WARN   = lv_color_hex(0xF2A900);
+const lv_color_t C_ERR    = lv_color_hex(0xE5483A);
+const char* MID = "  \xE2\x80\xA2  ";   // " • "
+
+lv_timer_t* pageTimer = nullptr;
+typedef void (*PageFn)();
+
+// --------------------------------------------------------------- Helfer -----
+void fmtNum(char* out, size_t n, float v, int dec) {
+  snprintf(out, n, "%.*f", dec, v);
+  for (char* p = out; *p; p++) if (*p == '.') *p = ',';
+}
+
+lv_obj_t* label(lv_obj_t* parent, const char* txt, const lv_font_t* font = &font_ui_20,
+                lv_color_t col = C_TEXT) {
+  lv_obj_t* l = lv_label_create(parent);
+  lv_label_set_text(l, txt);
+  lv_obj_set_style_text_font(l, font, 0);
+  lv_obj_set_style_text_color(l, col, 0);
+  return l;
+}
+
+lv_obj_t* button(lv_obj_t* parent, const char* txt, lv_coord_t w, lv_coord_t h,
+                 lv_event_cb_t cb, void* ud = nullptr, bool accent = false,
+                 const lv_font_t* font = &font_ui_20) {
+  lv_obj_t* b = lv_btn_create(parent);
+  lv_obj_set_size(b, w, h);
+  lv_obj_set_style_radius(b, 10, 0);
+  lv_obj_set_style_shadow_width(b, 0, 0);
+  lv_obj_set_style_bg_color(b, accent ? C_HONEY : C_PANEL2, 0);
+  lv_obj_set_style_outline_color(b, C_HONEY, LV_STATE_FOCUS_KEY);
+  lv_obj_set_style_outline_width(b, 3, LV_STATE_FOCUS_KEY);
+  lv_obj_t* l = label(b, txt, font, accent ? lv_color_hex(0x1A1408) : C_TEXT);
+  lv_obj_center(l);
+  if (cb) lv_obj_add_event_cb(b, cb, LV_EVENT_CLICKED, ud);
+  return b;
+}
+
+void btnText(lv_obj_t* b, const char* txt) { lv_label_set_text(lv_obj_get_child(b, 0), txt); }
+
+void btnAccent(lv_obj_t* b, bool accent) {
+  lv_obj_set_style_bg_color(b, accent ? C_HONEY : C_PANEL2, 0);
+  lv_obj_set_style_text_color(lv_obj_get_child(b, 0), accent ? lv_color_hex(0x1A1408) : C_TEXT, 0);
+}
+
+lv_obj_t* newScreen() {
+  if (pageTimer) { lv_timer_del(pageTimer); pageTimer = nullptr; }
+  lv_obj_t* s = lv_obj_create(nullptr);
+  lv_obj_set_style_bg_color(s, C_BG, 0);
+  lv_obj_clear_flag(s, LV_OBJ_FLAG_SCROLLABLE);
+  return s;
+}
+
+void show(lv_obj_t* scr) { lv_scr_load_anim(scr, LV_SCR_LOAD_ANIM_NONE, 0, 0, true); }
+
+// Seite mit Titel, Zurück-Knopf und scrollbarem Inhalt
+lv_obj_t* pageWithBody(lv_obj_t* scr, const char* title, lv_event_cb_t back) {
+  lv_obj_t* bar = lv_obj_create(scr);
+  lv_obj_set_size(bar, 480, 48);
+  lv_obj_set_pos(bar, 0, 0);
+  lv_obj_set_style_bg_color(bar, C_PANEL, 0);
+  lv_obj_set_style_border_width(bar, 0, 0);
+  lv_obj_set_style_radius(bar, 0, 0);
+  lv_obj_clear_flag(bar, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_t* b = button(bar, LV_SYMBOL_LEFT " Zur\xC3\xBC" "ck", 120, 38, back);
+  lv_obj_align(b, LV_ALIGN_LEFT_MID, -10, 0);
+  lv_obj_t* t = label(bar, title, &font_ui_20, C_HONEY);
+  lv_obj_align(t, LV_ALIGN_LEFT_MID, 124, 0);
+
+  lv_obj_t* body = lv_obj_create(scr);
+  lv_obj_set_size(body, 480, 272);
+  lv_obj_set_pos(body, 0, 48);
+  lv_obj_set_style_bg_opa(body, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_border_width(body, 0, 0);
+  lv_obj_set_style_pad_all(body, 10, 0);
+  lv_obj_set_style_pad_row(body, 8, 0);
+  lv_obj_set_flex_flow(body, LV_FLEX_FLOW_COLUMN);
+  return body;
+}
+
+lv_obj_t* row(lv_obj_t* body, lv_coord_t h = 48) {
+  lv_obj_t* r = lv_obj_create(body);
+  lv_obj_set_size(r, lv_pct(100), h);
+  lv_obj_set_style_bg_color(r, C_PANEL, 0);
+  lv_obj_set_style_border_width(r, 0, 0);
+  lv_obj_set_style_radius(r, 8, 0);
+  lv_obj_set_style_pad_hor(r, 10, 0);
+  lv_obj_set_style_pad_ver(r, 0, 0);
+  lv_obj_clear_flag(r, LV_OBJ_FLAG_SCROLLABLE);
+  return r;
+}
+
+// --------------------------------------------------- Zahlenzeilen (−/+) -----
+enum NumKind : uint8_t { K_F, K_U16, K_U8 };
+struct NumRow {
+  NumKind kind; void* ptr;
+  float step, mn, mx, scale; uint8_t dec; const char* unit;
+  lv_obj_t* lbl; void (*after)();
+};
+NumRow numRows[24];
+uint8_t numCount = 0;
+
+float numGet(const NumRow& r) {
+  switch (r.kind) {
+    case K_F:   return *(float*)r.ptr;
+    case K_U16: return *(uint16_t*)r.ptr;
+    default:    return *(uint8_t*)r.ptr;
+  }
+}
+void numSet(NumRow& r, float v) {
+  v = fminf(fmaxf(v, r.mn), r.mx);
+  switch (r.kind) {
+    case K_F:   *(float*)r.ptr = v; break;
+    case K_U16: *(uint16_t*)r.ptr = (uint16_t)lroundf(v); break;
+    default:    *(uint8_t*)r.ptr = (uint8_t)lroundf(v); break;
+  }
+}
+void numShow(NumRow& r) {
+  char b[24], t[32];
+  fmtNum(b, sizeof b, numGet(r) * r.scale, r.dec);
+  snprintf(t, sizeof t, "%s %s", b, r.unit);
+  lv_label_set_text(r.lbl, t);
+}
+void numEvt(lv_event_t* e) {
+  intptr_t code = (intptr_t)lv_event_get_user_data(e);
+  NumRow& r = numRows[code >> 1];
+  float dir = (code & 1) ? 1.0f : -1.0f;
+  numSet(r, numGet(r) + dir * r.step);
+  numShow(r);
+  if (r.after) r.after();
+}
+void addNum(lv_obj_t* body, const char* name, NumKind k, void* ptr, float step, float mn, float mx,
+            uint8_t dec, const char* unit, void (*after)(), float scale = 1.0f) {
+  if (numCount >= 24) return;
+  uint8_t idx = numCount++;
+  NumRow& r = numRows[idx];
+  r = NumRow{k, ptr, step / scale, mn, mx, scale, dec, unit, nullptr, after};
+  lv_obj_t* rw = row(body);
+  lv_obj_t* l = label(rw, name, &font_ui_16, C_DIM);
+  lv_obj_align(l, LV_ALIGN_LEFT_MID, 0, 0);
+  lv_obj_t* minus = button(rw, LV_SYMBOL_MINUS, 52, 38, numEvt, (void*)(intptr_t)(idx << 1));
+  lv_obj_align(minus, LV_ALIGN_RIGHT_MID, -150, 0);
+  lv_obj_add_event_cb(minus, numEvt, LV_EVENT_LONG_PRESSED_REPEAT, (void*)(intptr_t)(idx << 1));
+  lv_obj_t* plus = button(rw, LV_SYMBOL_PLUS, 52, 38, numEvt, (void*)(intptr_t)((idx << 1) | 1));
+  lv_obj_align(plus, LV_ALIGN_RIGHT_MID, 0, 0);
+  lv_obj_add_event_cb(plus, numEvt, LV_EVENT_LONG_PRESSED_REPEAT, (void*)(intptr_t)((idx << 1) | 1));
+  r.lbl = label(rw, "", &font_ui_20);
+  lv_obj_set_width(r.lbl, 96);
+  lv_obj_set_style_text_align(r.lbl, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_align(r.lbl, LV_ALIGN_RIGHT_MID, -54, 0);
+  numShow(r);
+}
+
+void afterSettings() { saveSettings(); Ctl::send(Ctl::Cmd::ParamsChanged); }
+void afterGlass()    { saveGlass();    Ctl::send(Ctl::Cmd::ParamsChanged); }
+
+// --------------------------------------------------- Texteingabe-Overlay ----
+typedef void (*TextDone)(const char*);
+TextDone textDone = nullptr;
+lv_obj_t* textOverlay = nullptr;
+
+void textClose() { if (textOverlay) { lv_obj_del(textOverlay); textOverlay = nullptr; } }
+void textKbEvt(lv_event_t* e) {
+  lv_event_code_t code = lv_event_get_code(e);
+  lv_obj_t* kb = lv_event_get_target(e);
+  if (code == LV_EVENT_READY) {
+    const char* txt = lv_textarea_get_text(lv_keyboard_get_textarea(kb));
+    char copy[80]; strncpy(copy, txt, sizeof copy - 1); copy[sizeof copy - 1] = 0;
+    TextDone cb = textDone;
+    textClose();
+    if (cb) cb(copy);
+  } else if (code == LV_EVENT_CANCEL) {
+    textClose();
+  }
+}
+void openText(const char* title, const char* initial, bool password, uint8_t maxLen, TextDone done) {
+  textClose();
+  textDone = done;
+  textOverlay = lv_obj_create(lv_layer_top());
+  lv_obj_set_size(textOverlay, 480, 320);
+  lv_obj_set_pos(textOverlay, 0, 0);
+  lv_obj_set_style_bg_color(textOverlay, C_BG, 0);
+  lv_obj_set_style_border_width(textOverlay, 0, 0);
+  lv_obj_set_style_radius(textOverlay, 0, 0);
+  lv_obj_set_style_pad_all(textOverlay, 6, 0);
+  lv_obj_t* t = label(textOverlay, title, &font_ui_16, C_HONEY);
+  lv_obj_align(t, LV_ALIGN_TOP_LEFT, 4, 0);
+  lv_obj_t* ta = lv_textarea_create(textOverlay);
+  lv_textarea_set_one_line(ta, true);
+  lv_textarea_set_max_length(ta, maxLen);
+  lv_textarea_set_password_mode(ta, password);
+  lv_textarea_set_text(ta, initial);
+  lv_obj_set_style_text_font(ta, &font_ui_20, 0);
+  lv_obj_set_size(ta, 468, 46);
+  lv_obj_align(ta, LV_ALIGN_TOP_MID, 0, 22);
+  lv_obj_t* kb = lv_keyboard_create(textOverlay);
+  lv_obj_set_size(kb, 468, 236);
+  lv_obj_align(kb, LV_ALIGN_BOTTOM_MID, 0, 0);
+  lv_keyboard_set_textarea(kb, ta);
+  lv_obj_add_event_cb(kb, textKbEvt, LV_EVENT_ALL, nullptr);
+}
+
+// ============================================================================
+//  Vorwärtsdeklarationen der Seiten
+// ============================================================================
+void showMain();
+void showSelect(PageFn back);
+void showMenu();
+void showLearn();
+void showGlasses();
+void showHobbock();
+void showCounters();
+void showScaleCal();
+void showValve();
+void showControl();
+void showGeneral();
+void showUpdate();
+void showWifi();
+void showInfo();
+
+PageFn selectBack = nullptr;
+
+void comboName(char* out, size_t n, uint8_t c, uint8_t t) {
+  snprintf(out, n, "%u g \xC2\xB7 %s%s", gGlass.classes_g[c], gGlass.typeNames[t],
+           gGlass.p[c][t].tare_g > 0 ? "" : " !");
+}
+
+bool busyFilling(fill::State s) {
+  return s == fill::State::Filling || s == fill::State::Paused ||
+         s == fill::State::Settling || s == fill::State::Topup;
+}
+
+// ============================================================================
+//  Hauptbildschirm
+// ============================================================================
+struct {
+  lv_obj_t *glassBtn, *rest, *banner, *bannerTxt, *weight, *unit, *sub, *bar, *counters, *startBtn;
+} M;
+
+void mainGlassEvt(lv_event_t*) {
+  if (busyFilling(Ctl::status().state)) { Buzzer::beep(200, 1); return; }
+  showSelect(showMain);
+}
+void mainStartEvt(lv_event_t*) { Ctl::send(Ctl::Cmd::StartStop); }
+void mainZeroEvt(lv_event_t*)  {
+  Ctl::Status s = Ctl::status();
+  if (s.state == fill::State::Idle) Ctl::send(Ctl::Cmd::Zero);
+  else Buzzer::beep(200, 1);
+}
+void mainMenuEvt(lv_event_t*) {
+  if (busyFilling(Ctl::status().state)) { Buzzer::beep(200, 1); return; }
+  showMenu();
+}
+
+void setBanner(const char* txt, lv_color_t bg, lv_color_t fg) {
+  lv_obj_set_style_bg_color(M.banner, bg, 0);
+  lv_obj_set_style_text_color(M.bannerTxt, fg, 0);
+  lv_label_set_text(M.bannerTxt, txt);
+}
+
+void mainTick(lv_timer_t*) {
+  Ctl::Status s = Ctl::status();
+  char b[96], n1[16], n2[16], n3[16];
+
+  // Gewicht
+  float shown = (s.state == fill::State::Idle) ? s.gross : s.net;
+  fmtNum(b, sizeof b, shown, 1);
+  lv_label_set_text(M.weight, b);
+  lv_obj_set_style_text_color(M.weight,
+      s.state == fill::State::Done ? C_OK : (s.state == fill::State::Error ? C_ERR : C_TEXT), 0);
+
+  // Zeile darunter
+  if (s.state == fill::State::Idle) {
+    snprintf(b, sizeof b, "Ziel %u g", selNominal());
+  } else {
+    fmtNum(n1, sizeof n1, s.aim, 1); fmtNum(n2, sizeof n2, s.tare, 1); fmtNum(n3, sizeof n3, fmaxf(0, s.flow), 1);
+    snprintf(b, sizeof b, "Ziel %s g%sGlas %s g%s%s g/s", n1, MID, n2, MID, n3);
+  }
+  lv_label_set_text(M.sub, b);
+
+  // Fortschritt
+  int32_t aim10 = (int32_t)(s.aim * 10);
+  lv_bar_set_range(M.bar, 0, aim10 > 10 ? aim10 : 10);
+  lv_bar_set_value(M.bar, (s.state == fill::State::Idle) ? 0 : (int32_t)(fmaxf(0, s.net) * 10), LV_ANIM_OFF);
+
+  // Glas / Hobbock
+  comboName(b, sizeof b, gSet.selClass, gSet.selType);
+  btnText(M.glassBtn, b);
+  fmtNum(n1, sizeof n1, (gSet.hobbockStart_g - gSet.hobbockUsed_g) / 1000.0f, 1);
+  snprintf(b, sizeof b, "Hobbock\n%s kg", n1);
+  lv_label_set_text(M.rest, b);
+
+  fmtNum(n1, sizeof n1, gSet.dayAmount_g / 1000.0f, 1);
+  snprintf(b, sizeof b, "Heute %lu Gl\xC3\xA4ser \xC2\xB7 %s kg%sGesamt %lu",
+           (unsigned long)gSet.dayCount, n1, MID, (unsigned long)gSet.totalCount);
+  lv_label_set_text(M.counters, b);
+
+  // Start-Knopf
+  const char* st = "Start";
+  bool active = true;
+  switch (s.state) {
+    case fill::State::Filling: case fill::State::Topup: st = "Pause"; break;
+    case fill::State::Paused:  st = "Weiter"; break;
+    case fill::State::Error:   st = "Quittieren"; break;
+    case fill::State::Settling: st = "\xE2\x80\xA6"; active = false; break;
+    case fill::State::Idle: case fill::State::Done: active = false; break;
+    default: break;
+  }
+  btnText(M.startBtn, st);
+  btnAccent(M.startBtn, active);
+
+  // Hinweiszeile – wichtigste Meldung zuerst
+  bool unlearned = selProfile().tare_g <= 0;
+  if (!s.mainOk) {
+    setBanner("Netzausfall \xE2\x80\x93 Hahn geschlossen", C_ERR, C_TEXT);
+  } else if (s.err != fill::Err::None) {
+    snprintf(b, sizeof b, "%s \xE2\x80\x93 Quittieren", fill::errText(s.err));
+    setBanner(b, C_ERR, C_TEXT);
+  } else if (!s.scaleOk) {
+    setBanner("Waage antwortet nicht", C_ERR, C_TEXT);
+  } else if (s.waitBuffer || (!s.bufferReady && (s.state == fill::State::Ready || s.state == fill::State::Idle))) {
+    fmtNum(n1, sizeof n1, s.capV, 1);
+    snprintf(b, sizeof b, "Puffer l\xC3\xA4" "dt \xE2\x80\xA6 %s V \xE2\x80\x93 Start gesperrt", n1);
+    setBanner(b, C_WARN, lv_color_hex(0x1A1408));
+  } else if (s.state == fill::State::GlassCheck) {
+    setBanner("! Glas passt nicht oder ist nicht leer \xE2\x80\x93 Start = trotzdem", C_WARN, lv_color_hex(0x1A1408));
+  } else if (unlearned && (s.state == fill::State::Idle || s.state == fill::State::Ready)) {
+    setBanner("! Glas nicht eingelernt \xE2\x80\x93 wird einzeln tariert", C_PANEL2, C_WARN);
+  } else if (s.state == fill::State::Done) {
+    fmtNum(n1, sizeof n1, s.lastFinal, 1);
+    snprintf(b, sizeof b, "Fertig: %s g \xE2\x80\x93 Glas abnehmen", n1);
+    setBanner(b, C_OK, lv_color_hex(0x0D1F16));
+  } else {
+    setBanner(fill::stateText(s.state), C_PANEL, C_TEXT);
+  }
+}
+
+void showMain() {
+  lv_obj_t* scr = newScreen();
+
+  lv_obj_t* top = lv_obj_create(scr);
+  lv_obj_set_size(top, 480, 50);
+  lv_obj_set_pos(top, 0, 0);
+  lv_obj_set_style_bg_color(top, C_PANEL, 0);
+  lv_obj_set_style_border_width(top, 0, 0);
+  lv_obj_set_style_radius(top, 0, 0);
+  lv_obj_set_style_pad_all(top, 0, 0);
+  lv_obj_clear_flag(top, LV_OBJ_FLAG_SCROLLABLE);
+  M.glassBtn = button(top, "", 260, 40, mainGlassEvt);
+  lv_obj_align(M.glassBtn, LV_ALIGN_LEFT_MID, 6, 0);
+  M.rest = label(top, "", &font_ui_16, C_DIM);
+  lv_obj_set_style_text_align(M.rest, LV_TEXT_ALIGN_RIGHT, 0);
+  lv_obj_align(M.rest, LV_ALIGN_RIGHT_MID, -10, 0);
+
+  M.banner = lv_obj_create(scr);
+  lv_obj_set_size(M.banner, 480, 34);
+  lv_obj_set_pos(M.banner, 0, 50);
+  lv_obj_set_style_border_width(M.banner, 0, 0);
+  lv_obj_set_style_radius(M.banner, 0, 0);
+  lv_obj_clear_flag(M.banner, LV_OBJ_FLAG_SCROLLABLE);
+  M.bannerTxt = label(M.banner, "", &font_ui_16);
+  lv_obj_center(M.bannerTxt);
+
+  M.weight = label(scr, "0,0", &font_big);
+  lv_obj_align(M.weight, LV_ALIGN_TOP_MID, -14, 86);
+  M.unit = label(scr, "g", &font_ui_28, C_DIM);
+  lv_obj_align_to(M.unit, M.weight, LV_ALIGN_OUT_RIGHT_BOTTOM, 8, -24);
+
+  M.sub = label(scr, "", &font_ui_16, C_DIM);
+  lv_obj_align(M.sub, LV_ALIGN_TOP_MID, 0, 182);
+
+  M.bar = lv_bar_create(scr);
+  lv_obj_set_size(M.bar, 448, 14);
+  lv_obj_align(M.bar, LV_ALIGN_TOP_MID, 0, 208);
+  lv_obj_set_style_bg_color(M.bar, C_PANEL2, LV_PART_MAIN);
+  lv_obj_set_style_bg_color(M.bar, C_HONEY, LV_PART_INDICATOR);
+
+  M.counters = label(scr, "", &font_ui_16, C_DIM);
+  lv_obj_align(M.counters, LV_ALIGN_TOP_MID, 0, 230);
+
+  M.startBtn = button(scr, "Start", 220, 52, mainStartEvt, nullptr, true, &font_ui_28);
+  lv_obj_align(M.startBtn, LV_ALIGN_BOTTOM_LEFT, 8, -6);
+  lv_obj_t* z = button(scr, "Null", 110, 52, mainZeroEvt);
+  lv_obj_align(z, LV_ALIGN_BOTTOM_LEFT, 236, -6);
+  lv_obj_t* m = button(scr, "Men\xC3\xBC", 118, 52, mainMenuEvt);
+  lv_obj_align(m, LV_ALIGN_BOTTOM_RIGHT, -8, -6);
+
+  show(scr);
+  lv_group_focus_obj(M.startBtn);
+  mainTick(nullptr);
+  pageTimer = lv_timer_create(mainTick, 100, nullptr);
+}
+
+// ============================================================================
+//  Glas wählen: Füllmenge × Glastyp
+// ============================================================================
+uint8_t selTmpClass = 0;
+lv_obj_t* selClassBtns[MAX_CLASSES];
+lv_obj_t* selTypeBtns[MAX_TYPES];
+
+void selRefresh() {
+  char b[32];
+  for (uint8_t c = 0; c < MAX_CLASSES; c++) if (selClassBtns[c]) btnAccent(selClassBtns[c], c == selTmpClass);
+  for (uint8_t t = 0; t < MAX_TYPES; t++) if (selTypeBtns[t]) {
+    bool learned = gGlass.p[selTmpClass][t].tare_g > 0;
+    snprintf(b, sizeof b, "%s%s", gGlass.typeNames[t], learned ? "" : "  !");
+    btnText(selTypeBtns[t], b);
+    btnAccent(selTypeBtns[t], selTmpClass == gSet.selClass && t == gSet.selType);
+  }
+}
+void selClassEvt(lv_event_t* e) { selTmpClass = (uint8_t)(intptr_t)lv_event_get_user_data(e); selRefresh(); }
+void selTypeEvt(lv_event_t* e) {
+  gSet.selClass = selTmpClass;
+  gSet.selType = (uint8_t)(intptr_t)lv_event_get_user_data(e);
+  saveSettings();
+  Ctl::send(Ctl::Cmd::ParamsChanged);
+  if (selectBack) selectBack();
+}
+void selBackEvt(lv_event_t*) { if (selectBack) selectBack(); }
+
+void showSelect(PageFn back) {
+  selectBack = back;
+  selTmpClass = gSet.selClass;
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Glas w\xC3\xA4hlen", selBackEvt);
+  label(body, "F\xC3\xBCllmenge", &font_ui_16, C_DIM);
+  lv_obj_t* r1 = lv_obj_create(body);
+  lv_obj_set_size(r1, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_style_bg_opa(r1, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_border_width(r1, 0, 0);
+  lv_obj_set_style_pad_all(r1, 0, 0);
+  lv_obj_set_style_pad_gap(r1, 8, 0);
+  lv_obj_set_flex_flow(r1, LV_FLEX_FLOW_ROW_WRAP);
+  char b[24];
+  memset(selClassBtns, 0, sizeof selClassBtns);
+  memset(selTypeBtns, 0, sizeof selTypeBtns);
+  for (uint8_t c = 0; c < MAX_CLASSES; c++) if (classActive(c)) {
+    snprintf(b, sizeof b, "%u g", gGlass.classes_g[c]);
+    selClassBtns[c] = button(r1, b, 104, 56, selClassEvt, (void*)(intptr_t)c, false, &font_ui_28);
+  }
+  label(body, "Glastyp  (! = noch nicht eingelernt)", &font_ui_16, C_DIM);
+  lv_obj_t* r2 = lv_obj_create(body);
+  lv_obj_set_size(r2, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_style_bg_opa(r2, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_border_width(r2, 0, 0);
+  lv_obj_set_style_pad_all(r2, 0, 0);
+  lv_obj_set_style_pad_gap(r2, 8, 0);
+  lv_obj_set_flex_flow(r2, LV_FLEX_FLOW_ROW_WRAP);
+  for (uint8_t t = 0; t < MAX_TYPES; t++) if (typeActive(t))
+    selTypeBtns[t] = button(r2, "", 142, 56, selTypeEvt, (void*)(intptr_t)t, false, &font_ui_20);
+  show(scr);
+  selRefresh();
+}
+
+// ============================================================================
+//  Menü
+// ============================================================================
+void toMain(lv_event_t*) { Ctl::send(Ctl::Cmd::ExitService); showMain(); }
+void toMenu(lv_event_t*) { Ctl::send(Ctl::Cmd::ExitService); showMenu(); }
+void menuEvt(lv_event_t* e) { ((PageFn)lv_event_get_user_data(e))(); }
+
+void showMenu() {
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Men\xC3\xBC", toMain);
+  lv_obj_set_flex_flow(body, LV_FLEX_FLOW_ROW_WRAP);
+  lv_obj_set_style_pad_gap(body, 8, 0);
+  struct { const char* t; PageFn f; } items[] = {
+    {"Glas einlernen", showLearn}, {"Gl\xC3\xA4ser & Mengen", showGlasses},
+    {"Hobbock", showHobbock},      {"Z\xC3\xA4hler", showCounters},
+    {"Waage kalibrieren", showScaleCal}, {"Hahn einrichten", showValve},
+    {"Regelung", showControl},     {"Allgemein", showGeneral},
+    {"Update", showUpdate},        {"Info", showInfo},
+  };
+  for (auto& it : items) button(body, it.t, 221, 50, menuEvt, (void*)it.f);
+  show(scr);
+}
+
+// ============================================================================
+//  Glas einlernen (Service-Modus)
+// ============================================================================
+struct { lv_obj_t *combo, *weight, *info; uint32_t seq; } L;
+void learnTick(lv_timer_t*) {
+  Ctl::Status s = Ctl::status();
+  char b[96], n1[16];
+  fmtNum(n1, sizeof n1, s.gross, 1);
+  snprintf(b, sizeof b, "%s g", n1);
+  lv_label_set_text(L.weight, b);
+  lv_obj_set_style_text_color(L.weight, s.stable ? C_TEXT : C_DIM, 0);
+  comboName(b, sizeof b, gSet.selClass, gSet.selType);
+  btnText(L.combo, b);
+  if (s.learnN == 0) snprintf(b, sizeof b, "! Noch nicht eingelernt");
+  else { fmtNum(n1, sizeof n1, s.learnTare, 1); snprintf(b, sizeof b, "Eingelernt: %u Gl\xC3\xA4ser \xC2\xB7 \xC3\x98 %s g", s.learnN, n1); }
+  lv_label_set_text(L.info, b);
+  lv_obj_set_style_text_color(L.info, s.learnN ? C_OK : C_WARN, 0);
+}
+void learnComboEvt(lv_event_t*) { showSelect(showLearn); }
+void learnDoEvt(lv_event_t*)    { Ctl::send(Ctl::Cmd::LearnTare); }
+void learnResetEvt(lv_event_t*) { Ctl::send(Ctl::Cmd::ResetTare); }
+
+void showLearn() {
+  Ctl::send(Ctl::Cmd::EnterService);
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Glas einlernen", toMenu);
+  L.combo = button(body, "", lv_pct(100), 48, learnComboEvt);
+  L.weight = label(body, "", &font_ui_40);
+  L.info = label(body, "", &font_ui_20);
+  label(body, "Leeres Glas mit Deckel auflegen, ruhig werden lassen,\ndann \xC2\xBB" "Einlernen\xC2\xAB. 3 Gl\xC3\xA4ser ergeben einen guten Mittelwert.",
+        &font_ui_16, C_DIM);
+  lv_obj_t* r = lv_obj_create(body);
+  lv_obj_set_size(r, lv_pct(100), 60);
+  lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_border_width(r, 0, 0);
+  lv_obj_set_style_pad_all(r, 0, 0);
+  lv_obj_t* a = button(r, "Einlernen", 260, 54, learnDoEvt, nullptr, true, &font_ui_28);
+  lv_obj_align(a, LV_ALIGN_LEFT_MID, 0, 0);
+  lv_obj_t* d = button(r, "L\xC3\xB6schen", 180, 54, learnResetEvt);
+  lv_obj_align(d, LV_ALIGN_RIGHT_MID, 0, 0);
+  show(scr);
+  lv_group_focus_obj(a);
+  learnTick(nullptr);
+  pageTimer = lv_timer_create(learnTick, 150, nullptr);
+}
+
+// ============================================================================
+//  Gläser & Füllmengen
+// ============================================================================
+uint8_t renameIdx = 0;
+void fixSelection() {
+  if (!classActive(gSet.selClass)) for (uint8_t c = 0; c < MAX_CLASSES; c++) if (classActive(c)) { gSet.selClass = c; break; }
+  if (!typeActive(gSet.selType))   for (uint8_t t = 0; t < MAX_TYPES; t++) if (typeActive(t)) { gSet.selType = t; break; }
+  saveSettings();
+}
+void afterClass() {
+  bool any = false;
+  for (uint8_t c = 0; c < MAX_CLASSES; c++) any |= classActive(c);
+  if (!any) gGlass.classes_g[0] = 500;   // mindestens eine Füllmenge
+  fixSelection(); afterGlass();
+}
+void renameDone(const char* txt) {
+  strncpy(gGlass.typeNames[renameIdx], txt, TYPE_NAME_LEN - 1);
+  gGlass.typeNames[renameIdx][TYPE_NAME_LEN - 1] = 0;
+  bool any = false;
+  for (uint8_t t = 0; t < MAX_TYPES; t++) any |= typeActive(t);
+  if (!any) strncpy(gGlass.typeNames[0], "DIB", TYPE_NAME_LEN - 1);
+  fixSelection(); afterGlass();
+  showGlasses();
+}
+void renameEvt(lv_event_t* e) {
+  renameIdx = (uint8_t)(intptr_t)lv_event_get_user_data(e);
+  openText("Glastyp benennen (leer = Platz frei)", gGlass.typeNames[renameIdx], false, TYPE_NAME_LEN - 1, renameDone);
+}
+
+void showGlasses() {
+  numCount = 0;
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Gl\xC3\xA4ser & Mengen", toMenu);
+  label(body, "F\xC3\xBCllmengen (0 = Platz frei)", &font_ui_16, C_HONEY);
+  char name[24];
+  for (uint8_t c = 0; c < MAX_CLASSES; c++) {
+    snprintf(name, sizeof name, "Platz %u", c + 1);
+    addNum(body, name, K_U16, &gGlass.classes_g[c], 5, 0, 2000, 0, "g", afterClass);
+  }
+  label(body, "Glastypen (antippen zum Umbenennen)", &font_ui_16, C_HONEY);
+  for (uint8_t t = 0; t < MAX_TYPES; t++) {
+    lv_obj_t* r = row(body);
+    snprintf(name, sizeof name, "Typ %u", t + 1);
+    lv_obj_t* l = label(r, name, &font_ui_16, C_DIM);
+    lv_obj_align(l, LV_ALIGN_LEFT_MID, 0, 0);
+    lv_obj_t* b = button(r, typeActive(t) ? gGlass.typeNames[t] : "\xE2\x80\x93 frei \xE2\x80\x93", 250, 38,
+                         renameEvt, (void*)(intptr_t)t);
+    lv_obj_align(b, LV_ALIGN_RIGHT_MID, 0, 0);
+  }
+  char cn[40]; comboName(cn, sizeof cn, gSet.selClass, gSet.selType);
+  char title[64]; snprintf(title, sizeof title, "\xC3\x9C" "berf\xC3\xBCllung f\xC3\xBCr %s", cn);
+  label(body, title, &font_ui_16, C_HONEY);
+  addNum(body, "Zielzugabe", K_F, &selProfile().overfill_g, 0.5f, 0, 20, 1, "g", afterGlass);
+  show(scr);
+}
+
+// ============================================================================
+//  Hobbock
+// ============================================================================
+lv_obj_t* hobInfo = nullptr;
+void hobTick(lv_timer_t*) {
+  char b[80], n1[16], n2[16];
+  fmtNum(n1, sizeof n1, gSet.hobbockUsed_g / 1000.0f, 1);
+  fmtNum(n2, sizeof n2, (gSet.hobbockStart_g - gSet.hobbockUsed_g) / 1000.0f, 1);
+  snprintf(b, sizeof b, "Abgef\xC3\xBCllt %s kg%sRest %s kg", n1, MID, n2);
+  lv_label_set_text(hobInfo, b);
+}
+void hobNewEvt(lv_event_t*) { Ctl::send(Ctl::Cmd::NewHobbock, gSet.hobbockStart_g); Buzzer::beep(60, 1); }
+
+void showHobbock() {
+  numCount = 0;
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Hobbock", toMenu);
+  hobInfo = label(body, "", &font_ui_20);
+  addNum(body, "Inhalt neuer Hobbock", K_F, &gSet.hobbockStart_g, 0.5f, 1000, 400000, 1, "kg", afterSettings, 0.001f);
+  button(body, "Neuer Hobbock angesetzt", lv_pct(100), 50, hobNewEvt, nullptr, true);
+  label(body, "Nachlauf: Honig, der nach dem Schlie\xC3\x9F" "en noch ins Glas f\xC3\xA4llt.\nWird automatisch gelernt (gilt f\xC3\xBCr alle Gl\xC3\xA4ser).",
+        &font_ui_16, C_DIM);
+  addNum(body, "Nachlauf", K_F, &gSet.inflight_g, 0.5f, 0, 60, 1, "g", afterSettings);
+  show(scr);
+  hobTick(nullptr);
+  pageTimer = lv_timer_create(hobTick, 500, nullptr);
+}
+
+// ============================================================================
+//  Zähler
+// ============================================================================
+void cntDayEvt(lv_event_t*) { Ctl::send(Ctl::Cmd::NewDay); Buzzer::beep(60, 1); showCounters(); }
+void showCounters() {
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Z\xC3\xA4hler", toMenu);
+  char b[96], n1[16];
+  fmtNum(n1, sizeof n1, gSet.dayAmount_g / 1000.0f, 2);
+  snprintf(b, sizeof b, "Heute: %lu Gl\xC3\xA4ser \xC2\xB7 %s kg", (unsigned long)gSet.dayCount, n1);
+  label(body, b, &font_ui_20);
+  snprintf(b, sizeof b, "Gesamt: %lu Gl\xC3\xA4ser", (unsigned long)gSet.totalCount);
+  label(body, b, &font_ui_20);
+  button(body, "Neuer Abf\xC3\xBCll-Tag", lv_pct(100), 48, cntDayEvt, nullptr, true);
+  label(body, "Je Glas", &font_ui_16, C_HONEY);
+  for (uint8_t c = 0; c < MAX_CLASSES; c++) for (uint8_t t = 0; t < MAX_TYPES; t++)
+    if (classActive(c) && typeActive(t) && gGlass.p[c][t].count) {
+      char cn[40]; comboName(cn, sizeof cn, c, t);
+      snprintf(b, sizeof b, "%s:  %lu", cn, (unsigned long)gGlass.p[c][t].count);
+      label(body, b, &font_ui_16);
+    }
+  show(scr);
+}
+
+// ============================================================================
+//  Waage kalibrieren (Service)
+// ============================================================================
+struct { lv_obj_t *w, *res; uint32_t seq; } K;
+void calTick(lv_timer_t*) {
+  Ctl::Status s = Ctl::status();
+  char b[48], n1[16];
+  fmtNum(n1, sizeof n1, s.gross, 1);
+  snprintf(b, sizeof b, "%s g", n1);
+  lv_label_set_text(K.w, b);
+  if (s.calSeq != K.seq) {
+    K.seq = s.calSeq;
+    lv_label_set_text(K.res, s.calOk ? "Kalibriert \xE2\x80\x93 gespeichert" : "Fehlgeschlagen \xE2\x80\x93 Gewicht aufgelegt?");
+    lv_obj_set_style_text_color(K.res, s.calOk ? C_OK : C_ERR, 0);
+  }
+}
+void calZeroEvt(lv_event_t*) { Ctl::send(Ctl::Cmd::Zero); }
+void calDoEvt(lv_event_t*)   { Ctl::send(Ctl::Cmd::Calibrate, gSet.calWeight_g); }
+void showScaleCal() {
+  numCount = 0;
+  Ctl::send(Ctl::Cmd::EnterService);
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Waage kalibrieren", toMenu);
+  K.w = label(body, "", &font_ui_40);
+  label(body, "1. Teller leeren, dann Nullen", &font_ui_16, C_DIM);
+  button(body, "Nullen", lv_pct(100), 46, calZeroEvt);
+  label(body, "2. Referenzgewicht auflegen, dann Kalibrieren", &font_ui_16, C_DIM);
+  addNum(body, "Referenzgewicht", K_F, &gSet.calWeight_g, 10, 50, 5000, 0, "g", saveSettings);
+  button(body, "Kalibrieren", lv_pct(100), 50, calDoEvt, nullptr, true);
+  K.res = label(body, "", &font_ui_20);
+  K.seq = Ctl::status().calSeq;
+  show(scr);
+  pageTimer = lv_timer_create(calTick, 150, nullptr);
+}
+
+// ============================================================================
+//  Hahn einrichten (Service)
+// ============================================================================
+void valveClosedAfter() { saveSettings(); Ctl::send(Ctl::Cmd::ServoUs, gSet.servoClosedUs); }
+void valveOpenAfter()   { saveSettings(); Ctl::send(Ctl::Cmd::ServoUs, gSet.servoOpenUs); }
+void valveGoClosed(lv_event_t*) { Ctl::send(Ctl::Cmd::ServoUs, gSet.servoClosedUs); }
+void valveGoOpen(lv_event_t*)   { Ctl::send(Ctl::Cmd::ServoUs, gSet.servoOpenUs); }
+void valveTest(lv_event_t*)     { Ctl::send(Ctl::Cmd::ServoPct, 30); }
+void showValve() {
+  numCount = 0;
+  Ctl::send(Ctl::Cmd::EnterService);
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Hahn einrichten", toMenu);
+  label(body, "ZU so einstellen, dass der Hahn dicht ist, der Servo\naber nicht gegen den Anschlag dr\xC3\xBC" "ckt (brummt).",
+        &font_ui_16, C_DIM);
+  addNum(body, "Stellung ZU", K_U16, &gSet.servoClosedUs, 10, 500, 2500, 0, "\xC2\xB5s", valveClosedAfter);
+  addNum(body, "Stellung AUF", K_U16, &gSet.servoOpenUs, 10, 500, 2500, 0, "\xC2\xB5s", valveOpenAfter);
+  lv_obj_t* r = lv_obj_create(body);
+  lv_obj_set_size(r, lv_pct(100), 52);
+  lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_border_width(r, 0, 0);
+  lv_obj_set_style_pad_all(r, 0, 0);
+  lv_obj_t* b1 = button(r, "ZU", 140, 48, valveGoClosed, nullptr, true);
+  lv_obj_align(b1, LV_ALIGN_LEFT_MID, 0, 0);
+  lv_obj_t* b2 = button(r, "AUF", 140, 48, valveGoOpen);
+  lv_obj_align(b2, LV_ALIGN_CENTER, 0, 0);
+  lv_obj_t* b3 = button(r, "Test 30 %", 140, 48, valveTest);
+  lv_obj_align(b3, LV_ALIGN_RIGHT_MID, 0, 0);
+  label(body, "Achtung: Bei AUF und Test l\xC3\xA4uft Honig \xE2\x80\x93 Glas unterstellen!", &font_ui_16, C_WARN);
+  addNum(body, "Totzone (ab hier flie\xC3\x9Ft es)", K_U8, &gSet.valveMinFlowPct, 1, 0, 60, 0, "%", afterSettings);
+  addNum(body, "Anfangs\xC3\xB6" "ffnung", K_U8, &gSet.valveStartPct, 5, 5, 100, 0, "%", afterSettings);
+  addNum(body, "Nachf\xC3\xBCll-\xC3\x96" "ffnung", K_U8, &gSet.valveTopupPct, 5, 5, 80, 0, "%", afterSettings);
+  show(scr);
+}
+
+// ============================================================================
+//  Regelung
+// ============================================================================
+void showControl() {
+  numCount = 0;
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Regelung", toMenu);
+  label(body, "PID regelt die Flie\xC3\x9Frate. Kurz vor dem Ziel wird\nautomatisch gebremst.", &font_ui_16, C_DIM);
+  addNum(body, "Max. Flie\xC3\x9Frate", K_F, &gSet.flowMax_gs, 1, 5, 150, 0, "g/s", afterSettings);
+  addNum(body, "Min. Flie\xC3\x9Frate", K_F, &gSet.flowMin_gs, 0.5f, 1, 30, 1, "g/s", afterSettings);
+  addNum(body, "Bremszeit", K_F, &gSet.brakeTime_s, 0.1f, 0.3f, 5, 1, "s", afterSettings);
+  addNum(body, "Kp", K_F, &gSet.kp, 0.1f, 0, 20, 1, "", afterSettings);
+  addNum(body, "Ki", K_F, &gSet.ki, 0.1f, 0, 20, 1, "", afterSettings);
+  addNum(body, "Kd", K_F, &gSet.kd, 0.01f, 0, 2, 2, "", afterSettings);
+  addNum(body, "Max. F\xC3\xBCllzeit", K_U16, &gSet.maxFillTime_s, 10, 20, 600, 0, "s", afterSettings);
+  show(scr);
+}
+
+// ============================================================================
+//  Allgemein
+// ============================================================================
+uint32_t factoryArmed = 0;
+void genAutoEvt(lv_event_t* e) {
+  gSet.autoStart = lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED);
+  afterSettings();
+}
+void genBrightEvt(lv_event_t* e) {
+  lv_obj_t* sl = lv_event_get_target(e);
+  gSet.brightness = (uint8_t)lv_slider_get_value(sl);
+  Display::setBrightness(gSet.brightness);
+  if (lv_event_get_code(e) == LV_EVENT_RELEASED) saveSettings();
+}
+void genFactoryEvt(lv_event_t* e) {
+  if (millis() - factoryArmed < 4000) {
+    resetSettingsDefaults(); resetGlassDefaults(); saveSettings(); saveGlass();
+    ESP.restart();
+  }
+  factoryArmed = millis();
+  btnText(lv_event_get_target(e), "Nochmal dr\xC3\xBC" "cken = alles l\xC3\xB6schen");
+}
+void showGeneral() {
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Allgemein", toMenu);
+  lv_obj_t* r = row(body);
+  lv_obj_t* l = label(r, "Automatisch starten, wenn Glas steht", &font_ui_16, C_DIM);
+  lv_obj_align(l, LV_ALIGN_LEFT_MID, 0, 0);
+  lv_obj_t* sw = lv_switch_create(r);
+  lv_obj_align(sw, LV_ALIGN_RIGHT_MID, 0, 0);
+  if (gSet.autoStart) lv_obj_add_state(sw, LV_STATE_CHECKED);
+  lv_obj_set_style_bg_color(sw, C_HONEY, LV_PART_INDICATOR | LV_STATE_CHECKED);
+  lv_obj_add_event_cb(sw, genAutoEvt, LV_EVENT_VALUE_CHANGED, nullptr);
+
+  lv_obj_t* r2 = row(body, 64);
+  lv_obj_t* l2 = label(r2, "Helligkeit", &font_ui_16, C_DIM);
+  lv_obj_align(l2, LV_ALIGN_LEFT_MID, 0, 0);
+  lv_obj_t* sl = lv_slider_create(r2);
+  lv_obj_set_width(sl, 260);
+  lv_slider_set_range(sl, 10, 100);
+  lv_slider_set_value(sl, gSet.brightness, LV_ANIM_OFF);
+  lv_obj_align(sl, LV_ALIGN_RIGHT_MID, -10, 0);
+  lv_obj_set_style_bg_color(sl, C_HONEY, LV_PART_INDICATOR);
+  lv_obj_set_style_bg_color(sl, C_HONEY, LV_PART_KNOB);
+  lv_obj_add_event_cb(sl, genBrightEvt, LV_EVENT_VALUE_CHANGED, nullptr);
+  lv_obj_add_event_cb(sl, genBrightEvt, LV_EVENT_RELEASED, nullptr);
+
+  label(body, "Werkseinstellungen l\xC3\xB6schen auch Kalibrierung,\neingelernte Gl\xC3\xA4ser und Z\xC3\xA4hler.", &font_ui_16, C_DIM);
+  button(body, "Werkseinstellungen", lv_pct(100), 48, genFactoryEvt);
+  factoryArmed = 0;
+  show(scr);
+}
+
+// ============================================================================
+//  Update (WLAN nur hier)
+// ============================================================================
+struct { lv_obj_t *state, *net, *bar, *err, *startBtn; bool started; } U;
+
+void updTick(lv_timer_t*) {
+  if (!U.started) return;
+  char b[96];
+  const char* ph = "";
+  switch (Ota::phase()) {
+    case Ota::Phase::Off:        ph = "Aus"; break;
+    case Ota::Phase::Connecting: ph = "Verbinde \xE2\x80\xA6"; break;
+    case Ota::Phase::Ready:      ph = "Bereit \xE2\x80\x93 in der Windows-App \xC2\xBBUpdate starten\xC2\xAB"; break;
+    case Ota::Phase::Receiving:  ph = "Empfange Firmware \xE2\x80\xA6"; break;
+    case Ota::Phase::Success:    ph = "Erfolgreich \xE2\x80\x93 Neustart"; break;
+    case Ota::Phase::Failed:     ph = "Fehlgeschlagen"; break;
+  }
+  lv_label_set_text(U.state, ph);
+  snprintf(b, sizeof b, "%s", Ota::info().c_str());
+  lv_label_set_text(U.net, b);
+  lv_bar_set_value(U.bar, Ota::progress(), LV_ANIM_OFF);
+  lv_label_set_text(U.err, Ota::lastError().c_str());
+}
+void updGo(lv_timer_t* t) {
+  lv_timer_del(t);
+  Ota::start();     // blockiert bis zu 15 s beim Verbinden
+  updTick(nullptr);
+}
+void updStartEvt(lv_event_t*) {
+  if (U.started) return;
+  Ctl::Status s = Ctl::status();
+  if (busyFilling(s.state)) { Buzzer::beep(200, 1); return; }
+  Ctl::send(Ctl::Cmd::EnterUpdate);
+  U.started = true;
+  lv_label_set_text(U.state, "Verbinde \xE2\x80\xA6 (bis 15 s)");
+  btnText(U.startBtn, "Abbrechen = Neustart");
+  lv_timer_create(updGo, 200, nullptr);   // erst zeichnen, dann verbinden
+}
+void updCancelOrStart(lv_event_t* e) {
+  if (U.started) { ESP.restart(); return; }
+  updStartEvt(e);
+}
+void updBack(lv_event_t*) {
+  if (U.started) { ESP.restart(); return; }
+  WiFi.mode(WIFI_OFF);
+  showMenu();
+}
+void updWifiEvt(lv_event_t*) { if (!U.started) showWifi(); }
+void updPwDone(const char* t) {
+  if (strlen(t) >= 8) { strncpy(gSet.otaPass, t, sizeof gSet.otaPass - 1); saveSettings(); }
+  else Buzzer::beep(300, 1);
+  showUpdate();
+}
+void updPwEvt(lv_event_t*) { if (!U.started) openText("Update-Passwort (mind. 8 Zeichen)", gSet.otaPass, false, 32, updPwDone); }
+
+void showUpdate() {
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Firmware-Update", updBack);
+  U.started = Ota::active();
+  char b[96];
+  snprintf(b, sizeof b, "Version %s%sWLAN: %s", FW_VERSION, MID, gSet.wifiSsid[0] ? gSet.wifiSsid : "Hotspot");
+  label(body, b, &font_ui_16, C_DIM);
+  U.state = label(body, "WLAN ist aus. \xC2\xBBUpdate starten\xC2\xAB schlie\xC3\x9Ft den Hahn\nund wartet auf die Windows-App.", &font_ui_20);
+  U.net = label(body, "", &font_ui_16, C_HONEY);
+  U.bar = lv_bar_create(body);
+  lv_obj_set_size(U.bar, lv_pct(100), 14);
+  lv_bar_set_range(U.bar, 0, 100);
+  lv_obj_set_style_bg_color(U.bar, C_PANEL2, LV_PART_MAIN);
+  lv_obj_set_style_bg_color(U.bar, C_HONEY, LV_PART_INDICATOR);
+  U.err = label(body, "", &font_ui_16, C_ERR);
+  U.startBtn = button(body, U.started ? "Abbrechen = Neustart" : "Update starten", lv_pct(100), 50, updCancelOrStart, nullptr, true);
+  lv_obj_t* r = lv_obj_create(body);
+  lv_obj_set_size(r, lv_pct(100), 50);
+  lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_border_width(r, 0, 0);
+  lv_obj_set_style_pad_all(r, 0, 0);
+  lv_obj_t* w = button(r, "WLAN einrichten", 222, 46, updWifiEvt);
+  lv_obj_align(w, LV_ALIGN_LEFT_MID, 0, 0);
+  lv_obj_t* p = button(r, "Passwort \xC3\xA4ndern", 222, 46, updPwEvt);
+  lv_obj_align(p, LV_ALIGN_RIGHT_MID, 0, 0);
+  snprintf(b, sizeof b, "Update-Passwort: %s", gSet.otaPass);
+  label(body, b, &font_ui_16, C_DIM);
+  show(scr);
+  updTick(nullptr);
+  pageTimer = lv_timer_create(updTick, 250, nullptr);
+}
+
+// ---------------------------------------------------------- WLAN einrichten --
+char wifiPick[33];
+void wifiPwDone(const char* t) {
+  strncpy(gSet.wifiSsid, wifiPick, sizeof gSet.wifiSsid - 1);
+  strncpy(gSet.wifiPass, t, sizeof gSet.wifiPass - 1);
+  saveSettings();
+  showUpdate();
+}
+void wifiPickEvt(lv_event_t* e) {
+  lv_obj_t* b = lv_event_get_target(e);
+  strncpy(wifiPick, lv_list_get_btn_text(lv_obj_get_parent(b), b), sizeof wifiPick - 1);
+  wifiPick[sizeof wifiPick - 1] = 0;
+  char t[64]; snprintf(t, sizeof t, "Passwort f\xC3\xBCr \"%s\"", wifiPick);
+  openText(t, "", true, 64, wifiPwDone);
+}
+void wifiHotspotEvt(lv_event_t*) { gSet.wifiSsid[0] = 0; gSet.wifiPass[0] = 0; saveSettings(); showUpdate(); }
+void wifiBack(lv_event_t*) { showUpdate(); }
+void wifiScan(lv_timer_t* t) {
+  lv_obj_t* list = (lv_obj_t*)t->user_data;
+  lv_timer_del(t);
+  lv_obj_clean(list);
+  int n = Ota::scan();
+  if (n <= 0) lv_list_add_text(list, "Keine Netze gefunden");
+  for (int i = 0; i < n && i < 20; i++) {
+    String s = Ota::scanSsid(i);
+    if (!s.length()) continue;
+    lv_obj_t* b = lv_list_add_btn(list, LV_SYMBOL_WIFI, s.c_str());
+    lv_obj_set_style_text_font(b, &font_ui_20, 0);
+    lv_obj_add_event_cb(b, wifiPickEvt, LV_EVENT_CLICKED, nullptr);
+  }
+}
+void showWifi() {
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "WLAN einrichten", wifiBack);
+  button(body, "Kein WLAN \xE2\x80\x93 eigenen Hotspot nutzen", lv_pct(100), 44, wifiHotspotEvt);
+  lv_obj_t* list = lv_list_create(body);
+  lv_obj_set_size(list, lv_pct(100), 170);
+  lv_obj_set_style_bg_color(list, C_PANEL, 0);
+  lv_list_add_text(list, "Suche Netze \xE2\x80\xA6");
+  show(scr);
+  lv_timer_create(wifiScan, 200, list);
+}
+
+// ============================================================================
+//  Info
+// ============================================================================
+lv_obj_t* infoLbl = nullptr;
+void infoTick(lv_timer_t*) {
+  Ctl::Status s = Ctl::status();
+  char b[320], v1[16], v2[16], g[16], f[16], inf[16];
+  fmtNum(v1, sizeof v1, s.mainV, 1); fmtNum(v2, sizeof v2, s.capV, 2);
+  fmtNum(g, sizeof g, s.gross, 2); fmtNum(f, sizeof f, gSet.scaleFactor, 2);
+  fmtNum(inf, sizeof inf, gSet.inflight_g, 1);
+  snprintf(b, sizeof b,
+    "Firmware: %s\nNetz: %s V (%s)\nPuffer: %s V (%s)\nWaage: %s g, Faktor %s (%s)\n"
+    "Hahn: %d %%\nNachlauf gelernt: %s g\nFreier Speicher: %u kB",
+    FW_VERSION, v1, s.mainOk ? "ok" : "AUSFALL", v2, s.bufferReady ? "bereit" : "l\xC3\xA4" "dt",
+    g, f, s.scaleOk ? "ok" : "Fehler", (int)s.valvePct, inf, (unsigned)(ESP.getFreeHeap() / 1024));
+  lv_label_set_text(infoLbl, b);
+}
+void showInfo() {
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Info", toMenu);
+  infoLbl = label(body, "", &font_ui_16);
+  show(scr);
+  infoTick(nullptr);
+  pageTimer = lv_timer_create(infoTick, 500, nullptr);
+}
+
+}  // namespace
+
+namespace Ui {
+  void begin() {
+    lv_disp_t* d = lv_disp_get_default();
+    lv_theme_t* th = lv_theme_default_init(d, C_HONEY, C_OK, true, &font_ui_16);
+    lv_disp_set_theme(d, th);
+    showMain();
+  }
+}

@@ -1,0 +1,6 @@
+.pio/
+firmware/sim/sim
+windows-app/bin/
+windows-app/obj/
+*.user
+.vscode/
