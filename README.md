@@ -51,11 +51,8 @@ Standard-Passwort: `honig1234` – am Gerät unter *Menü → Update → Passwor
 
 ## Neue Version veröffentlichen
 
-```
-git tag v0.2.0
-git push origin v0.2.0
-```
-GitHub Actions baut alles und hängt `firmware.bin`, `firmware-full.bin` und `HonigUpdater.exe` ans Release.
+Auf GitHub: **Actions → Build & Release → Run workflow**, Version eintragen (z. B. `0.2.0`), starten.
+(Alternativ ein Tag `v0.2.0` pushen.) GitHub Actions baut alles und hängt `firmware.bin`, `firmware-full.bin` und `HonigUpdater.exe` ans Release.
 
 ## Erste Inbetriebnahme
 

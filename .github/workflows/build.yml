@@ -1,7 +1,8 @@
 name: Build & Release
 
 # Jeder Push baut und prüft alles.
-# Ein Tag wie "v0.2.0" erzeugt zusätzlich ein GitHub-Release mit
+# Release erstellen: auf GitHub unter Actions -> "Build & Release" -> "Run workflow"
+# eine Version eintragen (z. B. 0.2.0) – oder ein Tag "v0.2.0" pushen. Das Release enthält
 # firmware.bin (für die Windows-App), firmware-full.bin (erstes Aufspielen per USB)
 # und HonigUpdater.exe.
 on:
@@ -10,6 +11,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version für das Release (z. B. 0.2.0) – leer = nur bauen'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -39,7 +45,9 @@ jobs:
         run: pip install platformio
       - name: Version festlegen
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/* ]]; then V="${GITHUB_REF_NAME#v}"; else V="dev-${GITHUB_SHA::7}"; fi
+          if [[ -n "${{ inputs.version }}" ]]; then V="${{ inputs.version }}"
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then V="${GITHUB_REF_NAME#v}"
+          else V="dev-${GITHUB_SHA::7}"; fi
           echo "FW_VER=$V" >> $GITHUB_ENV
       - name: Firmware bauen
         working-directory: firmware
@@ -72,7 +80,7 @@ jobs:
         with: { name: windows-app, path: out/HonigUpdater.exe }
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.version != ''
     needs: [simulation, firmware, windows-app]
     runs-on: ubuntu-latest
     steps:
@@ -80,6 +88,9 @@ jobs:
         with: { path: dist, merge-multiple: true }
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.version != '' && format('v{0}', inputs.version) || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ inputs.version != '' && format('v{0}', inputs.version) || github.ref_name }}
           files: |
             dist/firmware.bin
             dist/firmware-full.bin
