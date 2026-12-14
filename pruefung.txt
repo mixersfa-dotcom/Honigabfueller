@@ -1,0 +1,3 @@
+﻿1;L260802;206;True;Prüfsumme gültig · erste Charge;500:140:501.09:True,250:60:251.13:True
+2;L260809;219;True;Prüfsumme gültig · Kette lückenlos;500:90:500.97:True,125:80:126.20:True,90:40:91.08:True
+3;L260816;28;False;läuft noch – Prüfsumme erst nach Abschluss;500:25:501.11:True
