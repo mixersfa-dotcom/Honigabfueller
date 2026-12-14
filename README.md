@@ -10,6 +10,7 @@ lernt den Nachlauf des Honigs. Bedienung über 3,5"-IPS-Touchdisplay, Drehgeber 
 |---|---|
 | `firmware/` | PlatformIO-Projekt für den ESP32 (LVGL-Oberfläche, Regelung, OTA) |
 | `firmware/sim/` | PC-Simulation der Füllregelung (läuft in der CI bei jedem Push) |
+| `hardware/` | Schaltplan (PNG/SVG/HTML) und Stückliste (MD/CSV) |
 | `windows-app/` | **HonigUpdater.exe** – Firmware-Update per WLAN aus den GitHub-Releases |
 | `.github/workflows/` | Baut Firmware + App, erstellt bei Tags `v*` ein Release |
 
@@ -17,7 +18,7 @@ lernt den Nachlauf des Honigs. Bedienung über 3,5"-IPS-Touchdisplay, Drehgeber 
 
 AZDelivery ESP32 Dev Kit C (WROOM-32) · LCDwiki MSP3526 (3,5" IPS, ST7796 + FT6336U, 5 V) ·
 NAU7802 + 5-kg-Wägezelle · DSSERVO DS3230 über 74AHCT125 · 12 V / 5 A mit XL4016 (Servo),
-MP1584 (5 V) und Supercap-Puffer für Netzausfall. Schaltplan und Stückliste liegen separat vor.
+MP1584 (5 V) und Supercap-Puffer für Netzausfall. **Schaltplan und Stückliste: [`hardware/`](hardware/)**
 
 | GPIO | Funktion | GPIO | Funktion |
 |---|---|---|---|

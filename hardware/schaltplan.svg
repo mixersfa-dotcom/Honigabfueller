@@ -1,0 +1,420 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1110' width='1600' height='1110'>
+<rect width='1600' height='1110' fill='white'/>
+<text x='20' y='32' font-size='20' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>Honigabfüller – Schaltplan Rev B</text>
+<text x='20' y='52' font-size='12' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>ESP32 NodeMCU Dev Kit C (WROOM-32) · LCDwiki MSP3526 3,5&quot; IPS (ST7796 + FT6336U) · NAU7802 · DS3230 · 12 V</text>
+<rect x='200' y='80' width='250' height='90' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='325.0' y='98' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>J1 DC-Buchse 12 V / 5 A</text>
+<text x='325.0' y='113' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>Hohlbuchse 5,5/2,1</text>
+<line x1='450' y1='132' x2='472' y2='132' stroke='#c0392b' stroke-width='1.5'/>
+<text x='444' y='136' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>+</text>
+<polygon points='472,132 480,123 536.4,123 536.4,141 480,141' fill='white' stroke='#c0392b' stroke-width='1.2'/>
+<text x='483' y='136' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#c0392b'>+12V_IN</text>
+<line x1='450' y1='154' x2='472' y2='154' stroke='#555' stroke-width='1.5'/>
+<text x='444' y='158' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>−</text>
+<polygon points='472,154 480,145 507.6,145 507.6,163 480,163' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='483' y='158' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<rect x='200' y='190' width='250' height='90' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='325.0' y='208' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>Eingangsschutz</text>
+<text x='325.0' y='223' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>F1 3,15 A T · S1 · Q1 IRF4905 · C1 1000 µF</text>
+<line x1='178' y1='242' x2='200' y2='242' stroke='#c0392b' stroke-width='1.5'/>
+<text x='206' y='246' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>IN</text>
+<polygon points='178,242 170,233 113.6,233 113.6,251 170,251' fill='white' stroke='#c0392b' stroke-width='1.2'/>
+<text x='117.6' y='246' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#c0392b'>+12V_IN</text>
+<line x1='178' y1='264' x2='200' y2='264' stroke='#555' stroke-width='1.5'/>
+<text x='206' y='268' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='178,264 170,255 142.4,255 142.4,273 170,273' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='146.4' y='268' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<line x1='450' y1='242' x2='472' y2='242' stroke='#c0392b' stroke-width='1.5'/>
+<text x='444' y='246' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>OUT</text>
+<polygon points='472,242 480,233 514.8,233 514.8,251 480,251' fill='white' stroke='#c0392b' stroke-width='1.2'/>
+<text x='483' y='246' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#c0392b'>+12V</text>
+<line x1='450' y1='264' x2='472' y2='264' stroke='#555' stroke-width='1.5'/>
+<text x='444' y='268' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='472,264 480,255 507.6,255 507.6,273 480,273' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='483' y='268' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<rect x='200' y='300' width='250' height='90' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='325.0' y='318' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>U1 XL4016 Step-down</text>
+<text x='325.0' y='333' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>6,5 V · Kühlkörper · Cin 470 µF</text>
+<line x1='178' y1='352' x2='200' y2='352' stroke='#c0392b' stroke-width='1.5'/>
+<text x='206' y='356' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>IN</text>
+<polygon points='178,352 170,343 135.2,343 135.2,361 170,361' fill='white' stroke='#c0392b' stroke-width='1.2'/>
+<text x='139.2' y='356' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#c0392b'>+12V</text>
+<line x1='178' y1='374' x2='200' y2='374' stroke='#555' stroke-width='1.5'/>
+<text x='206' y='378' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='178,374 170,365 142.4,365 142.4,383 170,383' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='146.4' y='378' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<line x1='450' y1='352' x2='472' y2='352' stroke='#d35400' stroke-width='1.5'/>
+<text x='444' y='356' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>OUT 6,5 V</text>
+<polygon points='472,352 480,343 514.8,343 514.8,361 480,361' fill='white' stroke='#d35400' stroke-width='1.2'/>
+<text x='483' y='356' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#d35400'>+6V5</text>
+<line x1='450' y1='374' x2='472' y2='374' stroke='#555' stroke-width='1.5'/>
+<text x='444' y='378' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='472,374 480,365 507.6,365 507.6,383 480,383' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='483' y='378' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<rect x='200' y='410' width='250' height='68' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='325.0' y='428' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>D1 SS54 → Servoschiene</text>
+<text x='325.0' y='443' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>≈ 6,1 V am Servo</text>
+<line x1='178' y1='462' x2='200' y2='462' stroke='#d35400' stroke-width='1.5'/>
+<text x='206' y='466' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>A</text>
+<polygon points='178,462 170,453 135.2,453 135.2,471 170,471' fill='white' stroke='#d35400' stroke-width='1.2'/>
+<text x='139.2' y='466' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#d35400'>+6V5</text>
+<line x1='450' y1='462' x2='472' y2='462' stroke='#d35400' stroke-width='1.5'/>
+<text x='444' y='466' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>K</text>
+<polygon points='472,462 480,453 529.2,453 529.2,471 480,471' fill='white' stroke='#d35400' stroke-width='1.2'/>
+<text x='483' y='466' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#d35400'>+SERVO</text>
+<rect x='200' y='498' width='250' height='90' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='325.0' y='516' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>Netzausfall-Puffer</text>
+<text x='325.0' y='531' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>3× 10 F + Balancer · 2,2 Ω ∥ SS54</text>
+<line x1='178' y1='550' x2='200' y2='550' stroke='#d35400' stroke-width='1.5'/>
+<text x='206' y='554' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>+ (über R∥D)</text>
+<polygon points='178,550 170,541 120.8,541 120.8,559 170,559' fill='white' stroke='#d35400' stroke-width='1.2'/>
+<text x='124.8' y='554' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#d35400'>+SERVO</text>
+<line x1='178' y1='572' x2='200' y2='572' stroke='#555' stroke-width='1.5'/>
+<text x='206' y='576' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>−</text>
+<polygon points='178,572 170,563 142.4,563 142.4,581 170,581' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='146.4' y='576' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<line x1='450' y1='550' x2='472' y2='550' stroke='#d35400' stroke-width='1.5'/>
+<text x='444' y='554' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>Cap +</text>
+<polygon points='472,550 480,541 522.0,541 522.0,559 480,559' fill='white' stroke='#d35400' stroke-width='1.2'/>
+<text x='483' y='554' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#d35400'>+VCAP</text>
+<rect x='200' y='608' width='250' height='90' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='325.0' y='626' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>D2/D3 SS34 Dioden-ODER</text>
+<text x='325.0' y='641' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>hält 5 V bei Netzausfall</text>
+<line x1='178' y1='660' x2='200' y2='660' stroke='#c0392b' stroke-width='1.5'/>
+<text x='206' y='664' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>A (D2)</text>
+<polygon points='178,660 170,651 135.2,651 135.2,669 170,669' fill='white' stroke='#c0392b' stroke-width='1.2'/>
+<text x='139.2' y='664' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#c0392b'>+12V</text>
+<line x1='178' y1='682' x2='200' y2='682' stroke='#d35400' stroke-width='1.5'/>
+<text x='206' y='686' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>A (D3)</text>
+<polygon points='178,682 170,673 120.8,673 120.8,691 170,691' fill='white' stroke='#d35400' stroke-width='1.2'/>
+<text x='124.8' y='686' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#d35400'>+SERVO</text>
+<line x1='450' y1='660' x2='472' y2='660' stroke='#b9770e' stroke-width='1.5'/>
+<text x='444' y='664' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>K</text>
+<polygon points='472,660 480,651 529.2,651 529.2,669 480,669' fill='white' stroke='#b9770e' stroke-width='1.2'/>
+<text x='483' y='664' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#b9770e'>+5V_IN</text>
+<rect x='200' y='718' width='250' height='90' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='325.0' y='736' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>U2 MP1584 Step-down</text>
+<text x='325.0' y='751' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>5,0 V / 3 A</text>
+<line x1='178' y1='770' x2='200' y2='770' stroke='#b9770e' stroke-width='1.5'/>
+<text x='206' y='774' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>IN</text>
+<polygon points='178,770 170,761 120.8,761 120.8,779 170,779' fill='white' stroke='#b9770e' stroke-width='1.2'/>
+<text x='124.8' y='774' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#b9770e'>+5V_IN</text>
+<line x1='178' y1='792' x2='200' y2='792' stroke='#555' stroke-width='1.5'/>
+<text x='206' y='796' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='178,792 170,783 142.4,783 142.4,801 170,801' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='146.4' y='796' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<line x1='450' y1='770' x2='472' y2='770' stroke='#b9770e' stroke-width='1.5'/>
+<text x='444' y='774' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>OUT 5,0 V</text>
+<polygon points='472,770 480,761 507.6,761 507.6,779 480,779' fill='white' stroke='#b9770e' stroke-width='1.2'/>
+<text x='483' y='774' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#b9770e'>+5V</text>
+<line x1='450' y1='792' x2='472' y2='792' stroke='#555' stroke-width='1.5'/>
+<text x='444' y='796' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='472,792 480,783 507.6,783 507.6,801 480,801' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='483' y='796' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<rect x='200' y='828' width='250' height='90' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='325.0' y='846' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>Spannungsteiler ADC</text>
+<text x='325.0' y='861' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>1 % · je 100 nF am ADC-Pin</text>
+<line x1='178' y1='880' x2='200' y2='880' stroke='#c0392b' stroke-width='1.5'/>
+<text x='206' y='884' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>100k/22k</text>
+<polygon points='178,880 170,871 135.2,871 135.2,889 170,889' fill='white' stroke='#c0392b' stroke-width='1.2'/>
+<text x='139.2' y='884' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#c0392b'>+12V</text>
+<line x1='178' y1='902' x2='200' y2='902' stroke='#d35400' stroke-width='1.5'/>
+<text x='206' y='906' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>100k/33k</text>
+<polygon points='178,902 170,893 128.0,893 128.0,911 170,911' fill='white' stroke='#d35400' stroke-width='1.2'/>
+<text x='132.0' y='906' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#d35400'>+VCAP</text>
+<line x1='450' y1='880' x2='472' y2='880' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='444' y='884' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>→</text>
+<polygon points='472,880 480,871 543.6,871 543.6,889 480,889' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='483' y='884' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>PF_SENSE</text>
+<line x1='450' y1='902' x2='472' y2='902' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='444' y='906' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>→</text>
+<polygon points='472,902 480,893 550.8,893 550.8,911 480,911' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='483' y='906' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>CAP_SENSE</text>
+<rect x='720' y='80' width='260' height='310' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='850.0' y='98' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>ESP32 NodeMCU Dev Kit C</text>
+<text x='850.0' y='113' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>AZDelivery · WROOM-32 · CP2102</text>
+<line x1='698' y1='132' x2='720' y2='132' stroke='#b9770e' stroke-width='1.5'/>
+<text x='726' y='136' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>5V ← D4 SS34</text>
+<polygon points='698,132 690,123 662.4,123 662.4,141 690,141' fill='white' stroke='#b9770e' stroke-width='1.2'/>
+<text x='666.4' y='136' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#b9770e'>+5V</text>
+<line x1='698' y1='154' x2='720' y2='154' stroke='#555' stroke-width='1.5'/>
+<text x='726' y='158' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='698,154 690,145 662.4,145 662.4,163 690,163' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='666.4' y='158' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<line x1='698' y1='176' x2='720' y2='176' stroke='#7d3c98' stroke-width='1.5'/>
+<text x='726' y='180' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>3V3 (AMS1117)</text>
+<polygon points='698,176 690,167 655.2,167 655.2,185 690,185' fill='white' stroke='#7d3c98' stroke-width='1.2'/>
+<text x='659.2' y='180' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#7d3c98'>+3V3</text>
+<line x1='698' y1='198' x2='720' y2='198' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='202' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO36 ADC</text>
+<polygon points='698,198 690,189 619.2,189 619.2,207 690,207' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='623.2' y='202' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>CAP_SENSE</text>
+<line x1='698' y1='220' x2='720' y2='220' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='224' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO39 ADC</text>
+<polygon points='698,220 690,211 626.4,211 626.4,229 690,229' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='630.4' y='224' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>PF_SENSE</text>
+<line x1='698' y1='242' x2='720' y2='242' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='246' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO34 in</text>
+<polygon points='698,242 690,233 633.6,233 633.6,251 690,251' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='637.6' y='246' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>CTP_INT</text>
+<line x1='698' y1='264' x2='720' y2='264' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='268' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO35 in</text>
+<polygon points='698,264 690,255 626.4,255 626.4,273 690,273' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='630.4' y='268' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>NAU_DRDY</text>
+<line x1='698' y1='286' x2='720' y2='286' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='290' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO16</text>
+<polygon points='698,286 690,277 648.0,277 648.0,295 690,295' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='652.0' y='290' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>ENC_A</text>
+<line x1='698' y1='308' x2='720' y2='308' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='312' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO17</text>
+<polygon points='698,308 690,299 648.0,299 648.0,317 690,317' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='652.0' y='312' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>ENC_B</text>
+<line x1='698' y1='330' x2='720' y2='330' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='334' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO25</text>
+<polygon points='698,330 690,321 640.8,321 640.8,339 690,339' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='644.8' y='334' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>ENC_SW</text>
+<line x1='698' y1='352' x2='720' y2='352' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='356' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO26</text>
+<polygon points='698,352 690,343 633.6,343 633.6,361 690,361' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='637.6' y='356' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>FOOT_SW</text>
+<line x1='698' y1='374' x2='720' y2='374' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='378' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO4</text>
+<polygon points='698,374 690,365 640.8,365 640.8,383 690,383' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='644.8' y='378' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>BUZZER</text>
+<line x1='980' y1='132' x2='1002' y2='132' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='974' y='136' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO18 SCK</text>
+<polygon points='1002,132 1010,123 1066.4,123 1066.4,141 1010,141' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1013' y='136' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_SCK</text>
+<line x1='980' y1='154' x2='1002' y2='154' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='974' y='158' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO23 MOSI</text>
+<polygon points='1002,154 1010,145 1073.6,145 1073.6,163 1010,163' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1013' y='158' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_MOSI</text>
+<line x1='980' y1='176' x2='1002' y2='176' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='974' y='180' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO5 CS</text>
+<polygon points='1002,176 1010,167 1059.2,167 1059.2,185 1010,185' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1013' y='180' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_CS</text>
+<line x1='980' y1='198' x2='1002' y2='198' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='974' y='202' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO27</text>
+<polygon points='1002,198 1010,189 1059.2,189 1059.2,207 1010,207' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1013' y='202' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_DC</text>
+<line x1='980' y1='220' x2='1002' y2='220' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='974' y='224' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO33</text>
+<polygon points='1002,220 1010,211 1066.4,211 1066.4,229 1010,229' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1013' y='224' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_RST</text>
+<line x1='980' y1='242' x2='1002' y2='242' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='974' y='246' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO32 PWM</text>
+<polygon points='1002,242 1010,233 1059.2,233 1059.2,251 1010,251' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1013' y='246' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_BL</text>
+<line x1='980' y1='264' x2='1002' y2='264' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='974' y='268' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO21 SDA</text>
+<polygon points='1002,264 1010,255 1066.4,255 1066.4,273 1010,273' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1013' y='268' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>I2C_SDA</text>
+<line x1='980' y1='286' x2='1002' y2='286' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='974' y='290' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO22 SCL</text>
+<polygon points='1002,286 1010,277 1066.4,277 1066.4,295 1010,295' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1013' y='290' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>I2C_SCL</text>
+<line x1='980' y1='308' x2='1002' y2='308' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='974' y='312' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO14</text>
+<polygon points='1002,308 1010,299 1066.4,299 1066.4,317 1010,317' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1013' y='312' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>CTP_RST</text>
+<line x1='980' y1='330' x2='1002' y2='330' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='974' y='334' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GPIO13 PWM</text>
+<polygon points='1002,330 1010,321 1080.8,321 1080.8,339 1010,339' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1013' y='334' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>SERVO_PWM</text>
+<rect x='720' y='440' width='260' height='156' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='850.0' y='458' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>KY-040 Drehgeber</text>
+<text x='850.0' y='473' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>10 nF an CLK/DT · Pull-up SW</text>
+<line x1='698' y1='492' x2='720' y2='492' stroke='#7d3c98' stroke-width='1.5'/>
+<text x='726' y='496' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>+</text>
+<polygon points='698,492 690,483 655.2,483 655.2,501 690,501' fill='white' stroke='#7d3c98' stroke-width='1.2'/>
+<text x='659.2' y='496' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#7d3c98'>+3V3</text>
+<line x1='698' y1='514' x2='720' y2='514' stroke='#555' stroke-width='1.5'/>
+<text x='726' y='518' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='698,514 690,505 662.4,505 662.4,523 690,523' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='666.4' y='518' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<line x1='698' y1='536' x2='720' y2='536' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='540' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>CLK</text>
+<polygon points='698,536 690,527 648.0,527 648.0,545 690,545' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='652.0' y='540' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>ENC_A</text>
+<line x1='698' y1='558' x2='720' y2='558' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='562' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>DT</text>
+<polygon points='698,558 690,549 648.0,549 648.0,567 690,567' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='652.0' y='562' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>ENC_B</text>
+<line x1='698' y1='580' x2='720' y2='580' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='584' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>SW</text>
+<polygon points='698,580 690,571 640.8,571 640.8,589 690,589' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='644.8' y='584' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>ENC_SW</text>
+<rect x='720' y='630' width='260' height='90' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='850.0' y='648' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>Fußtaster (GX12-2)</text>
+<text x='850.0' y='663' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>1k Serie · 10k Pull-up · 100 nF · ESD</text>
+<line x1='698' y1='682' x2='720' y2='682' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='686' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>Signal</text>
+<polygon points='698,682 690,673 633.6,673 633.6,691 690,691' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='637.6' y='686' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>FOOT_SW</text>
+<line x1='698' y1='704' x2='720' y2='704' stroke='#555' stroke-width='1.5'/>
+<text x='726' y='708' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='698,704 690,695 662.4,695 662.4,713 690,713' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='666.4' y='708' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<rect x='720' y='740' width='260' height='112' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='850.0' y='758' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>Summer 5 V aktiv</text>
+<text x='850.0' y='773' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>Q2 BC337 Low-Side · 1k an Basis</text>
+<line x1='698' y1='792' x2='720' y2='792' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='726' y='796' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>Basis</text>
+<polygon points='698,792 690,783 640.8,783 640.8,801 690,801' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='644.8' y='796' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>BUZZER</text>
+<line x1='698' y1='814' x2='720' y2='814' stroke='#b9770e' stroke-width='1.5'/>
+<text x='726' y='818' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>Summer +</text>
+<polygon points='698,814 690,805 662.4,805 662.4,823 690,823' fill='white' stroke='#b9770e' stroke-width='1.2'/>
+<text x='666.4' y='818' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#b9770e'>+5V</text>
+<line x1='698' y1='836' x2='720' y2='836' stroke='#555' stroke-width='1.5'/>
+<text x='726' y='840' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>Emitter</text>
+<polygon points='698,836 690,827 662.4,827 662.4,845 690,845' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='666.4' y='840' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<rect x='1200' y='80' width='240' height='354' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='1320.0' y='98' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>Display MSP3526 3,5&quot; IPS</text>
+<text x='1320.0' y='113' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>5 V · Pegelwandler an Bord · 14-pol</text>
+<line x1='1178' y1='132' x2='1200' y2='132' stroke='#b9770e' stroke-width='1.5'/>
+<text x='1206' y='136' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>VCC</text>
+<polygon points='1178,132 1170,123 1142.4,123 1142.4,141 1170,141' fill='white' stroke='#b9770e' stroke-width='1.2'/>
+<text x='1146.4' y='136' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#b9770e'>+5V</text>
+<line x1='1178' y1='154' x2='1200' y2='154' stroke='#555' stroke-width='1.5'/>
+<text x='1206' y='158' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='1178,154 1170,145 1142.4,145 1142.4,163 1170,163' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='1146.4' y='158' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<line x1='1178' y1='176' x2='1200' y2='176' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='180' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>LCD_CS</text>
+<polygon points='1178,176 1170,167 1120.8,167 1120.8,185 1170,185' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1124.8' y='180' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_CS</text>
+<line x1='1178' y1='198' x2='1200' y2='198' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='202' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>LCD_RST</text>
+<polygon points='1178,198 1170,189 1113.6,189 1113.6,207 1170,207' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1117.6' y='202' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_RST</text>
+<line x1='1178' y1='220' x2='1200' y2='220' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='224' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>LCD_RS</text>
+<polygon points='1178,220 1170,211 1120.8,211 1120.8,229 1170,229' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1124.8' y='224' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_DC</text>
+<line x1='1178' y1='242' x2='1200' y2='242' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='246' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>SDI</text>
+<polygon points='1178,242 1170,233 1106.4,233 1106.4,251 1170,251' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1110.4' y='246' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_MOSI</text>
+<line x1='1178' y1='264' x2='1200' y2='264' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='268' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>SCK</text>
+<polygon points='1178,264 1170,255 1113.6,255 1113.6,273 1170,273' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1117.6' y='268' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_SCK</text>
+<line x1='1178' y1='286' x2='1200' y2='286' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='290' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>LED</text>
+<polygon points='1178,286 1170,277 1120.8,277 1120.8,295 1170,295' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1124.8' y='290' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>TFT_BL</text>
+<line x1='1178' y1='308' x2='1200' y2='308' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='312' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>SDO</text>
+<line x1='1178' y1='330' x2='1200' y2='330' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='334' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>CTP_SCL</text>
+<polygon points='1178,330 1170,321 1113.6,321 1113.6,339 1170,339' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1117.6' y='334' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>I2C_SCL</text>
+<line x1='1178' y1='352' x2='1200' y2='352' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='356' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>CTP_RST</text>
+<polygon points='1178,352 1170,343 1113.6,343 1113.6,361 1170,361' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1117.6' y='356' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>CTP_RST</text>
+<line x1='1178' y1='374' x2='1200' y2='374' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='378' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>CTP_SDA</text>
+<polygon points='1178,374 1170,365 1113.6,365 1113.6,383 1170,383' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1117.6' y='378' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>I2C_SDA</text>
+<line x1='1178' y1='396' x2='1200' y2='396' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='400' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>CTP_INT</text>
+<polygon points='1178,396 1170,387 1113.6,387 1113.6,405 1170,405' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1117.6' y='400' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>CTP_INT</text>
+<line x1='1178' y1='418' x2='1200' y2='418' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='422' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>SD_CS</text>
+<rect x='1200' y='452' width='240' height='156' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='1320.0' y='470' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>NAU7802 (I²C 0x2A)</text>
+<text x='1320.0' y='485' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>nah an der Wägezelle</text>
+<line x1='1178' y1='504' x2='1200' y2='504' stroke='#7d3c98' stroke-width='1.5'/>
+<text x='1206' y='508' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>3V3</text>
+<polygon points='1178,504 1170,495 1135.2,495 1135.2,513 1170,513' fill='white' stroke='#7d3c98' stroke-width='1.2'/>
+<text x='1139.2' y='508' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#7d3c98'>+3V3</text>
+<line x1='1178' y1='526' x2='1200' y2='526' stroke='#555' stroke-width='1.5'/>
+<text x='1206' y='530' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='1178,526 1170,517 1142.4,517 1142.4,535 1170,535' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='1146.4' y='530' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<line x1='1178' y1='548' x2='1200' y2='548' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='552' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>SDA</text>
+<polygon points='1178,548 1170,539 1113.6,539 1113.6,557 1170,557' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1117.6' y='552' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>I2C_SDA</text>
+<line x1='1178' y1='570' x2='1200' y2='570' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='574' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>SCL</text>
+<polygon points='1178,570 1170,561 1113.6,561 1113.6,579 1170,579' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1117.6' y='574' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>I2C_SCL</text>
+<line x1='1178' y1='592' x2='1200' y2='592' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='596' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>DRDY</text>
+<polygon points='1178,592 1170,583 1106.4,583 1106.4,601 1170,601' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1110.4' y='596' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>NAU_DRDY</text>
+<line x1='1440' y1='504' x2='1462' y2='504' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1434' y='508' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>E+</text>
+<polygon points='1462,504 1470,495 1512.0,495 1512.0,513 1470,513' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1473' y='508' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>LC_E+</text>
+<line x1='1440' y1='526' x2='1462' y2='526' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1434' y='530' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>E−</text>
+<polygon points='1462,526 1470,517 1512.0,517 1512.0,535 1470,535' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1473' y='530' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>LC_E−</text>
+<line x1='1440' y1='548' x2='1462' y2='548' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1434' y='552' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>A−</text>
+<polygon points='1462,548 1470,539 1512.0,539 1512.0,557 1470,557' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1473' y='552' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>LC_A−</text>
+<line x1='1440' y1='570' x2='1462' y2='570' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1434' y='574' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>A+</text>
+<polygon points='1462,570 1470,561 1512.0,561 1512.0,579 1470,579' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1473' y='574' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>LC_A+</text>
+<rect x='1200' y='640' width='240' height='134' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='1320.0' y='658' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>U4 74AHCT125</text>
+<text x='1320.0' y='673' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>10k Pull-down an 1A · 100 nF</text>
+<line x1='1178' y1='692' x2='1200' y2='692' stroke='#b9770e' stroke-width='1.5'/>
+<text x='1206' y='696' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>VCC</text>
+<polygon points='1178,692 1170,683 1142.4,683 1142.4,701 1170,701' fill='white' stroke='#b9770e' stroke-width='1.2'/>
+<text x='1146.4' y='696' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#b9770e'>+5V</text>
+<line x1='1178' y1='714' x2='1200' y2='714' stroke='#555' stroke-width='1.5'/>
+<text x='1206' y='718' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND</text>
+<polygon points='1178,714 1170,705 1142.4,705 1142.4,723 1170,723' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='1146.4' y='718' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<line x1='1178' y1='736' x2='1200' y2='736' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='740' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>1A</text>
+<polygon points='1178,736 1170,727 1099.2,727 1099.2,745 1170,745' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1103.2' y='740' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>SERVO_PWM</text>
+<line x1='1178' y1='758' x2='1200' y2='758' stroke='#555' stroke-width='1.5'/>
+<text x='1206' y='762' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>1OE</text>
+<polygon points='1178,758 1170,749 1142.4,749 1142.4,767 1170,767' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='1146.4' y='762' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<line x1='1440' y1='692' x2='1462' y2='692' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1434' y='696' text-anchor='end' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>1Y → 220 Ω</text>
+<polygon points='1462,692 1470,683 1540.8,683 1540.8,701 1470,701' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1473' y='696' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>SERVO_SIG</text>
+<rect x='1200' y='806' width='240' height='112' rx='6' fill='#fbfbf7' stroke='#222' stroke-width='1.6'/>
+<text x='1320.0' y='824' text-anchor='middle' font-size='13' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace'>M1 Servo DS3230 30 kg</text>
+<text x='1320.0' y='839' text-anchor='middle' font-size='10' fill='#666' font-family='ui-monospace,Menlo,Consolas,monospace'>2200 µF + 100 nF am Stecker</text>
+<line x1='1178' y1='858' x2='1200' y2='858' stroke='#d35400' stroke-width='1.5'/>
+<text x='1206' y='862' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>V+ (rot)</text>
+<polygon points='1178,858 1170,849 1120.8,849 1120.8,867 1170,867' fill='white' stroke='#d35400' stroke-width='1.2'/>
+<text x='1124.8' y='862' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#d35400'>+SERVO</text>
+<line x1='1178' y1='880' x2='1200' y2='880' stroke='#555' stroke-width='1.5'/>
+<text x='1206' y='884' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>GND (braun)</text>
+<polygon points='1178,880 1170,871 1142.4,871 1142.4,889 1170,889' fill='white' stroke='#555' stroke-width='1.2'/>
+<text x='1146.4' y='884' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#555'>GND</text>
+<line x1='1178' y1='902' x2='1200' y2='902' stroke='#1f5f8b' stroke-width='1.5'/>
+<text x='1206' y='906' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace'>SIG (orange)</text>
+<polygon points='1178,902 1170,893 1099.2,893 1099.2,911 1170,911' fill='white' stroke='#1f5f8b' stroke-width='1.2'/>
+<text x='1103.2' y='906' font-size='11' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#1f5f8b'>SERVO_SIG</text>
+<text x='720' y='890' font-size='11' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>Wägezelle 5 kg (4-Draht):</text>
+<text x='720' y='905' font-size='11' font-weight='400' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>rot E+ · schwarz E− · weiß A− · grün A+</text>
+<text x='720' y='920' font-size='11' font-weight='400' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>(Farben am Datenblatt prüfen)</text>
+<text x='720' y='935' font-size='11' font-weight='400' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>geschirmtes Kabel, Schirm einseitig an AGND</text>
+<text x='720' y='980' font-size='11' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>I²C – VOR dem Anschließen messen:</text>
+<text x='720' y='995' font-size='11' font-weight='400' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>Display an 5 V, ESP getrennt: CTP_SDA/SCL</text>
+<text x='720' y='1010' font-size='11' font-weight='400' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>dürfen max. 3,3 V führen. 4k7 nur Option.</text>
+<text x='1200' y='940' font-size='11' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>Masse:</text>
+<text x='1200' y='955' font-size='11' font-weight='400' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>Stern am Eingang · Servo-GND direkt zu</text>
+<text x='1200' y='970' font-size='11' font-weight='400' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>U1/D1 · Servo-Signal mit GND verdrillen ·</text>
+<text x='1200' y='985' font-size='11' font-weight='400' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>NAU-GND nicht über die Servostrecke</text>
+<text x='1200' y='1030' font-size='11' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>Unbenutzte U4-Gatter:</text>
+<text x='1200' y='1045' font-size='11' font-weight='400' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>Eingänge → GND, OE → +5V</text>
+<text x='20' y='1080' font-size='11' font-weight='700' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>Frei: GPIO0, 2, 15 (Strapping), 19. GPIO12 FREI LASSEN (Boot!). GPIO6–11 = Flash, tabu.</text>
+<text x='20' y='1095' font-size='11' font-weight='400' font-family='ui-monospace,Menlo,Consolas,monospace' fill='#333'>Firmware: Servo beim Boot sofort ZU · Öffnen erst bei Puffer ≥ 5,8 V · PF_SENSE &lt; 9 V → sofort ZU · ZU kurz vor Anschlag · Watchdog · Max-Füllzeit.</text>
+</svg>

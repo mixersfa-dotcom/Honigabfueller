@@ -1,0 +1,693 @@
+{
+ "title": "Honigabfüller – Schaltplan Rev B",
+ "subtitle": "ESP32 NodeMCU Dev Kit C (WROOM-32) · LCDwiki MSP3526 3,5\" IPS (ST7796 + FT6336U) · NAU7802 · DS3230 · 12 V",
+ "modules": [
+  {
+   "x": 200,
+   "y": 80,
+   "w": 250,
+   "title": "J1 DC-Buchse 12 V / 5 A",
+   "sub": "Hohlbuchse 5,5/2,1",
+   "right": [
+    [
+     "+",
+     "+12V_IN"
+    ],
+    [
+     "−",
+     "GND"
+    ]
+   ]
+  },
+  {
+   "x": 200,
+   "y": 190,
+   "w": 250,
+   "title": "Eingangsschutz",
+   "sub": "F1 3,15 A T · S1 · Q1 IRF4905 · C1 1000 µF",
+   "left": [
+    [
+     "IN",
+     "+12V_IN"
+    ],
+    [
+     "GND",
+     "GND"
+    ]
+   ],
+   "right": [
+    [
+     "OUT",
+     "+12V"
+    ],
+    [
+     "GND",
+     "GND"
+    ]
+   ]
+  },
+  {
+   "x": 200,
+   "y": 300,
+   "w": 250,
+   "title": "U1 XL4016 Step-down",
+   "sub": "6,5 V · Kühlkörper · Cin 470 µF",
+   "left": [
+    [
+     "IN",
+     "+12V"
+    ],
+    [
+     "GND",
+     "GND"
+    ]
+   ],
+   "right": [
+    [
+     "OUT 6,5 V",
+     "+6V5"
+    ],
+    [
+     "GND",
+     "GND"
+    ]
+   ]
+  },
+  {
+   "x": 200,
+   "y": 410,
+   "w": 250,
+   "title": "D1 SS54 → Servoschiene",
+   "sub": "≈ 6,1 V am Servo",
+   "left": [
+    [
+     "A",
+     "+6V5"
+    ]
+   ],
+   "right": [
+    [
+     "K",
+     "+SERVO"
+    ]
+   ]
+  },
+  {
+   "x": 200,
+   "y": 498,
+   "w": 250,
+   "title": "Netzausfall-Puffer",
+   "sub": "3× 10 F + Balancer · 2,2 Ω ∥ SS54",
+   "left": [
+    [
+     "+ (über R∥D)",
+     "+SERVO"
+    ],
+    [
+     "−",
+     "GND"
+    ]
+   ],
+   "right": [
+    [
+     "Cap +",
+     "+VCAP"
+    ]
+   ]
+  },
+  {
+   "x": 200,
+   "y": 608,
+   "w": 250,
+   "title": "D2/D3 SS34 Dioden-ODER",
+   "sub": "hält 5 V bei Netzausfall",
+   "left": [
+    [
+     "A (D2)",
+     "+12V"
+    ],
+    [
+     "A (D3)",
+     "+SERVO"
+    ]
+   ],
+   "right": [
+    [
+     "K",
+     "+5V_IN"
+    ]
+   ]
+  },
+  {
+   "x": 200,
+   "y": 718,
+   "w": 250,
+   "title": "U2 MP1584 Step-down",
+   "sub": "5,0 V / 3 A",
+   "left": [
+    [
+     "IN",
+     "+5V_IN"
+    ],
+    [
+     "GND",
+     "GND"
+    ]
+   ],
+   "right": [
+    [
+     "OUT 5,0 V",
+     "+5V"
+    ],
+    [
+     "GND",
+     "GND"
+    ]
+   ]
+  },
+  {
+   "x": 200,
+   "y": 828,
+   "w": 250,
+   "title": "Spannungsteiler ADC",
+   "sub": "1 % · je 100 nF am ADC-Pin",
+   "left": [
+    [
+     "100k/22k",
+     "+12V"
+    ],
+    [
+     "100k/33k",
+     "+VCAP"
+    ]
+   ],
+   "right": [
+    [
+     "→",
+     "PF_SENSE"
+    ],
+    [
+     "→",
+     "CAP_SENSE"
+    ]
+   ]
+  },
+  {
+   "x": 720,
+   "y": 80,
+   "w": 260,
+   "title": "ESP32 NodeMCU Dev Kit C",
+   "sub": "AZDelivery · WROOM-32 · CP2102",
+   "left": [
+    [
+     "5V ← D4 SS34",
+     "+5V"
+    ],
+    [
+     "GND",
+     "GND"
+    ],
+    [
+     "3V3 (AMS1117)",
+     "+3V3"
+    ],
+    [
+     "GPIO36 ADC",
+     "CAP_SENSE"
+    ],
+    [
+     "GPIO39 ADC",
+     "PF_SENSE"
+    ],
+    [
+     "GPIO34 in",
+     "CTP_INT"
+    ],
+    [
+     "GPIO35 in",
+     "NAU_DRDY"
+    ],
+    [
+     "GPIO16",
+     "ENC_A"
+    ],
+    [
+     "GPIO17",
+     "ENC_B"
+    ],
+    [
+     "GPIO25",
+     "ENC_SW"
+    ],
+    [
+     "GPIO26",
+     "FOOT_SW"
+    ],
+    [
+     "GPIO4",
+     "BUZZER"
+    ]
+   ],
+   "right": [
+    [
+     "GPIO18 SCK",
+     "TFT_SCK"
+    ],
+    [
+     "GPIO23 MOSI",
+     "TFT_MOSI"
+    ],
+    [
+     "GPIO5 CS",
+     "TFT_CS"
+    ],
+    [
+     "GPIO27",
+     "TFT_DC"
+    ],
+    [
+     "GPIO33",
+     "TFT_RST"
+    ],
+    [
+     "GPIO32 PWM",
+     "TFT_BL"
+    ],
+    [
+     "GPIO21 SDA",
+     "I2C_SDA"
+    ],
+    [
+     "GPIO22 SCL",
+     "I2C_SCL"
+    ],
+    [
+     "GPIO14",
+     "CTP_RST"
+    ],
+    [
+     "GPIO13 PWM",
+     "SERVO_PWM"
+    ]
+   ]
+  },
+  {
+   "x": 720,
+   "y": 440,
+   "w": 260,
+   "title": "KY-040 Drehgeber",
+   "sub": "10 nF an CLK/DT · Pull-up SW",
+   "left": [
+    [
+     "+",
+     "+3V3"
+    ],
+    [
+     "GND",
+     "GND"
+    ],
+    [
+     "CLK",
+     "ENC_A"
+    ],
+    [
+     "DT",
+     "ENC_B"
+    ],
+    [
+     "SW",
+     "ENC_SW"
+    ]
+   ]
+  },
+  {
+   "x": 720,
+   "y": 630,
+   "w": 260,
+   "title": "Fußtaster (GX12-2)",
+   "sub": "1k Serie · 10k Pull-up · 100 nF · ESD",
+   "left": [
+    [
+     "Signal",
+     "FOOT_SW"
+    ],
+    [
+     "GND",
+     "GND"
+    ]
+   ]
+  },
+  {
+   "x": 720,
+   "y": 740,
+   "w": 260,
+   "title": "Summer 5 V aktiv",
+   "sub": "Q2 BC337 Low-Side · 1k an Basis",
+   "left": [
+    [
+     "Basis",
+     "BUZZER"
+    ],
+    [
+     "Summer +",
+     "+5V"
+    ],
+    [
+     "Emitter",
+     "GND"
+    ]
+   ]
+  },
+  {
+   "x": 1200,
+   "y": 80,
+   "w": 240,
+   "title": "Display MSP3526 3,5\" IPS",
+   "sub": "5 V · Pegelwandler an Bord · 14-pol",
+   "left": [
+    [
+     "VCC",
+     "+5V"
+    ],
+    [
+     "GND",
+     "GND"
+    ],
+    [
+     "LCD_CS",
+     "TFT_CS"
+    ],
+    [
+     "LCD_RST",
+     "TFT_RST"
+    ],
+    [
+     "LCD_RS",
+     "TFT_DC"
+    ],
+    [
+     "SDI",
+     "TFT_MOSI"
+    ],
+    [
+     "SCK",
+     "TFT_SCK"
+    ],
+    [
+     "LED",
+     "TFT_BL"
+    ],
+    [
+     "SDO",
+     ""
+    ],
+    [
+     "CTP_SCL",
+     "I2C_SCL"
+    ],
+    [
+     "CTP_RST",
+     "CTP_RST"
+    ],
+    [
+     "CTP_SDA",
+     "I2C_SDA"
+    ],
+    [
+     "CTP_INT",
+     "CTP_INT"
+    ],
+    [
+     "SD_CS",
+     ""
+    ]
+   ]
+  },
+  {
+   "x": 1200,
+   "y": 452,
+   "w": 240,
+   "title": "NAU7802 (I²C 0x2A)",
+   "sub": "nah an der Wägezelle",
+   "left": [
+    [
+     "3V3",
+     "+3V3"
+    ],
+    [
+     "GND",
+     "GND"
+    ],
+    [
+     "SDA",
+     "I2C_SDA"
+    ],
+    [
+     "SCL",
+     "I2C_SCL"
+    ],
+    [
+     "DRDY",
+     "NAU_DRDY"
+    ]
+   ],
+   "right": [
+    [
+     "E+",
+     "LC_E+"
+    ],
+    [
+     "E−",
+     "LC_E−"
+    ],
+    [
+     "A−",
+     "LC_A−"
+    ],
+    [
+     "A+",
+     "LC_A+"
+    ]
+   ]
+  },
+  {
+   "x": 1200,
+   "y": 640,
+   "w": 240,
+   "title": "U4 74AHCT125",
+   "sub": "10k Pull-down an 1A · 100 nF",
+   "left": [
+    [
+     "VCC",
+     "+5V"
+    ],
+    [
+     "GND",
+     "GND"
+    ],
+    [
+     "1A",
+     "SERVO_PWM"
+    ],
+    [
+     "1OE",
+     "GND"
+    ]
+   ],
+   "right": [
+    [
+     "1Y → 220 Ω",
+     "SERVO_SIG"
+    ]
+   ]
+  },
+  {
+   "x": 1200,
+   "y": 806,
+   "w": 240,
+   "title": "M1 Servo DS3230 30 kg",
+   "sub": "2200 µF + 100 nF am Stecker",
+   "left": [
+    [
+     "V+ (rot)",
+     "+SERVO"
+    ],
+    [
+     "GND (braun)",
+     "GND"
+    ],
+    [
+     "SIG (orange)",
+     "SERVO_SIG"
+    ]
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "x": 720,
+   "y": 890,
+   "lines": [
+    "Wägezelle 5 kg (4-Draht):",
+    "rot E+ · schwarz E− · weiß A− · grün A+",
+    "(Farben am Datenblatt prüfen)",
+    "geschirmtes Kabel, Schirm einseitig an AGND"
+   ]
+  },
+  {
+   "x": 720,
+   "y": 980,
+   "lines": [
+    "I²C – VOR dem Anschließen messen:",
+    "Display an 5 V, ESP getrennt: CTP_SDA/SCL",
+    "dürfen max. 3,3 V führen. 4k7 nur Option."
+   ]
+  },
+  {
+   "x": 1200,
+   "y": 940,
+   "lines": [
+    "Masse:",
+    "Stern am Eingang · Servo-GND direkt zu",
+    "U1/D1 · Servo-Signal mit GND verdrillen ·",
+    "NAU-GND nicht über die Servostrecke"
+   ]
+  },
+  {
+   "x": 1200,
+   "y": 1030,
+   "lines": [
+    "Unbenutzte U4-Gatter:",
+    "Eingänge → GND, OE → +5V"
+   ]
+  },
+  {
+   "x": 20,
+   "y": 1080,
+   "lines": [
+    "Frei: GPIO0, 2, 15 (Strapping), 19. GPIO12 FREI LASSEN (Boot!). GPIO6–11 = Flash, tabu.",
+    "Firmware: Servo beim Boot sofort ZU · Öffnen erst bei Puffer ≥ 5,8 V · PF_SENSE < 9 V → sofort ZU · ZU kurz vor Anschlag · Watchdog · Max-Füllzeit."
+   ]
+  }
+ ],
+ "pintable": [
+  [
+   "18",
+   "TFT SCK (VSPI)",
+   ""
+  ],
+  [
+   "23",
+   "TFT MOSI (VSPI)",
+   ""
+  ],
+  [
+   "5",
+   "TFT CS",
+   "Strapping; optional 10k Pull-up"
+  ],
+  [
+   "27",
+   "TFT DC/RS",
+   ""
+  ],
+  [
+   "33",
+   "TFT RESET",
+   ""
+  ],
+  [
+   "32",
+   "TFT Backlight (PWM)",
+   "LED-Pin, Backlight 95 mA"
+  ],
+  [
+   "21",
+   "I²C SDA",
+   "Touch 0x38 + NAU7802 0x2A"
+  ],
+  [
+   "22",
+   "I²C SCL",
+   "100 kHz"
+  ],
+  [
+   "34",
+   "Touch INT",
+   "nur Eingang, 10k Pull-up auf 3V3"
+  ],
+  [
+   "14",
+   "Touch RESET",
+   "PWM beim Boot unkritisch"
+  ],
+  [
+   "35",
+   "NAU7802 DRDY",
+   "nur Eingang"
+  ],
+  [
+   "13",
+   "Servo PWM",
+   "10k Pull-down, über 74AHCT125"
+  ],
+  [
+   "16",
+   "Drehgeber A",
+   ""
+  ],
+  [
+   "17",
+   "Drehgeber B",
+   ""
+  ],
+  [
+   "25",
+   "Drehgeber Taster",
+   "interner Pull-up"
+  ],
+  [
+   "26",
+   "Fußtaster",
+   "1k Serie, 10k Pull-up, 100 nF, ESD-Diode"
+  ],
+  [
+   "4",
+   "Summer",
+   "über BC337"
+  ],
+  [
+   "36",
+   "ADC Supercap-Spannung",
+   "100k/33k, 100 nF; Hahn erst öffnen, wenn Puffer ≥ 5,8 V"
+  ],
+  [
+   "39",
+   "ADC Netzausfall (12 V)",
+   "100k/22k, 100 nF, BAT54S; < 9 V → ZU"
+  ],
+  [
+   "12",
+   "FREI LASSEN",
+   "High beim Boot → Flash 1,8 V, Boot scheitert"
+  ],
+  [
+   "0, 2, 15, 19",
+   "frei",
+   "0/2/15 Strapping, nur bedingt"
+  ]
+ ],
+ "review": [
+  "Display LCDwiki MSP3526 (3,5\" IPS, kapazitiv) an +5 V – Pegelwandler an Bord. Vor dem ersten Anschluss messen: CTP_SDA/CTP_SCL dürfen höchstens 3,3 V führen (ESP32 ist nicht 5-V-fest).",
+  "Servospannung auf ≈ 6,1 V gesenkt (XL4016 6,5 V minus Diode) – Abstand zum Maximum 6,8 V. Poti nach Einstellen sichern, Kühlkörper Pflicht.",
+  "10k Pull-down am Servo-Signal: kein Zucken beim Booten/Flashen.",
+  "ZU-Stellung in der Firmware kurz vor den mechanischen Anschlag kalibrieren – sonst Dauerblockade mit bis 3,8 A.",
+  "Netzausfall-Puffer fest eingebaut: 3× 10 F/2,7 V in Reihe (3,3 F) mit Balancer, ≈ 23 J nutzbar zwischen 6,1 und 4,8 V – reicht zum Schließen. Laden über 2,2 Ω (≈ 35 s bis voll), Entladen über SS54. GPIO39 erkennt den Netzausfall, GPIO36 misst den Puffer.",
+  "Fußtaster mit GX12 statt Klinke (Klinke löst beim Einstecken einen Fehlstart aus) + ESD-Diode an der Buchse.",
+  "NAU7802: AVDD 3,0 V, 80 SPS mit Filter, nah an der Wägezelle, geschirmtes Kabel, Überlastanschlag für die 5-kg-Zelle.",
+  "Sicherung 3,15 A träge, 1000 µF am Eingang, IRF4905: Drain → Buchse, Source → Last, Gate 10k → GND, Zener 12 V Gate–Source.",
+  "D4 SS34 vor dem 5V-Pin: kein Rückspeisen, wenn USB zum Flashen steckt.",
+  "Platine lackieren, Gehäuse abgedichtet (Ziel IP54); Teile mit Honigkontakt nur Edelstahl/lebensmittelecht.",
+  "LVGL ohne PSRAM: 2× 480×40 px Puffer (76,8 kB) – passt."
+ ]
+}
