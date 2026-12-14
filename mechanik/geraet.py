@@ -83,9 +83,6 @@ def control_box():
                   .rect(gw, gh).extrude(GLASS_T + 1).edges("|Z").fillet(2))
     box = box.cut(cq.Workplane("XY").workplane(offset=top - WALL - 3).center(*DISP_C)
                   .rect(OPEN_W, OPEN_H).extrude(WALL + 4))
-    # Griffmulde an einer kurzen Seite zum Heraushebeln
-    box = box.cut(cq.Workplane("XY").workplane(offset=top - GLASS_T - 0.8).center(DISP_C[0] + gw / 2, DISP_C[1])
-                  .rect(6, 14).extrude(GLASS_T + 2))
     screen = (cq.Workplane("XY").workplane(offset=top - 0.05).center(*DISP_C)
               .rect(VIEW_W, VIEW_H).extrude(0.3))
     # Taster Ø 12, Drehgeber Ø 7
