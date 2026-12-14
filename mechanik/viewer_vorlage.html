@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Honigabfüller – Gehäuse-Entwurf Rev B</title>
+<meta name="claude:search" content="Drehbares 3D-Modell eines kompakten Honigabfüllers 200 × 100 mm: Bedienteil links mit geneigtem 3,5-Zoll-Display und Drehknopf, Wägefläche aus Edelstahl rechts. Mit Hauptmaßen, Teileliste und offenen Punkten. CAD-Entwurf, 3D-Viewer.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15120e);--ink:light-dark(#1d1a16,#f3ede4);--dim:light-dark(#6b6257,#a89c8c);--panel:light-dark(#fff,#221d17);--line:light-dark(#e2dccf,#3a3128);--honey:#f2a900}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+</head><body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:20px 16px 8px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0;color:var(--dim);max-width:70ch}
+#view{position:relative;max-width:1240px;margin:12px auto 0;height:min(62vh,620px);background:radial-gradient(circle at 50% 40%,light-dark(#fffdf8,#2a241c),light-dark(#e6e0d4,#110e0b));border-radius:14px;overflow:hidden;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+#hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--dim)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)}
+.btns{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btns button{font:600 14px inherit;font-family:inherit;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btns button:focus-visible{outline:3px solid var(--honey)}
+</style>
+<header>
+<h1>Honigabfüller – kompakt wie das Original</h1>
+<p>Ein Gehäuse auf Edelstahl-Bodenplatte, 20 × 10 cm. Bedienung links, leicht nach vorn geneigt – das Glas steht rechts, für Rechtshänder. Servohalter folgt, sobald der Flanschdurchmesser bekannt ist.</p>
+</header>
+<div id="view"><div id="load">3D-Modell lädt …</div>
+<div class="btns"><button id="bIso">Ansicht</button><button id="bFront">Vorn</button><button id="bTop">Oben</button><button id="bInner">Waage innen</button></div>
+<div id="hint">Ziehen = drehen · zwei Finger = zoomen</div></div>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+section h2{font-size:20px;margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:26px;line-height:1.1}
+.kpi span{color:var(--dim);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel);border-radius:10px;overflow:hidden}
+td{border-bottom:1px solid var(--line);padding:7px 10px;vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+ul{margin:0;padding-left:20px}li{margin:4px 0}
+.acc{color:var(--honey);font-weight:600}
+</style>
+<main>
+<section><h2>Hauptmaße</h2><div class="kpis">
+<div class="kpi"><b>200 × 100</b><span>Grundfläche in mm, wie Original</span></div>
+<div class="kpi"><b>92 mm</b><span>Höhe Bedienteil</span></div>
+<div class="kpi"><b>90 × 90</b><span>Wägefläche Edelstahl, 5 mm Rand</span></div>
+<div class="kpi"><b>1 Teil</b><span>Gehäuse druckt in einem Stück</span></div>
+</div></section>
+<section><h2>Teile</h2><table>
+<tr><td>Bodenplatte</td><td>Edelstahl 200 × 100 × 2, rutschfeste Pads unten</td></tr>
+<tr><td>Gehäuse</td><td>PETG-Druck in einem Stück: Bedienkeil links, flacher Waagenteil rechts, Spritzring um den Lastbolzen</td></tr>
+<tr><td>Bedienung</td><td>3,5"-Display leicht nach vorn geneigt, Drehknopf vorn – mit links bedienbar, dazu Fußtaster</td></tr>
+<tr><td>Wägezelle</td><td>5 kg Biegebalken mittig unter der Wägefläche, Überlastanschlag 2 mm</td></tr>
+<tr><td class="acc">Wägefläche</td><td>Edelstahl 90 × 90, 1,5 mm, Rand 5 mm – abnehmbar, zugleich Tropfschale</td></tr>
+<tr><td>Anschlüsse</td><td>hinten: DC, Schalter, Fußtaster, Servo · links: USB</td></tr>
+</table></section>
+<section><h2>Offene Punkte</h2><ul>
+<li>Servohalter am Quetschhahn – Flanschdurchmesser fehlt</li>
+<li>Höhe Hobbock-Ständer über der Wägeplatte festlegen</li>
+<li>Platine/Lochraster-Maße für die Halter im Steuermodul</li>
+<li>Elektronik eng gepackt: XL4016 mit Kühlkörper und Supercaps am Muster prüfen</li><li>Glas Ø 85 hat 5 mm Abstand zum Bedienteil</li>
+</ul></section>
+</main>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+{
+const GLB="__GLB__";
+const view=document.getElementById('view');
+try{
+const THREE=await import('three');
+const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+const {OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));
+view.prepend(r.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(30,1,1,5000);
+scene.add(new THREE.HemisphereLight(0xffffff,0x5a4a38,1.3));
+const d1=new THREE.DirectionalLight(0xffffff,1.6);d1.position.set(-300,500,400);scene.add(d1);
+const d2=new THREE.DirectionalLight(0xffe2b0,0.6);d2.position.set(400,200,-300);scene.add(d2);
+const ctl=new OrbitControls(cam,r.domElement);ctl.enableDamping=true;
+const bin=Uint8Array.from(atob(GLB),c=>c.charCodeAt(0)).buffer;
+const nodes={};
+new GLTFLoader().parse(bin,'',g=>{
+  const root=g.scene;root.rotation.x=-Math.PI/2;root.position.set(-100,0,50);
+  root.traverse(o=>{if(o.isMesh){
+    nodes[o.name]=o;
+    const metal=/edelstahl|waegezelle|drehknopf/.test(o.name);
+    o.material=new THREE.MeshStandardMaterial({vertexColors:true,metalness:metal?0.7:0.05,roughness:metal?0.3:0.6});
+    if(o.name.startsWith('glas')){o.material.transparent=true;o.material.opacity=0.45;o.material.depthWrite=false}
+  }});
+  scene.add(root);
+  document.getElementById('load').remove();
+  views.iso();
+},e=>{document.getElementById('load').textContent='Modell konnte nicht geladen werden'});
+const show=(names,v)=>{for(const n of names)if(nodes[n])nodes[n].visible=v};
+const set=(p,t)=>{cam.position.set(...p);ctl.target.set(...t);ctl.update()};
+const all=['gehaeuse','waegeflaeche_edelstahl','glas_500g'];
+const views={
+  iso:()=>{show(all,true);set([-300,330,420],[0,50,0])},
+  front:()=>{show(all,true);set([0,70,560],[0,50,0])},
+  top:()=>{show(all,true);set([0,620,1],[0,0,0])},
+  inner:()=>{show(all,false);set([220,230,260],[45,15,0])}
+};
+document.getElementById('bIso').onclick=views.iso;
+document.getElementById('bFront').onclick=views.front;
+document.getElementById('bTop').onclick=views.top;
+document.getElementById('bInner').onclick=views.inner;
+const size=()=>{const w=view.clientWidth,h=view.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(size);ro.observe(view);size();
+r.setAnimationLoop(()=>{ctl.update();r.render(scene,cam)});
+}catch(e){document.getElementById('load').textContent='3D-Ansicht nicht verfügbar: '+e.message}
+}
+</script>
+</body></html>

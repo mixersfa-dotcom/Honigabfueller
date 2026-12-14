@@ -42,8 +42,9 @@
 41;Kleinteile;Platine;Lochraster oder eigene Platine;1;bestellen;nach Test lackieren
 42;Kleinteile;Steckverbinder;JST-XH / Dupont-Sortiment;1;bestellen;
 43;Kleinteile;Litze Servo;Silikonlitze 0,75 mm²;1;bestellen;Signal mit GND verdrillen
-44;Mechanik;Gehäuse;PETG-Druck, mit Dichtungen (Ziel IP54);1;drucken;
+44;Mechanik;Gehäuse;PETG-Druck in einem Stück, 200 × 100 × 92 mm;1;drucken;Bedienung links, Glas rechts (Rechtshänder)
 45;Mechanik;Servohalter;PETG-Druck mit Rohrschelle am Quetschhahn;1;drucken;Flanschmaß fehlt noch
-46;Mechanik;Lastträger;PETG-Druck: Bolzen + Teller Ø 120 mit Zentrierring;1;drucken;trägt die Edelstahl-Wägeplatte
-47;Mechanik;Wägeplatte;Edelstahl-Schale Ø 160, 1,5 mm, Rand 8 mm;1;bestellen;zugleich Tropfschale, abnehmbar zum Spülen
-48;Mechanik;Schrauben;Edelstahl M3/M4/M5 + Einschmuttern;1;bestellen;
+46;Mechanik;Lastträger;PETG-Druck: Brücke + Kreuz unter der Wägefläche;1;drucken;trägt die Edelstahl-Wägefläche
+47;Mechanik;Wägefläche;Edelstahl 90 × 90, 1,5 mm, Rand 5 mm;1;bestellen;zugleich Tropfschale, abnehmbar zum Spülen
+48;Mechanik;Bodenplatte;Edelstahl 200 × 100 × 2 mm + rutschfeste Pads;1;bestellen;wie Original
+49;Mechanik;Schrauben;Edelstahl M3/M4/M5 + Einschmuttern;1;bestellen;
