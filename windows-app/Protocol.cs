@@ -30,6 +30,16 @@ namespace HonigUpdater
             if ((Flags & 0x10) != 0) l.Add("nicht eingelernt");
             return string.Join(", ", l);
         }
+        public string Code()
+        {
+            var l = new List<string>();
+            if ((Flags & 0x01) != 0) l.Add("K");
+            if ((Flags & 0x02) != 0) l.Add("AU");
+            if ((Flags & 0x04) != 0) l.Add("AÜ");
+            if ((Flags & 0x08) != 0) l.Add("G");
+            if ((Flags & 0x10) != 0) l.Add("T");
+            return string.Join(" ", l);
+        }
     }
 
     public class ChargeFile
@@ -221,7 +231,7 @@ namespace HonigUpdater
         public bool WithSingles = true;
         readonly List<ChargeFile> charges;
         readonly List<(ChargeFile c, int part)> pages = new List<(ChargeFile, int)>();
-        const int RowsPerSinglePage = 2 * 68;
+        const int RowsPerSinglePage = 2 * 66;
         int pageIdx;
 
         static readonly Color Ink = Color.FromArgb(30, 30, 30), Dim = Color.FromArgb(105, 105, 105),
@@ -357,7 +367,7 @@ namespace HonigUpdater
             y += 12;
             using (var f = F(11, FontStyle.Bold)) T(g, "Auswertung je Nennfüllmenge und Glastyp", f, Ink, L, y);
             y += 24;
-            string[] head = { "Nennfüllm.", "Glas", "Tara Ø", "Anzahl", "Mittelwert", "Std.-abw.", "Min", "Max", "< Nenn", "> TU1", "> TU2", "Ergebnis" };
+            string[] head = { "Nennf.", "Glas", "Tara Ø", "Anzahl", "Mittelwert", "Std.-abw.", "Min", "Max", "< Nenn", "> TU1", "> TU2", "Ergebnis" };
             float[] w = { 62, 64, 50, 48, 64, 56, 52, 52, 46, 54, 44, 0 };
             w[11] = R - L - w.Take(11).Sum();
             float x;
@@ -467,7 +477,7 @@ namespace HonigUpdater
             // Null-Linie = Nennfüllmenge
             using (var p = new Pen(Ink, 1.5f) { DashStyle = DashStyle.Dash }) g.DrawLine(p, plotL + 7 * bw, y - 4, plotL + 7 * bw, y + H);
             HLine(g, plotL, R, y + H, Ink);
-            string[] lab = { "< −3", "−3", "−2,5", "−2", "−1,5", "−1", "−0,5", "0", "+0,5", "+1", "+1,5", "+2", "+2,5", "+3", "+3,5", "+4", "+4,5", "≥ +5" };
+            string[] lab = { "", "−3", "−2,5", "−2", "−1,5", "−1", "−0,5", "0", "+0,5", "+1", "+1,5", "+2", "+2,5", "+3", "+3,5", "+4", "+4,5", "≥ +5" };
             using (var f = F(6.5f))
                 for (int i = 0; i < Rules.Bins; i++)
                 {
@@ -498,13 +508,14 @@ namespace HonigUpdater
         {
             float y = 50;
             using (var f = F(12, FontStyle.Bold)) T(g, $"Einzelwerte · Charge {c.Lot} · {c.Product}", f, Ink, L, y);
-            y += 30;
+            using (var f = F(7)) T(g, "Füllmengen in g (Abfüller-Waage) · Hinweis: K = Kontrollwägung geeichte Waage · AU = Abbruch unterfüllt · AÜ = Abbruch überfüllt · G = über Überfüll-Grenze · T = Glas nicht eingelernt", f, Dim, L, y + 24, R - L);
+            y += 46;
             int start = (part - 1) * RowsPerSinglePage;
             var rows = c.Records.Skip(start).Take(RowsPerSinglePage).ToList();
             float colW = (R - L - 20) / 2;
-            string[] head = { "Nr", "Zeit", "Nenn", "Füllm.", "Abw.", "Glas", "Hinweis" };
-            float[] w = { 30, 66, 36, 44, 38, 48, 0 };
-            w[6] = colW - w.Take(6).Sum();
+            string[] head = { "Nr", "Zeit", "Nenn", "Füllm.", "Abw.", "Tara", "Glas", "Hinw." };
+            float[] w = { 28, 62, 32, 42, 36, 38, 0, 40 };
+            w[6] = colW - w.Sum();
             for (int col = 0; col < 2; col++)
             {
                 float x0 = L + col * (colW + 20), yy = y;
@@ -512,7 +523,7 @@ namespace HonigUpdater
                 using (var f = F(6.5f, FontStyle.Bold))
                 {
                     float x = x0;
-                    for (int k = 0; k < head.Length; k++) { T(g, head[k], f, Dim, x + 2, yy, w[k] - 3, k >= 2 && k <= 4 ? StringAlignment.Far : StringAlignment.Near); x += w[k]; }
+                    for (int k = 0; k < head.Length; k++) { T(g, head[k], f, Dim, x + 2, yy, w[k] - 3, k >= 2 && k <= 5 ? StringAlignment.Far : StringAlignment.Near); x += w[k]; }
                 }
                 yy += 17;
                 using (var f = F(6.5f))
@@ -525,11 +536,12 @@ namespace HonigUpdater
                         string[] v =
                         {
                             (start + idx + 1).ToString(), d?.ToString("dd.MM. HH:mm") ?? "–", rec.Nominal.ToString(),
-                            rec.Fill.ToString("0.0"), rec.Dev.ToString("+0.0;−0.0;0.0"), c.TypeName(rec.Type), rec.Note()
+                            rec.Fill.ToString("0.0"), rec.Dev.ToString("+0.0;−0.0;0.0"), rec.IsControl ? "" : rec.Tare.ToString("0.0"),
+                            c.TypeName(rec.Type), rec.Code()
                         };
                         float x = x0;
                         var col2 = rec.Dev < 0 && !rec.IsControl ? Under : Ink;
-                        for (int k = 0; k < v.Length; k++) { T(g, v[k], f, k == 4 ? col2 : Ink, x + 2, yy, w[k] - 3, k >= 2 && k <= 4 ? StringAlignment.Far : StringAlignment.Near); x += w[k]; }
+                        for (int k = 0; k < v.Length; k++) { T(g, v[k], f, k == 4 ? col2 : Ink, x + 2, yy, w[k] - 3, k >= 2 && k <= 5 ? StringAlignment.Far : StringAlignment.Near); x += w[k]; }
                         yy += 14.2f;
                     }
             }
