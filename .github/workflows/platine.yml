@@ -19,7 +19,7 @@ jobs:
       - name: KiCad 7 installieren
         run: |
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends kicad kicad-footprints librsvg2-bin xvfb > /dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends kicad kicad-footprints kicad-symbols librsvg2-bin xvfb > /dev/null
           python3 -c "import pcbnew; print('KiCad', pcbnew.Version())"
       - name: Freerouting holen
         env: { GH_TOKEN: '${{ github.token }}' }
