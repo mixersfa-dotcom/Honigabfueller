@@ -1,0 +1,96 @@
+﻿Bauteil;Wert;Bauform;Hersteller-Nr. / Hinweis;LCSC;Bestückung;Anmerkung
+J1;12 V vom Hauptschalter;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Schraubklemme 2-pol 5,08 mm;;selbst löten;Leitung kommt vom Wippschalter an der Rückwand
+F1;3,15 A träge;Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal;Sicherungshalter 5×20 + Feinsicherung 3,15 A T;;selbst löten;
+D1;SMAJ15CA;D_SMA;SMAJ15CA;;JLCPCB;TVS gegen Spannungsspitzen
+Q1;AO3401A;SOT-23;AO3401A;C15127;JLCPCB;Verpolschutz
+R1;10k;R_0603_1608Metric;;;JLCPCB;
+D2;10 V;D_SOD-123;BZT52C10;;JLCPCB;begrenzt U_GS
+C1;470µ/25V;CP_Radial_D10.0mm_P5.00mm;Elko 470 µF 25 V, Ø10;;selbst löten;
+U1;TPS54560B;Texas_R-PDSO-G8_EP2.95x4.9mm_Mask2.4x3.1mm;TPS54560BDDAR;;JLCPCB;6,5 V für Servo, 400 kHz
+C2;10µ/25V;C_1210_3225Metric;;;JLCPCB;
+C3;10µ/25V;C_1210_3225Metric;;;JLCPCB;
+C4;100n;C_0603_1608Metric;;;JLCPCB;
+C5;100n;C_0603_1608Metric;;;JLCPCB;
+R2;243k;R_0603_1608Metric;;;JLCPCB;
+R3;71k5;R_0603_1608Metric;;;JLCPCB;
+R4;10k;R_0603_1608Metric;;;JLCPCB;
+R5;15k;R_0603_1608Metric;;;JLCPCB;
+C6;6n8;C_0603_1608Metric;;;JLCPCB;
+C7;47p;C_0603_1608Metric;;;JLCPCB;
+L1;6,8µH;L_12x12mm_H6mm;Bourns SRP1265A-6R8M (≥ 8 A);;JLCPCB;
+D3;B540C;D_SMC;B540C / SS54 (SMC);;JLCPCB;Freilaufdiode
+C8;47µ/16V;C_1210_3225Metric;;;JLCPCB;
+C9;47µ/16V;C_1210_3225Metric;;;JLCPCB;
+D4;B540C;D_SMC;B540C / SS54 (SMC);;JLCPCB;trennt den Wandler vom Puffer
+R6;2,2 Ω / 5 W;R_Axial_Power_L25.0mm_W9.0mm_P27.94mm;Zementwiderstand 2,2 Ω 5 W;;selbst löten;Ladestrom Supercaps
+D5;B540C;D_SMC;B540C / SS54 (SMC);;JLCPCB;Entladen in die Servoschiene
+C11;10 F/2,7 V;CP_Radial_D12.5mm_P5.00mm;Supercap 10 F 2,7 V Ø12,5 × max. 22 mm (z. B. Abracon ADCR-X02R7SC106MT);;selbst löten;
+C12;10 F/2,7 V;CP_Radial_D12.5mm_P5.00mm;Supercap 10 F 2,7 V Ø12,5 × max. 22 mm (z. B. Abracon ADCR-X02R7SC106MT);;selbst löten;
+C13;10 F/2,7 V;CP_Radial_D12.5mm_P5.00mm;Supercap 10 F 2,7 V Ø12,5 × max. 22 mm (z. B. Abracon ADCR-X02R7SC106MT);;selbst löten;
+R7;2k2;R_0805_2012Metric;;;JLCPCB;
+R8;2k2;R_0805_2012Metric;;;JLCPCB;
+R9;2k2;R_0805_2012Metric;;;JLCPCB;
+R10;100k;R_0603_1608Metric;;;JLCPCB;
+R11;33k;R_0603_1608Metric;;;JLCPCB;
+C14;100n;C_0603_1608Metric;;;JLCPCB;
+J2;Servo;TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal;Schraubklemme 3-pol 5,08 mm;;selbst löten;zur GX12-Servobuchse: + rot, − braun, Signal orange
+C15;1000µ/10V;CP_Radial_D10.0mm_P5.00mm;Elko 1000 µF 10 V Low-ESR, Ø10;;selbst löten;
+U2;74AHCT1G125;SOT-23-5;74AHCT1G125GW / SN74AHCT1G125DBVR;;JLCPCB;3,3 V → 5 V für das Servosignal
+C16;100n;C_0603_1608Metric;;;JLCPCB;
+R12;10k;R_0603_1608Metric;;;JLCPCB;
+R13;220;R_0603_1608Metric;;;JLCPCB;
+D6;SS34;D_SMA;SS34;C8678;JLCPCB;
+D7;SS34;D_SMA;SS34;C8678;JLCPCB;
+C17;10µ/25V;C_1206_3216Metric;;;JLCPCB;
+C18;100n;C_0603_1608Metric;;;JLCPCB;
+U3;AP63205;TSOT-23-6;AP63205WU-7;;JLCPCB;5 V / 2 A
+C19;100n;C_0603_1608Metric;;;JLCPCB;
+L2;6,8µH;L_Vishay_IFSC-1515AH_4x4x1.8mm;4×4 mm, 6,8 µH, ≥ 2,5 A (z. B. Vishay IFSC1515AHER6R8M01);;JLCPCB;
+C20;22µ/10V;C_1206_3216Metric;;;JLCPCB;
+C21;22µ/10V;C_1206_3216Metric;;;JLCPCB;
+D8;SS34;D_SMA;SS34;C8678;JLCPCB;kein Rückspeisen vom USB
+U4;AMS1117-3.3;SOT-223-3_TabPin2;AMS1117-3.3;C6186;JLCPCB;nur Display
+C22;10µ;C_0805_2012Metric;;;JLCPCB;
+C23;22µ/10V;C_1206_3216Metric;;;JLCPCB;
+R14;100k;R_0603_1608Metric;;;JLCPCB;
+R15;22k;R_0603_1608Metric;;;JLCPCB;
+C24;100n;C_0603_1608Metric;;;JLCPCB;
+D9;BAT54S;SOT-23;BAT54S;;JLCPCB;klemmt den ADC-Eingang
+U5;NAU7802SGI;SOIC-16_3.9x9.9mm_P1.27mm;NAU7802SGI;C2614351;JLCPCB;24-bit-ADC Wägezelle
+C25;100n;C_0603_1608Metric;;;JLCPCB;
+C26;1µ;C_0603_1608Metric;;;JLCPCB;
+C27;1µ;C_0603_1608Metric;;;JLCPCB;
+C28;100n;C_0603_1608Metric;;;JLCPCB;
+C29;100n;C_0603_1608Metric;;;JLCPCB;
+C30;330p;C_0603_1608Metric;C0G;;JLCPCB;
+R16;47;R_0603_1608Metric;;;JLCPCB;
+R17;47;R_0603_1608Metric;;;JLCPCB;
+C31;10n;C_0603_1608Metric;C0G;;JLCPCB;
+J3;Wägezelle;JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical;JST XH 5-pol stehend;;selbst löten;1 E+ rot · 2 E− schwarz · 3 A− weiß · 4 A+ grün · 5 Schirm
+U6;DS3231MZ;SOIC-8_3.9x4.9mm_P1.27mm;DS3231MZ+;;JLCPCB;Uhr ±5 ppm
+C32;100n;C_0603_1608Metric;;;JLCPCB;
+BT1;CR2032;BatteryHolder_Keystone_3034_1x20mm;Keystone 3034 + CR2032;;JLCPCB;Knopfzelle für die Uhr
+R18;4k7;R_0603_1608Metric;;;JLCPCB;
+R19;4k7;R_0603_1608Metric;;;JLCPCB;
+U7;ESP32 DevKitC (AZDelivery);ESP32_DevKitC_Sockel;2× Buchsenleiste 1×19, 2,54 mm, 8,5 mm hoch;;selbst löten;"vorhandenes Board; rechte Leiste in die passende Reihe (22,86 oder 25,4 mm) löten"
+J4;Display;PinHeader_1x13_P2.54mm_Vertical;Stiftleiste 1×13;;selbst löten;Waveshare-Kabel: VCC GND MISO MOSI SCLK CS DC RST BL TP_SDA TP_SCL TP_INT TP_RST
+R20;10k;R_0603_1608Metric;;;JLCPCB;
+J5;Drehgeber KY-040;JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical;JST XH 5-pol stehend;;selbst löten;1 + · 2 GND · 3 CLK · 4 DT · 5 SW
+C33;10n;C_0603_1608Metric;;;JLCPCB;
+C34;10n;C_0603_1608Metric;;;JLCPCB;
+R21;10k;R_0603_1608Metric;;;JLCPCB;
+J6;Taster grün/rot;JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST XH 3-pol stehend;;selbst löten;1 grün (Start) · 2 rot (Stop) · 3 GND
+R22;10k;R_0603_1608Metric;;;JLCPCB;
+R23;10k;R_0603_1608Metric;;;JLCPCB;
+C35;10n;C_0603_1608Metric;;;JLCPCB;
+C36;10n;C_0603_1608Metric;;;JLCPCB;
+J7;Fußtaster;JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical;JST XH 2-pol stehend;;selbst löten;zur GX12-Buchse Fußtaster
+R24;1k;R_0603_1608Metric;;;JLCPCB;
+R25;10k;R_0603_1608Metric;;;JLCPCB;
+C37;100n;C_0603_1608Metric;;;JLCPCB;
+D10;PESD3V3S1BL;D_SOD-323;PESD3V3S1BL;;JLCPCB;ESD-Schutz Fußtaster
+BZ1;Summer 5 V;Buzzer_12x9.5RM7.6;aktiver Summer 5 V, Ø12, RM 7,6;;selbst löten;
+Q2;MMBT3904;SOT-23;MMBT3904;C20526;JLCPCB;
+R26;1k;R_0603_1608Metric;;;JLCPCB;
+R27;10k;R_0603_1608Metric;;;JLCPCB;
+D11;1N4148W;D_SOD-123;1N4148W;;JLCPCB;

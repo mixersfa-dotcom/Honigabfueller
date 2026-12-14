@@ -1,0 +1,88 @@
+"""Vor dem Autorouten: Massevias an alle SMD-Massepads (Fanout), Wärmevias unter U1,
+Specctra-DSN ohne GND exportieren (GND kommt über die Kupferflächen)."""
+import math, re, sys, pcbnew
+MM = pcbnew.FromMM
+
+def via(board, net, pos, d=0.6, drill=0.3):
+    v = pcbnew.PCB_VIA(board); v.SetPosition(pos); v.SetWidth(MM(d)); v.SetDrill(MM(drill))
+    v.SetNet(net); v.SetViaType(pcbnew.VIATYPE_THROUGH); board.Add(v); return v
+
+def track(board, net, a, b, w=0.5, layer=pcbnew.F_Cu):
+    t = pcbnew.PCB_TRACK(board); t.SetStart(a); t.SetEnd(b); t.SetWidth(MM(w)); t.SetLayer(layer); t.SetNet(net)
+    board.Add(t); return t
+
+def free(board, pos, r, net, skip=None):
+    """Platz für ein Via: keine fremden Pads/Bahnen/Vias in Reichweite r, Abstand zur Kante."""
+    P = pcbnew.VECTOR2I(pos)
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            if p is skip: continue
+            for lay in (pcbnew.F_Cu, pcbnew.B_Cu):
+                if p.IsOnLayer(lay) and p.GetEffectiveShape(lay).Collide(P, MM(r + 0.2)):
+                    return False
+    for t in board.GetTracks():
+        if t.GetNetname() == net.GetNetname() and t.Type() != pcbnew.PCB_VIA_T: continue
+        if t.GetEffectiveShape().Collide(P, MM(r + 0.25)):
+            return False
+    poly = pcbnew.SHAPE_POLY_SET(); board.GetBoardPolygonOutlines(poly)
+    if not poly.Contains(P): return False
+    o = poly.COutline(0)
+    if min(o.CSegment(i).Distance(P) for i in range(o.SegmentCount())) < MM(r + 0.5): return False
+    return True
+
+def fanout(board):
+    gnd = board.FindNet("GND")
+    n = 0
+    for fp in board.GetFootprints():
+        c = fp.GetPosition()
+        for p in fp.Pads():
+            if p.GetNetname() != "GND" or p.GetAttribute() != pcbnew.PAD_ATTRIB_SMD: continue
+            if fp.GetReference() == "U1" and p.GetNumber() == "9": continue
+            pc = p.GetPosition()
+            sz = max(pcbnew.ToMM(p.GetSize().x), pcbnew.ToMM(p.GetSize().y))
+            dx, dy = pc.x - c.x, pc.y - c.y
+            base = math.atan2(dy, dx) if (dx or dy) else 0.0
+            done = False
+            for k in range(16):
+                ang = base + (k // 2 + (k % 2)) * (math.pi / 8) * (1 if k % 2 else -1)
+                for dist in (sz / 2 + 0.75, sz / 2 + 1.1, sz / 2 + 1.5):
+                    pos = pcbnew.VECTOR2I(int(pc.x + MM(dist) * math.cos(ang)), int(pc.y + MM(dist) * math.sin(ang)))
+                    if free(board, pos, 0.55, gnd, skip=p):
+                        track(board, gnd, pc, pos, 0.4)
+                        via(board, gnd, pos)
+                        n += 1; done = True; break
+                if done: break
+            if not done:
+                print("kein Platz für Massevia:", fp.GetReference(), p.GetNumber())
+    return n
+
+def ep_vias(board):
+    fp = board.FindFootprintByReference("U1")
+    ep = [p for p in fp.Pads() if p.GetNumber() == "9"][0]
+    gnd = board.FindNet("GND")
+    c = ep.GetPosition()
+    sx, sy = pcbnew.ToMM(ep.GetSize().x), pcbnew.ToMM(ep.GetSize().y)
+    rot = fp.GetOrientationDegrees() % 180
+    if rot == 90: sx, sy = sy, sx
+    for ix in (-1, 0, 1):
+        for iy in (-1, 1):
+            via(board, gnd, pcbnew.VECTOR2I(int(c.x + MM(ix * sx / 3.2)), int(c.y + MM(iy * sy / 4))), 0.6, 0.3)
+
+def export_dsn(board, path):
+    pcbnew.ExportSpecctraDSN(board, path)
+    s = open(path).read()
+    # Masseflächen und Sperrflächen nicht an den Router geben (Flächen werden danach gegossen)
+    s = re.sub(r"\(plane GND \(polygon [^)]*\)\)\s*", "", s)
+    s = re.sub(r"\(keepout \"\" \(polygon [^)]*\)\)\s*", "", s)
+    # Fanout-Vias/Bahnen sind fest
+    s = s.replace("(net GND)(type route)", "(net GND)(type protect)")
+    open(path, "w").write(s)
+
+if __name__ == "__main__":
+    src = sys.argv[1] if len(sys.argv) > 1 else "honigabfueller.kicad_pcb"
+    board = pcbnew.LoadBoard(src)
+    ep_vias(board)
+    print("Massevias:", fanout(board))
+    board.Save(src)
+    export_dsn(board, src.replace(".kicad_pcb", ".dsn"))
+    print("DSN geschrieben")

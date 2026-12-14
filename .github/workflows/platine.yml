@@ -1,0 +1,47 @@
+name: Platine routen
+
+# Baut die Steuerplatine aus hardware/platine/design.py: Platzierung -> Freerouting ->
+# Masseflächen -> DRC -> Gerber/BOM/CPL. Ergebnis als Artefakt "platine".
+on:
+  push:
+    branches: [main]
+    paths: ['hardware/platine/**', '.github/workflows/platine.yml']
+  workflow_dispatch:
+
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: KiCad 7 installieren
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends kicad kicad-footprints librsvg2-bin xvfb > /dev/null
+          python3 -c "import pcbnew; print('KiCad', pcbnew.Version())"
+      - name: Freerouting holen
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release download v1.9.0 -R freerouting/freerouting -p 'freerouting-1.9.0.jar' -O hardware/platine/freerouting.jar
+      - name: Platine erzeugen, routen, prüfen
+        working-directory: hardware/platine
+        env: { FREEROUTING_JAR: freerouting.jar }
+        run: ./route.sh
+      - name: Ergebnis zeigen
+        if: always()
+        working-directory: hardware/platine
+        run: |
+          cat fertigung/drc_zusammenfassung.txt || true
+          grep -A3 "unconnected\|\[clearance\]\|\[shorting\]\|tracks_crossing\|hole_clearance" honigabfueller_drc.txt | head -80 || true
+          # Geroutete Platine als Text im Protokoll (zum Übernehmen ins Repo)
+          if [ -f honigabfueller.ses ]; then gzip -9c honigabfueller.ses | base64 -w 900 | sed 's/^/SESDATA /'; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: platine
+          path: |
+            hardware/platine/honigabfueller.kicad_pcb
+            hardware/platine/honigabfueller.kicad_pro
+            hardware/platine/honigabfueller_drc.txt
+            hardware/platine/fertigung/
