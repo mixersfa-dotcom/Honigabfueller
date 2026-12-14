@@ -88,16 +88,36 @@ def export_dsn(board, path):
     s = re.sub(r"\(plane GND \(polygon [^)]*\)\)\s*", "", s)
     s = re.sub(r"\(keepout \"\" \(polygon [^)]*\)\)\s*", "", s)
     # Fanout-Vias/Bahnen sind fest
-    s = s.replace("(net GND)(type route)", "(net GND)(type protect)")
+    s = re.sub(r"\(type route\)", "(type protect)", s)
     # Router mit etwas mehr Abstand arbeiten lassen als die DRC verlangt (Rundungsreserve)
     s = re.sub(r"\(clearance 200(\.\d+)?\)", "(clearance 230)", s)
     s = re.sub(r"\(clearance 200(\.\d+)? \(type default_smd\)\)", "(clearance 230 (type default_smd))", s)
     open(path, "w").write(s)
 
+def chains(board):
+    import design as D
+    for net, w, chain in D.POWER_CHAINS:
+        ni = board.FindNet(net)
+        pts = []
+        from make_pcb import K
+        for item in chain:
+            if item[0] == "pt": pts.append(K(item[1], item[2])); continue
+            ref, pad = item
+            fp = board.FindFootprintByReference(ref)
+            pts.append([p for p in fp.Pads() if p.GetNumber() == pad][0].GetPosition())
+        for a, b in zip(pts, pts[1:]):
+            seg = pcbnew.SHAPE_SEGMENT(a, b, MM(w))
+            for fp in board.GetFootprints():
+                for p in fp.Pads():
+                    if p.GetNetname() != net and p.GetNumber() != "" and p.IsOnLayer(pcbnew.F_Cu) and p.GetEffectiveShape(pcbnew.F_Cu).Collide(seg, MM(0.2)):
+                        print("WARNUNG Leistungsbahn", net, "berührt", fp.GetReference(), p.GetNumber())
+            track(board, ni, a, b, w)
+
 if __name__ == "__main__":
     src = sys.argv[1] if len(sys.argv) > 1 else "honigabfueller.kicad_pcb"
     board = pcbnew.LoadBoard(src)
     ep_vias(board)
+    chains(board)
     print("Massevias:", fanout(board))
     board.Save(src)
     export_dsn(board, src.replace(".kicad_pcb", ".dsn"))

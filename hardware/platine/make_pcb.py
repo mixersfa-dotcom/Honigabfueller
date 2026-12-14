@@ -90,29 +90,13 @@ def add_zones(board, netinfo):
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
         z.SetThermalReliefGap(MM(0.4)); z.SetThermalReliefSpokeWidth(MM(0.5))
         board.Add(z)
-    # Leistungsflächen (Strompfad des Servo-Wandlers) über der Massefläche
-    for net, refs_pads in POWER_ZONES.items():
-        pts = []
-        for ref, pad in refs_pads:
-            fp = board.FindFootprintByReference(ref)
-            for p in fp.Pads():
-                if p.GetNumber() == pad:
-                    bb = p.GetBoundingBox(); pts += [(bb.GetLeft(), bb.GetTop()), (bb.GetRight(), bb.GetBottom())]
-        x0 = min(x for x, y in pts) - MM(0.6); x1 = max(x for x, y in pts) + MM(0.6)
-        y0 = min(y for x, y in pts) - MM(0.6); y1 = max(y for x, y in pts) + MM(0.6)
-        z = pcbnew.ZONE(board); z.SetLayer(pcbnew.F_Cu); z.SetNet(netinfo[net]); z.SetAssignedPriority(5)
-        poly = z.Outline(); poly.NewOutline()
-        for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)): poly.Append(int(x), int(y))
-        z.SetLocalClearance(MM(0.3)); z.SetMinThickness(MM(0.3))
-        z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
-        board.Add(z)
     # Keine Kupferfläche unter der ESP32-Antenne (vorderes Ende des Boards)
     ko = pcbnew.ZONE(board); ko.SetIsRuleArea(True); ko.SetDoNotAllowCopperPour(True)
     ko.SetDoNotAllowTracks(False); ko.SetDoNotAllowVias(False)
     ko.SetDoNotAllowPads(False); ko.SetDoNotAllowFootprints(False)
     ls = pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu); ls.AddLayer(pcbnew.B_Cu); ko.SetLayerSet(ls)
     poly = ko.Outline(); poly.NewOutline()
-    for x, y in [(4, 52.5), (33, 52.5), (33, 60), (4, 60)]: poly.Append(MM(X0 + x), MM(Y0 - y))
+    for x, y in [(4, 52.5), (33, 52.5), (33, 58.5), (4, 58.5)]: poly.Append(MM(X0 + x), MM(Y0 - y))
     board.Add(ko)
 
 if __name__ == "__main__":
