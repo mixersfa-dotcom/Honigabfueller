@@ -91,6 +91,7 @@ jobs:
           Get-Content protokoll-test/pruefung.txt -ErrorAction SilentlyContinue
           Get-Content protokoll-test/fehler.txt -ErrorAction SilentlyContinue
           if ($p.ExitCode -ne 0) { throw "Protokoll-Test fehlgeschlagen ($($p.ExitCode))" }
+          foreach ($n in "01","02","04") { Write-Output "B64SEITE$n $([Convert]::ToBase64String([IO.File]::ReadAllBytes("protokoll-test/seite_$n.png")))" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: protokoll-test, path: protokoll-test/* }
