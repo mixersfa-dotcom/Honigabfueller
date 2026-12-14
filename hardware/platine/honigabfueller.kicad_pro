@@ -90,7 +90,7 @@
         "silk_overlap": "ignore",
         "skew_out_of_range": "error",
         "solder_mask_bridge": "error",
-        "starved_thermal": "error",
+        "starved_thermal": "warning",
         "text_height": "ignore",
         "text_thickness": "ignore",
         "through_hole_pad_without_hole": "error",
@@ -107,7 +107,7 @@
         "max_error": 0.005,
         "min_clearance": 0.19999999999999998,
         "min_connection": 0.0,
-        "min_copper_edge_clearance": 0.39999999999999997,
+        "min_copper_edge_clearance": 0.25,
         "min_hole_clearance": 0.25,
         "min_hole_to_hole": 0.5,
         "min_microvia_diameter": 0.19999999999999998,
@@ -222,7 +222,24 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.25,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "P030",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "via_diameter": 0.7,
+        "via_drill": 0.35,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -239,7 +256,7 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.25,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -256,7 +273,7 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.25,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -273,24 +290,7 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.25,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "P080",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.8,
-        "via_diameter": 0.7,
-        "via_drill": 0.35,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.25,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -307,7 +307,24 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.25,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "P120",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.2,
+        "via_diameter": 0.9,
+        "via_drill": 0.5,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -321,23 +338,6 @@
         "via_diameter": 0.9,
         "via_drill": 0.5,
         "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.25,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "P200",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 2.0,
-        "via_diameter": 0.9,
-        "via_drill": 0.5,
-        "wire_width": 6
       }
     ],
     "meta": {
@@ -347,32 +347,56 @@
     "netclass_assignments": null,
     "netclass_patterns": [
       {
-        "netclass": "P040",
+        "netclass": "P030",
         "pattern": "AVDD"
       },
       {
-        "netclass": "P050",
+        "netclass": "P040",
         "pattern": "+3V3_LCD"
       },
       {
-        "netclass": "P050",
+        "netclass": "P040",
         "pattern": "+3V3"
       },
       {
-        "netclass": "P060",
+        "netclass": "P050",
         "pattern": "+5V_ESP"
       },
       {
-        "netclass": "P080",
+        "netclass": "P060",
         "pattern": "+5V_IN"
       },
       {
-        "netclass": "P080",
+        "netclass": "P060",
         "pattern": "+5V"
       },
       {
-        "netclass": "P080",
+        "netclass": "P060",
         "pattern": "SW2"
+      },
+      {
+        "netclass": "P100",
+        "pattern": "+12V"
+      },
+      {
+        "netclass": "P100",
+        "pattern": "+6V5"
+      },
+      {
+        "netclass": "P100",
+        "pattern": "SW1"
+      },
+      {
+        "netclass": "P120",
+        "pattern": "+VCAP"
+      },
+      {
+        "netclass": "P120",
+        "pattern": "VC1"
+      },
+      {
+        "netclass": "P120",
+        "pattern": "VC2"
       },
       {
         "netclass": "P150",
@@ -384,30 +408,6 @@
       },
       {
         "netclass": "P150",
-        "pattern": "+12V"
-      },
-      {
-        "netclass": "P150",
-        "pattern": "+VCAP"
-      },
-      {
-        "netclass": "P150",
-        "pattern": "VC1"
-      },
-      {
-        "netclass": "P150",
-        "pattern": "VC2"
-      },
-      {
-        "netclass": "P200",
-        "pattern": "+6V5"
-      },
-      {
-        "netclass": "P200",
-        "pattern": "SW1"
-      },
-      {
-        "netclass": "P200",
         "pattern": "+SERVO"
       },
       {

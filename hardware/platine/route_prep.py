@@ -30,6 +30,16 @@ def free(board, pos, r, net, skip=None):
     if min(o.CSegment(i).Distance(P) for i in range(o.SegmentCount())) < MM(r + 0.5): return False
     return True
 
+def seg_free(board, a, b, own):
+    """Kurze Massebahn (0,4 mm) darf keine fremden Pads berühren."""
+    seg = pcbnew.SHAPE_SEGMENT(pcbnew.VECTOR2I(a), pcbnew.VECTOR2I(b), MM(0.4))
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            if p is own or p.GetNetname() == "GND": continue
+            if p.IsOnLayer(pcbnew.F_Cu) and p.GetEffectiveShape(pcbnew.F_Cu).Collide(seg, MM(0.22)):
+                return False
+    return True
+
 def fanout(board):
     gnd = board.FindNet("GND")
     n = 0
@@ -47,7 +57,7 @@ def fanout(board):
                 ang = base + (k // 2 + (k % 2)) * (math.pi / 8) * (1 if k % 2 else -1)
                 for dist in (sz / 2 + 0.75, sz / 2 + 1.1, sz / 2 + 1.5):
                     pos = pcbnew.VECTOR2I(int(pc.x + MM(dist) * math.cos(ang)), int(pc.y + MM(dist) * math.sin(ang)))
-                    if free(board, pos, 0.55, gnd, skip=p):
+                    if free(board, pos, 0.55, gnd, skip=p) and seg_free(board, pc, pos, p):
                         track(board, gnd, pc, pos, 0.4)
                         via(board, gnd, pos)
                         n += 1; done = True; break

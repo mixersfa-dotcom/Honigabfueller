@@ -45,3 +45,5 @@ jobs:
             hardware/platine/honigabfueller.kicad_pro
             hardware/platine/honigabfueller_drc.txt
             hardware/platine/fertigung/
+            hardware/platine/schaltplan_platine.pdf
+            hardware/platine/honigabfueller.kicad_sch

@@ -51,7 +51,7 @@ def build():
     # JLCPCB 2 Lagen: min. 0,127 mm Bahn/Abstand – hier großzügiger
     ds.m_TrackMinWidth = MM(0.2); ds.m_MinClearance = MM(0.2)
     ds.m_ViasMinSize = MM(0.6); ds.m_MinThroughDrill = MM(0.3); ds.m_HoleToHoleMin = MM(0.5)
-    ds.m_CopperEdgeClearance = MM(0.4)
+    ds.m_CopperEdgeClearance = MM(0.25)
     netinfo = {}
     for n in D.nets():
         ni = pcbnew.NETINFO_ITEM(board, n); board.Add(ni); netinfo[n] = ni

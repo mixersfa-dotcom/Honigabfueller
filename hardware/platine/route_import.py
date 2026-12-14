@@ -73,6 +73,12 @@ def stitch(board, pitch=6.0):
                 Q = pcbnew.VECTOR2I(int(x + MM(dx)), int(y + MM(dy)))
                 if not (pf.Contains(Q) and pb.Contains(Q)): ok = False; break
             if ok:
+                for fp in board.GetFootprints():
+                    for pd in fp.Pads():
+                        if (pd.GetPosition() - P).EuclideanNorm() < MM(1.6) and pd.HasHole(): ok = False
+                for t in board.GetTracks():
+                    if t.Type() == pcbnew.PCB_VIA_T and (t.GetPosition() - P).EuclideanNorm() < MM(1.2): ok = False
+            if ok:
                 v = pcbnew.PCB_VIA(board); v.SetPosition(P); v.SetWidth(MM(0.6)); v.SetDrill(MM(0.3))
                 v.SetNet(gnd); v.SetViaType(pcbnew.VIATYPE_THROUGH); board.Add(v); n += 1
             x += MM(pitch)
