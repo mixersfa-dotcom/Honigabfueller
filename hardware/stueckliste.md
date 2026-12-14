@@ -82,6 +82,6 @@ Stand: Rev B (Display MSP3526, Netzausfall-Puffer fest). Auch als `stueckliste.c
 |---|---|---|---|---|
 | 44 | Gehäuse | PETG-Druck, mit Dichtungen (Ziel IP54) | 1 |  |
 | 45 | Servohalter | PETG-Druck mit Rohrschelle am Quetschhahn | 1 | Flanschmaß fehlt noch |
-| 46 | Waagenplatte + Halter | PETG/Alu | 1 |  |
-| 47 | Tropfschale | Edelstahl | 1 | Honigkontakt nur Edelstahl |
+| 46 | Lastträger | PETG-Druck: Bolzen + Teller Ø 120 mit Zentrierring | 1 | trägt die Edelstahl-Wägeplatte |
+| 47 | Wägeplatte | Edelstahl-Schale Ø 160, 1,5 mm, Rand 8 mm | 1 | zugleich Tropfschale, abnehmbar zum Spülen |
 | 48 | Schrauben | Edelstahl M3/M4/M5 + Einschmuttern | 1 |  |

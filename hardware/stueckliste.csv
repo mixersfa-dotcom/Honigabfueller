@@ -44,6 +44,6 @@
 43;Kleinteile;Litze Servo;Silikonlitze 0,75 mm²;1;bestellen;Signal mit GND verdrillen
 44;Mechanik;Gehäuse;PETG-Druck, mit Dichtungen (Ziel IP54);1;drucken;
 45;Mechanik;Servohalter;PETG-Druck mit Rohrschelle am Quetschhahn;1;drucken;Flanschmaß fehlt noch
-46;Mechanik;Waagenplatte + Halter;PETG/Alu;1;drucken;
-47;Mechanik;Tropfschale;Edelstahl;1;bestellen;Honigkontakt nur Edelstahl
+46;Mechanik;Lastträger;PETG-Druck: Bolzen + Teller Ø 120 mit Zentrierring;1;drucken;trägt die Edelstahl-Wägeplatte
+47;Mechanik;Wägeplatte;Edelstahl-Schale Ø 160, 1,5 mm, Rand 8 mm;1;bestellen;zugleich Tropfschale, abnehmbar zum Spülen
 48;Mechanik;Schrauben;Edelstahl M3/M4/M5 + Einschmuttern;1;bestellen;
