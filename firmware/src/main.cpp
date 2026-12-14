@@ -12,6 +12,8 @@
 #include "display.h"
 #include "ui.h"
 #include "ota.h"
+#include "rtc.h"
+#include "charges.h"
 
 void setup() {
   // Hahn so früh wie möglich in Stellung ZU bringen
@@ -26,6 +28,11 @@ void setup() {
 
   gI2cMutex = xSemaphoreCreateMutex();
   Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, I2C_FREQ);
+
+  setenv("TZ", "CET-1CEST,M3.5.0,M10.5.0/3", 1);   // deutsche Zeit inkl. Sommerzeit
+  tzset();
+  Rtc::begin();
+  Charges::begin();
 
   Buzzer::begin();
   Input::begin();

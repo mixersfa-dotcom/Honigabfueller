@@ -1,6 +1,6 @@
 {
- "title": "Honigabfüller – Schaltplan Rev D",
- "subtitle": "ESP32 NodeMCU Dev Kit C (WROOM-32) · Waveshare 3,5\" Capacitive Touch LCD (ST7796S + FT6336U, IPS) · NAU7802 · DS3230 · 12 V",
+ "title": "Honigabfüller – Schaltplan Rev E",
+ "subtitle": "ESP32 NodeMCU Dev Kit C (WROOM-32) · Waveshare 3,5\" Capacitive Touch LCD (ST7796S + FT6336U, IPS) · NAU7802 · DS3231 · DS3230 · 12 V",
  "modules": [
   {
    "x": 200,
@@ -556,6 +556,31 @@
      "SERVO_SIG"
     ]
    ]
+  },
+  {
+   "x": 1200,
+   "y": 938,
+   "w": 240,
+   "title": "U5 DS3231 Uhr (I²C 0x68)",
+   "sub": "Modul mit CR2032 · EEPROM 0x57 ungenutzt",
+   "left": [
+    [
+     "VCC",
+     "+3V3"
+    ],
+    [
+     "GND",
+     "GND"
+    ],
+    [
+     "SDA",
+     "I2C_SDA"
+    ],
+    [
+     "SCL",
+     "I2C_SCL"
+    ]
+   ]
   }
  ],
  "notes": [
@@ -580,7 +605,7 @@
   },
   {
    "x": 1200,
-   "y": 940,
+   "y": 1095,
    "lines": [
     "Masse:",
     "Stern am Eingang · Servo-GND direkt zu",
@@ -590,7 +615,7 @@
   },
   {
    "x": 1200,
-   "y": 1030,
+   "y": 1175,
    "lines": [
     "Unbenutzte U4-Gatter:",
     "Eingänge → GND, OE → +5V"
@@ -639,7 +664,7 @@
   [
    "21",
    "I²C SDA",
-   "Touch 0x38 + NAU7802 0x2A"
+   "Touch 0x38 + NAU7802 0x2A + DS3231 0x68"
   ],
   [
    "22",
@@ -733,6 +758,7 @@
   "Sicherung 3,15 A träge, 1000 µF am Eingang, IRF4905: Drain → Buchse, Source → Last, Gate 10k → GND, Zener 12 V Gate–Source.",
   "D4 SS34 vor dem 5V-Pin: kein Rückspeisen, wenn USB zum Flashen steckt.",
   "Platine lackieren, Gehäuse abgedichtet (Ziel IP54); Teile mit Honigkontakt nur Edelstahl/lebensmittelecht.",
-  "LVGL ohne PSRAM: 2× 480×40 px Puffer (76,8 kB) – passt."
+  "LVGL ohne PSRAM: 2× 480×40 px Puffer (76,8 kB) – passt.",
+  "Uhrmodul DS3231 (ZS-042) am vorhandenen I²C-Bus, an 3,3 V. Beim Modul mit CR2032 die Ladeschaltung abklemmen (Diode oder 200-Ω-Widerstand neben dem Batteriehalter entfernen) – sonst wird die nicht ladbare Zelle geladen. Die 4k7-Pull-ups des Moduls ersetzen die Bestückungsoption auf der Platine."
  ]
 }

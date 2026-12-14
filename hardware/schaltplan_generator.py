@@ -5,7 +5,7 @@ import json, html, sys
 cfg = json.load(open(sys.argv[1]))
 OUT = sys.argv[2]
 
-W, H = 1600, 1110
+W, H = 1600, 1260
 svg = []
 def add(s): svg.append(s)
 def esc(s): return html.escape(str(s))

@@ -59,6 +59,8 @@ struct Settings {
   char     wifiSsid[33];
   char     wifiPass[65];
   char     otaPass[33];
+  // Chargenprotokoll
+  char     ctrlScale[40];   // geeichte Kontrollwaage, z. B. "Kern EMB 600, geeicht bis 2028"
 };
 
 extern Settings    gSet;

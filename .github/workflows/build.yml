@@ -30,6 +30,12 @@ jobs:
           cd firmware/sim
           g++ -O2 -std=c++17 -I../src sim.cpp ../src/filler_core.cpp -o sim
           ./sim
+      - name: Chargenprotokoll prüfen
+        run: |
+          cd firmware/sim
+          python3 gen_test_charges.py testdata
+          g++ -O2 -std=c++17 -I../src charge_test.cpp -o charge_test
+          ./charge_test testdata
 
   firmware:
     runs-on: ubuntu-latest
@@ -76,6 +82,18 @@ jobs:
         with: { dotnet-version: '8.0.x' }
       - name: App bauen
         run: dotnet publish windows-app/HonigUpdater.csproj -c Release -o out
+      - name: Protokoll-Ausdruck testen
+        shell: pwsh
+        run: |
+          python firmware/sim/gen_test_charges.py testdata
+          $p = Start-Process -FilePath out/HonigUpdater.exe -ArgumentList "--render","testdata","protokoll-test" -Wait -PassThru
+          Get-ChildItem protokoll-test
+          Get-Content protokoll-test/pruefung.txt -ErrorAction SilentlyContinue
+          Get-Content protokoll-test/fehler.txt -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "Protokoll-Test fehlgeschlagen ($($p.ExitCode))" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: protokoll-test, path: protokoll-test/* }
       - uses: actions/upload-artifact@v4
         with: { name: windows-app, path: out/HonigUpdater.exe }
 

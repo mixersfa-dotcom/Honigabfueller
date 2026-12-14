@@ -1,7 +1,9 @@
 // ============================================================================
-//  HonigUpdater – Firmware-Update für den Honigabfüller über WLAN
-//  Ablauf: neueste firmware.bin aus GitHub holen -> Gerät im Netz suchen ->
+//  HonigUpdater – Firmware-Update und Chargenprotokoll für den Honigabfüller
+//  Update: neueste firmware.bin aus GitHub holen -> Gerät im Netz suchen ->
 //          hochladen (Passwort + MD5-Prüfung) -> Gerät startet neu.
+//  Protokoll: Chargen vom Gerät holen, im Archiv ablegen (Dokumente\Honigabfueller\Chargen),
+//          Prüfsummen-Kette prüfen, ansehen, drucken, als CSV speichern. Stellt die Uhr.
 // ============================================================================
 using System;
 using System.Collections.Generic;
@@ -30,6 +32,20 @@ namespace HonigUpdater
         [DataMember(Name = "mode")] public string Mode;
         [DataMember(Name = "phase")] public int Phase;
         [DataMember(Name = "progress")] public int Progress;
+        [DataMember(Name = "time")] public long Time;
+        [DataMember(Name = "rtc")] public bool Rtc;
+    }
+
+    [DataContract] public class ChargeHead
+    {
+        [DataMember(Name = "id")] public int Id;
+        [DataMember(Name = "lot")] public string Lot;
+        [DataMember(Name = "product")] public string Product;
+        [DataMember(Name = "start")] public long Start;
+        [DataMember(Name = "end")] public long End;
+        [DataMember(Name = "n")] public int N;
+        [DataMember(Name = "closed")] public bool Closed;
+        [DataMember(Name = "exported")] public bool Exported;
     }
 
     [DataContract] public class GhAsset
@@ -79,6 +95,7 @@ namespace HonigUpdater
         public string Repo = "mixersfa-dotcom/Honigabfueller";
         public string Password = "honig1234";
         public string ManualIp = "";
+        public string Company = "";
         static string Path => System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HonigUpdater", "settings.txt");
         public static Settings Load()
         {
@@ -90,6 +107,7 @@ namespace HonigUpdater
                     int i = line.IndexOf('='); if (i < 0) continue;
                     string k = line.Substring(0, i), v = line.Substring(i + 1);
                     if (k == "repo") s.Repo = v; else if (k == "password") s.Password = v; else if (k == "ip") s.ManualIp = v;
+                    else if (k == "company") s.Company = v.Replace("\\n", "\n");
                 }
             }
             catch { }
@@ -100,7 +118,7 @@ namespace HonigUpdater
             try
             {
                 Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path));
-                File.WriteAllLines(Path, new[] { "repo=" + Repo, "password=" + Password, "ip=" + ManualIp });
+                File.WriteAllLines(Path, new[] { "repo=" + Repo, "password=" + Password, "ip=" + ManualIp, "company=" + Company.Replace("\r", "").Replace("\n", "\\n") });
             }
             catch { }
         }
@@ -124,10 +142,10 @@ namespace HonigUpdater
         public MainForm()
         {
             http.DefaultRequestHeaders.ExpectContinue = false;
-            Text = "Honigabfüller – Firmware-Update";
+            Text = "Honigabfüller – Update & Chargenprotokoll";
             Font = new Font("Segoe UI", 10f);
-            ClientSize = new Size(720, 600);
-            MinimumSize = new Size(640, 560);
+            ClientSize = new Size(860, 640);
+            MinimumSize = new Size(720, 580);
             BackColor = Color.FromArgb(250, 246, 238);
             StartPosition = FormStartPosition.CenterScreen;
 
@@ -136,7 +154,13 @@ namespace HonigUpdater
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             grid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
-            Controls.Add(grid);
+            var tabs = new TabControl { Dock = DockStyle.Fill };
+            var tabUpd = new TabPage("Gerät & Update") { BackColor = BackColor };
+            var tabProt = new TabPage("Chargenprotokoll") { BackColor = BackColor };
+            tabs.TabPages.Add(tabUpd); tabs.TabPages.Add(tabProt);
+            Controls.Add(tabs);
+            tabUpd.Controls.Add(grid);
+            BuildProtocolTab(tabProt, honey);
 
             Label L(string t) => new Label { Text = t, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 8, 0, 0) };
 
@@ -189,21 +213,28 @@ namespace HonigUpdater
             for (int i = 1; i < 8; i++) grid.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            Log("1. Am Honigabfüller: Menü → Update → »Update starten«.");
-            Log("2. Hier: »Im Netz suchen«, Gerät auswählen, »Update starten«.");
-            Shown += async (s, e) => { await CheckRelease(); };
+            Log("1. Am Honigabfüller: Menü → PC / Update → »Mit PC verbinden«.");
+            Log("2. Hier: »Im Netz suchen«, Gerät auswählen.");
+            Log("3. »Update starten« – oder im Reiter Chargenprotokoll »Vom Gerät holen«.");
+            Shown += async (s, e) => { LoadArchive(); await CheckRelease(); };
             FormClosing += (s, e) => SaveCfg();
         }
 
-        void SaveCfg() { cfg.Repo = repoBox.Text.Trim(); cfg.Password = pwBox.Text; cfg.ManualIp = ipBox.Text.Trim(); cfg.Save(); }
+        void SaveCfg() { cfg.Repo = repoBox.Text.Trim(); cfg.Password = pwBox.Text; cfg.ManualIp = ipBox.Text.Trim(); if (companyBox != null) cfg.Company = companyBox.Text; cfg.Save(); }
 
         void Log(string t)
         {
             if (InvokeRequired) { BeginInvoke(new Action(() => Log(t))); return; }
             logBox.AppendText(DateTime.Now.ToString("HH:mm:ss") + "  " + t + Environment.NewLine);
+            if (protStatus != null) protStatus.Text = t;
         }
 
-        void Busy(bool b) { checkBtn.Enabled = searchBtn.Enabled = updateBtn.Enabled = fileBtn.Enabled = !b; UseWaitCursor = b; }
+        void Busy(bool b)
+        {
+            checkBtn.Enabled = searchBtn.Enabled = updateBtn.Enabled = fileBtn.Enabled = !b;
+            if (fetchBtn != null) fetchBtn.Enabled = previewBtn.Enabled = printBtn.Enabled = csvBtn.Enabled = !b;
+            UseWaitCursor = b;
+        }
 
         void PickFile()
         {
@@ -315,7 +346,7 @@ namespace HonigUpdater
             }
             if (devList.Items.Count > 0) devList.Items[0].Selected = true;
             Log(found.Count == 0
-                ? "Kein Gerät gefunden. Ist am Gerät »Update starten« gedrückt und der PC im selben WLAN? Bei Hotspot: mit »Honigabfueller« verbinden, IP 192.168.4.1."
+                ? "Kein Gerät gefunden. Ist am Gerät »Mit PC verbinden« gedrückt und der PC im selben WLAN? Bei Hotspot: mit »Honigabfueller« verbinden, IP 192.168.4.1."
                 : $"{found.Count} Gerät(e) gefunden.");
             Busy(false);
         }
@@ -340,7 +371,7 @@ namespace HonigUpdater
                 // Gerät bereit?
                 var infoTxt = await http.GetStringAsync($"http://{ip}/info");
                 var info = Json.Parse<DeviceInfo>(infoTxt);
-                if (info.Mode != "update") throw new Exception("Gerät ist nicht im Update-Modus (am Gerät: Menü → Update → Update starten).");
+                if (info.Mode != "update") throw new Exception("Gerät ist nicht bereit (am Gerät: Menü → PC / Update → Mit PC verbinden).");
                 Log($"Gerät {info.Name} ({ip}), aktuelle Version {info.Version}");
 
                 byte[] bin = await GetFirmware();
@@ -372,17 +403,242 @@ namespace HonigUpdater
             }
             finally { Busy(false); }
         }
+
+        // ===================================================== Chargenprotokoll ==
+        ListView chargeList;
+        TextBox companyBox;
+        CheckBox singlesChk;
+        Label protStatus;
+        Button fetchBtn, previewBtn, printBtn, csvBtn, folderBtn;
+        List<ChargeFile> archive = new List<ChargeFile>();
+
+        static string ArchiveDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Honigabfueller", "Chargen");
+
+        void BuildProtocolTab(TabPage page, Color honey)
+        {
+            var g = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 1, RowCount = 5 };
+            page.Controls.Add(g);
+            var bar = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
+            Button B(string t, bool accent = false)
+            {
+                var b = new Button { Text = t, AutoSize = true, Height = 36, Padding = new Padding(8, 2, 8, 2), Margin = new Padding(0, 0, 8, 6) };
+                if (accent) { b.BackColor = honey; b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderSize = 0; b.Font = new Font("Segoe UI", 10f, FontStyle.Bold); }
+                bar.Controls.Add(b);
+                return b;
+            }
+            fetchBtn = B("Vom Gerät holen", true);
+            previewBtn = B("Ansehen …");
+            printBtn = B("Drucken / PDF …");
+            csvBtn = B("Als CSV speichern …");
+            folderBtn = B("Archiv-Ordner öffnen");
+            fetchBtn.Click += async (s, e) => await FetchCharges();
+            previewBtn.Click += (s, e) => Preview();
+            printBtn.Click += (s, e) => PrintSelected();
+            csvBtn.Click += (s, e) => SaveCsv();
+            folderBtn.Click += (s, e) => { Directory.CreateDirectory(ArchiveDir); System.Diagnostics.Process.Start("explorer.exe", ArchiveDir); };
+            g.Controls.Add(bar, 0, 0);
+
+            chargeList = new ListView { View = View.Details, FullRowSelect = true, CheckBoxes = true, Dock = DockStyle.Fill, HideSelection = false };
+            chargeList.Columns.Add("Nr", 50); chargeList.Columns.Add("Losnummer", 110); chargeList.Columns.Add("Erzeugnis", 90);
+            chargeList.Columns.Add("Beginn", 120); chargeList.Columns.Add("Ende", 120); chargeList.Columns.Add("Gläser", 60);
+            chargeList.Columns.Add("FPackV", 90); chargeList.Columns.Add("Datenprüfung", 230);
+            chargeList.DoubleClick += (s, e) => Preview();
+            g.Controls.Add(chargeList, 0, 1);
+
+            var opt = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, AutoSize = true };
+            opt.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
+            opt.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            opt.Controls.Add(new Label { Text = "Betrieb (Kopf des\nAusdrucks, mehrzeilig)", AutoSize = true, Margin = new Padding(0, 8, 0, 0) }, 0, 0);
+            companyBox = new TextBox { Multiline = true, Height = 70, Dock = DockStyle.Fill, Text = cfg.Company, ScrollBars = ScrollBars.Vertical };
+            companyBox.Leave += (s, e) => SaveCfg();
+            opt.Controls.Add(companyBox, 1, 0);
+            singlesChk = new CheckBox { Text = "Einzelwerte aller Gläser anhängen (für die Behörde empfohlen)", Checked = true, AutoSize = true };
+            opt.Controls.Add(singlesChk, 1, 1);
+            g.Controls.Add(opt, 0, 2);
+
+            protStatus = new Label { AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(0, 6, 0, 0),
+                Text = "Archiv: " + ArchiveDir + " – Dateien dort aufbewahren (mind. bis zur nächsten Kontrolle) und sichern." };
+            g.Controls.Add(protStatus, 0, 3);
+            g.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            g.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            g.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            g.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        }
+
+        void LoadArchive()
+        {
+            archive = LoadArchiveFrom(ArchiveDir);
+            chargeList.Items.Clear();
+            foreach (var c in archive.OrderByDescending(x => x.Id))
+            {
+                var groups = Rules.Groups(c);
+                bool ok = groups.All(q => q.Ok);
+                var it = new ListViewItem(new[]
+                {
+                    c.Id.ToString(), c.Lot, c.Product, ChargeFile.Fmt(c.TStart), c.Closed ? ChargeFile.Fmt(c.TEnd) : "läuft",
+                    c.Records.Count(r => !r.IsControl).ToString(), ok ? "erfüllt" : "NICHT erfüllt", c.ChainState
+                }) { Tag = c };
+                if (!ok || c.ChainState.Contains("FALSCH") || c.ChainState.Contains("UNTERBROCHEN")) it.ForeColor = Color.Firebrick;
+                chargeList.Items.Add(it);
+            }
+        }
+
+        public static List<ChargeFile> LoadArchiveFrom(string dir)
+        {
+            var list = new List<ChargeFile>();
+            if (!Directory.Exists(dir)) return list;
+            foreach (var f in Directory.GetFiles(dir, "*.chg"))
+            {
+                try { list.Add(ChargeFile.Parse(File.ReadAllBytes(f))); } catch { }
+            }
+            // je Nummer die abgeschlossene Fassung bevorzugen
+            list = list.GroupBy(c => c.Id).Select(gr => gr.OrderByDescending(c => c.Closed).ThenByDescending(c => c.Records.Count).First()).ToList();
+            ChargeFile.CheckChain(list);
+            return list;
+        }
+
+        async Task FetchCharges()
+        {
+            string ip = TargetIp();
+            if (string.IsNullOrEmpty(ip)) { Log("Bitte im Reiter »Gerät & Update« das Gerät suchen oder die IP eintragen."); return; }
+            SaveCfg();
+            Busy(true);
+            try
+            {
+                var info = Json.Parse<DeviceInfo>(await http.GetStringAsync($"http://{ip}/info"));
+                // Uhr stellen, wenn sie mehr als 5 s abweicht
+                long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                if (Math.Abs(info.Time - now) > 5)
+                {
+                    var tr = new HttpRequestMessage(HttpMethod.Post, $"http://{ip}/time?t={now}");
+                    tr.Headers.Add("X-Auth", pwBox.Text);
+                    var tres = await http.SendAsync(tr);
+                    Log("Uhr des Geräts gestellt: " + await tres.Content.ReadAsStringAsync());
+                }
+                else if (!info.Rtc) Log("Achtung: Gerät meldet kein Uhrmodul.");
+
+                var lreq = new HttpRequestMessage(HttpMethod.Get, $"http://{ip}/charges");
+                lreq.Headers.Add("X-Auth", pwBox.Text);
+                var lres = await http.SendAsync(lreq);
+                if (lres.StatusCode == HttpStatusCode.Unauthorized) throw new Exception("Passwort falsch.");
+                if (lres.StatusCode == HttpStatusCode.NotFound) throw new Exception("Gerät kennt kein Chargenprotokoll – bitte zuerst die Firmware aktualisieren.");
+                lres.EnsureSuccessStatusCode();
+                var heads = Json.Parse<List<ChargeHead>>(await lres.Content.ReadAsStringAsync());
+                Directory.CreateDirectory(ArchiveDir);
+                var have = LoadArchiveFrom(ArchiveDir).ToDictionary(c => c.Id);
+                int got = 0;
+                foreach (var h in heads.OrderBy(x => x.Id))
+                {
+                    if (h.Closed && h.Exported && have.TryGetValue(h.Id, out var old) && old.Closed) continue;   // schon im Archiv
+                    var req = new HttpRequestMessage(HttpMethod.Get, $"http://{ip}/charge?id={h.Id}");
+                    req.Headers.Add("X-Auth", pwBox.Text);
+                    var res = await http.SendAsync(req);
+                    res.EnsureSuccessStatusCode();
+                    var bytes = await res.Content.ReadAsByteArrayAsync();
+                    var c = ChargeFile.Parse(bytes);
+                    string name = c.Closed ? c.FileName : c.FileName.Replace(".chg", "_laufend.chg");
+                    if (c.Closed)
+                    {
+                        if (!c.HashOk) { Log($"Charge {c.Id}: Prüfsumme passt nicht – Datei wird trotzdem gespeichert und markiert."); }
+                        foreach (var f in Directory.GetFiles(ArchiveDir, $"{c.Id:00000}_*_laufend.chg")) File.Delete(f);
+                        string target = Path.Combine(ArchiveDir, name);
+                        if (File.Exists(target) && !File.ReadAllBytes(target).SequenceEqual(bytes))
+                            target = Path.Combine(ArchiveDir, Path.GetFileNameWithoutExtension(name) + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + ".chg");
+                        File.WriteAllBytes(target, bytes);
+                        var mreq = new HttpRequestMessage(HttpMethod.Post, $"http://{ip}/exported?id={c.Id}");
+                        mreq.Headers.Add("X-Auth", pwBox.Text);
+                        await http.SendAsync(mreq);
+                    }
+                    else File.WriteAllBytes(Path.Combine(ArchiveDir, name), bytes);
+                    got++;
+                }
+                LoadArchive();
+                Log($"{heads.Count} Chargen auf dem Gerät, {got} übertragen. Archiv: {ArchiveDir}");
+            }
+            catch (Exception ex)
+            {
+                Log("FEHLER: " + ex.Message);
+                MessageBox.Show(this, ex.Message + "\n\nAm Gerät: Menü → PC / Update → »Mit PC verbinden«.", "Protokoll holen", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally { Busy(false); }
+        }
+
+        List<ChargeFile> Selected()
+        {
+            var l = chargeList.CheckedItems.Cast<ListViewItem>().Select(i => (ChargeFile)i.Tag).ToList();
+            if (l.Count == 0) l = chargeList.SelectedItems.Cast<ListViewItem>().Select(i => (ChargeFile)i.Tag).ToList();
+            if (l.Count == 0) MessageBox.Show(this, "Bitte eine Charge auswählen (oder mehrere ankreuzen).", "Chargenprotokoll");
+            return l.OrderBy(c => c.Id).ToList();
+        }
+
+        Report MakeReport(List<ChargeFile> l) { SaveCfg(); return new Report(l) { Company = companyBox.Text, WithSingles = singlesChk.Checked }; }
+
+        void Preview()
+        {
+            var l = Selected(); if (l.Count == 0) return;
+            using (var dlg = new PrintPreviewDialog { Document = MakeReport(l).Document(), Width = 900, Height = 1000, UseAntiAlias = true })
+            {
+                dlg.Text = "Chargenprotokoll – Vorschau";
+                try { dlg.ShowDialog(this); }
+                catch (Exception ex) { MessageBox.Show(this, "Vorschau braucht einen installierten Drucker (z. B. »Microsoft Print to PDF«).\n" + ex.Message); }
+            }
+        }
+
+        void PrintSelected()
+        {
+            var l = Selected(); if (l.Count == 0) return;
+            var doc = MakeReport(l).Document();
+            using (var dlg = new PrintDialog { Document = doc, UseEXDialog = true })
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    try { doc.Print(); Log("Gedruckt: " + string.Join(", ", l.Select(c => c.Lot))); }
+                    catch (Exception ex) { Log("Druckfehler: " + ex.Message); }
+                }
+        }
+
+        void SaveCsv()
+        {
+            var l = Selected(); if (l.Count == 0) return;
+            using (var d = new SaveFileDialog { Filter = "CSV für Excel (*.csv)|*.csv", FileName = "Chargen_" + string.Join("_", l.Select(c => c.Lot)) + ".csv" })
+                if (d.ShowDialog(this) == DialogResult.OK) { Csv.Write(d.FileName, l); Log("CSV gespeichert: " + d.FileName); }
+        }
     }
 
     static class Program
     {
         [STAThread]
-        static void Main()
+        static int Main(string[] args)
         {
+            // Prüfmodus für die automatische Build-Kontrolle:
+            //   HonigUpdater.exe --render <Ordner mit .chg> <Ausgabeordner>
+            if (args.Length == 3 && args[0] == "--render")
+            {
+                try
+                {
+                    var list = MainForm.LoadArchiveFrom(args[1]);
+                    Directory.CreateDirectory(args[2]);
+                    var sb = new StringBuilder();
+                    bool chainOk = true;
+                    foreach (var c in list.OrderBy(x => x.Id))
+                    {
+                        sb.AppendLine($"{c.Id};{c.Lot};{c.Records.Count};{c.HashOk};{c.ChainState};{string.Join(",", Rules.Groups(c).Select(g => $"{g.Nominal}:{g.N}:{g.Mean:0.00}:{g.Ok}"))}");
+                        if (c.Closed && !c.ChainState.StartsWith("Prüfsumme gültig")) chainOk = false;
+                    }
+                    var rep = new Report(list.OrderBy(x => x.Id)) { Company = "Imkerei Muster\nBienenweg 1\n12345 Honigdorf", WithSingles = true };
+                    int n = rep.PageCount;
+                    for (int i = 0; i < n; i++) using (var b = rep.RenderPage(i)) b.Save(Path.Combine(args[2], $"seite_{i + 1:00}.png"));
+                    Csv.Write(Path.Combine(args[2], "chargen.csv"), list);
+                    File.WriteAllText(Path.Combine(args[2], "pruefung.txt"), sb.ToString(), Encoding.UTF8);
+                    return chainOk && list.Count > 0 ? 0 : 2;
+                }
+                catch (Exception ex) { File.WriteAllText(Path.Combine(args[2], "fehler.txt"), ex.ToString()); return 1; }
+            }
+
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
+            return 0;
         }
     }
 }

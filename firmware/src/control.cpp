@@ -1,6 +1,7 @@
 #include "control.h"
 #include "hw.h"
 #include "storage.h"
+#include "charges.h"
 #include <freertos/queue.h>
 #include <esp_task_wdt.h>
 #include <Arduino.h>
@@ -39,7 +40,17 @@ namespace {
            s == fill::State::GlassCheck || s == fill::State::Error;
   }
 
+  // Glas ins Chargenprotokoll
+  void logGlass(float net, uint8_t extra) {
+    const GlassProfile& gp = selProfile();
+    uint8_t fl = extra;
+    if (net > selNominal() + gp.overfill_g + gSet.tolTop_g) fl |= chg::F_OVER_LIMIT;
+    if (gp.tare_g <= 0) fl |= chg::F_NO_TARE;
+    Charges::addGlass(selNominal(), net, core.glassTare(), gSet.selType, fl);
+  }
+
   void onDone(const fill::Result& r) {
+    logGlass(r.finalNet, 0);
     GlassProfile& gp = selProfile();
     gp.count++;
     gSet.totalCount++;
@@ -191,7 +202,12 @@ namespace {
           if (Power::mainOk() && !Input::stopHeld()) Valve::set(out); else Valve::close();
           if (res.done) { onDone(res); portENTER_CRITICAL(&mux); st.doneSeq++; portEXIT_CRITICAL(&mux); }
           if (core.state() != lastState) {
-            if (core.state() == fill::State::Error) Buzzer::alarm();
+            if (core.state() == fill::State::Error) {
+              Buzzer::alarm();
+              // abgebrochene Gläser gehören ins Protokoll (Glas von Hand prüfen)
+              if (core.error() == fill::Err::Underfill) logGlass(core.lastFinal(), chg::F_ABORT_UNDER);
+              else if (core.error() == fill::Err::Overfill) logGlass(Scale::grams() - core.glassTare(), chg::F_ABORT_OVER);
+            }
             lastState = core.state();
           }
         }

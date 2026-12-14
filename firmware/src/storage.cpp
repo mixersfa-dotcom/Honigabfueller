@@ -6,7 +6,7 @@ Settings    gSet;
 GlassMatrix gGlass;
 SortTable   gSorts;
 
-static const uint32_t SET_MAGIC   = 0x484F4E34;  // "HON1"
+static const uint32_t SET_MAGIC   = 0x484F4E35;  // "HON1"
 static const uint32_t GLASS_MAGIC = 0x474C5332;  // "GLS1"
 static const uint32_t SORT_MAGIC = 0x534F5231;  // "SOR1"
 static Preferences prefs;

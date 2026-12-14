@@ -8,6 +8,8 @@
 #include "control.h"
 #include "ota.h"
 #include "hw.h"
+#include "rtc.h"
+#include "charges.h"
 #include "fonts/fonts.h"
 #include <lvgl.h>
 #include <WiFi.h>
@@ -246,6 +248,9 @@ void showGeneral();
 void showUpdate();
 void showWifi();
 void showInfo();
+void showCharges();
+void showChargeDetail();
+void showControlWeigh();
 
 PageFn selectBack = nullptr;
 
@@ -357,6 +362,10 @@ void mainTick(lv_timer_t*) {
     setBanner("! Glas passt nicht oder ist nicht leer \xE2\x80\x93 Start = trotzdem", C_WARN, lv_color_hex(0x1A1408));
   } else if (unlearned && (s.state == fill::State::Idle || s.state == fill::State::Ready)) {
     setBanner("! Glas nicht eingelernt \xE2\x80\x93 einzeln tariert, Start von Hand", C_PANEL2, C_WARN);
+  } else if (!Rtc::valid() && (s.state == fill::State::Idle || s.state == fill::State::Ready)) {
+    setBanner("! Uhr nicht gestellt \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Allgemein", C_PANEL2, C_WARN);
+  } else if (Charges::freeKB() < 96 && (s.state == fill::State::Idle || s.state == fill::State::Ready)) {
+    setBanner("! Protokollspeicher fast voll \xE2\x80\x93 an PC \xC3\xBC" "bertragen", C_WARN, lv_color_hex(0x1A1408));
   } else if (s.state == fill::State::Done) {
     fmtNum(n1, sizeof n1, s.lastFinal, 1);
     snprintf(b, sizeof b, "Fertig: %s g \xE2\x80\x93 Glas abnehmen", n1);
@@ -501,7 +510,8 @@ void showMenu() {
     {"Hobbock", showHobbock},      {"Z\xC3\xA4hler", showCounters},
     {"Waage kalibrieren", showScaleCal}, {"Hahn einrichten", showValve},
     {"Regelung", showControl},     {"Allgemein", showGeneral},
-    {"Update", showUpdate},        {"Info", showInfo},
+    {"Chargenprotokoll", showCharges}, {"PC / Update", showUpdate},
+    {"Info", showInfo},
   };
   for (auto& it : items) button(body, it.t, 221, 50, menuEvt, (void*)it.f);
   show(scr);
@@ -620,7 +630,16 @@ void hobTick(lv_timer_t*) {
   snprintf(b, sizeof b, "Abgef\xC3\xBCllt %s kg%sRest %s kg", n1, MID, n2);
   lv_label_set_text(hobInfo, b);
 }
-void hobNewEvt(lv_event_t*) { Ctl::send(Ctl::Cmd::NewHobbock, gSet.hobbockStart_g); Buzzer::beep(60, 1); }
+void hobLotDone(const char* lot) {
+  if (!Charges::startNew(lot)) Buzzer::beep(300, 1);   // Speicher voll / Fehler
+  else Buzzer::beep(60, 1);
+  Ctl::send(Ctl::Cmd::NewHobbock, gSet.hobbockStart_g);
+  showHobbock();
+}
+void hobNewEvt(lv_event_t*) {
+  char lot[24]; Charges::defaultLot(lot, sizeof lot);
+  openText("Losnummer der neuen Charge (steht aufs Etikett)", lot, false, 23, hobLotDone);
+}
 lv_obj_t* sortBtns[MAX_SORTS];
 void sortRefresh() {
   for (uint8_t i = 0; i < MAX_SORTS; i++) if (sortBtns[i]) btnAccent(sortBtns[i], i == gSet.selSort);
@@ -664,7 +683,13 @@ void showHobbock() {
     sortBtns[i] = button(r, gSorts.s[i].name, 142, 52, sortPickEvt, (void*)(intptr_t)i, false, &font_ui_20);
   sortRefresh();
   addNum(body, "Inhalt neuer Hobbock", K_F, &gSet.hobbockStart_g, 0.5f, 1000, 400000, 1, "kg", afterSettings, 0.001f);
-  button(body, "Neuer Hobbock angesetzt", lv_pct(100), 50, hobNewEvt, nullptr, true);
+  button(body, "Neuer Hobbock angesetzt (neue Charge)", lv_pct(100), 50, hobNewEvt, nullptr, true);
+  {
+    Charges::Info ci; char cb[96];
+    if (Charges::openInfo(ci)) snprintf(cb, sizeof cb, "Laufende Charge: %s \xC2\xB7 %lu Gl\xC3\xA4ser", ci.lot, (unsigned long)ci.n);
+    else snprintf(cb, sizeof cb, "Keine laufende Charge");
+    label(body, cb, &font_ui_16, C_DIM);
+  }
   char b[120], n1[16], n2[16], n3[16];
   const HoneySort& so = selSort();
   fmtNum(n1, sizeof n1, so.inflight_g, 1); fmtNum(n2, sizeof n2, so.pulseM_g, 1); fmtNum(n3, sizeof n3, so.spread_g, 1);
@@ -803,6 +828,209 @@ void showControl() {
 }
 
 // ============================================================================
+//  Chargenprotokoll
+// ============================================================================
+uint16_t chDetailId = 0;
+float    ctrlNet = 0;
+uint32_t chCloseArmed = 0;
+
+void fmtDate(char* out, size_t n, uint32_t t) { Rtc::format(out, n, (time_t)t, true); }
+
+void chOpenDetailEvt(lv_event_t* e) { chDetailId = (uint16_t)(intptr_t)lv_event_get_user_data(e); showChargeDetail(); }
+void chBackToList(lv_event_t*) { showCharges(); }
+void chCtrlEvt(lv_event_t*)  { showControlWeigh(); }
+void chPcEvt(lv_event_t*)    { showUpdate(); }
+void chCloseEvt(lv_event_t* e) {
+  if (millis() - chCloseArmed < 4000) {
+    Charges::closeOpen();
+    Buzzer::beep(60, 2);
+    showCharges();
+    return;
+  }
+  chCloseArmed = millis();
+  btnText(lv_event_get_target(e), "Nochmal dr\xC3\xBC" "cken = abschlie\xC3\x9F" "en");
+}
+
+void showCharges() {
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Chargenprotokoll", toMenu);
+  char b[160], d1[24];
+  Charges::Info cur;
+  if (Charges::openInfo(cur)) {
+    fmtDate(d1, sizeof d1, cur.tStart);
+    snprintf(b, sizeof b, "Laufend: %s \xC2\xB7 %s\nseit %s \xC2\xB7 %lu Gl\xC3\xA4ser", cur.lot, cur.product, d1, (unsigned long)cur.n);
+    label(body, b, &font_ui_20);
+  } else {
+    label(body, "Keine laufende Charge \xE2\x80\x93 wird mit \xC2\xBBNeuer Hobbock\xC2\xAB\noder beim ersten Glas angelegt.", &font_ui_16, C_DIM);
+  }
+  if (!Rtc::valid())
+    label(body, "! Uhr nicht gestellt \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Allgemein", &font_ui_16, C_WARN);
+  uint32_t pend = Charges::unexportedClosed(), fr = Charges::freeKB();
+  if (pend || fr < 96) {
+    snprintf(b, sizeof b, "%lu Charge(n) noch nicht am PC gesichert \xC2\xB7 %lu kB frei", (unsigned long)pend, (unsigned long)fr);
+    label(body, b, &font_ui_16, fr < 96 ? C_ERR : C_WARN);
+  }
+
+  lv_obj_t* r = lv_obj_create(body);
+  lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_border_width(r, 0, 0);
+  lv_obj_set_style_pad_all(r, 0, 0);
+  lv_obj_set_style_pad_gap(r, 8, 0);
+  lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW_WRAP);
+  button(r, "Kontrollw\xC3\xA4gung", 221, 48, chCtrlEvt);
+  button(r, "An PC \xC3\xBC" "bertragen", 221, 48, chPcEvt);
+  if (Charges::hasOpen()) {
+    button(r, "Charge abschlie\xC3\x9F" "en", lv_pct(100), 44, chCloseEvt);
+    chCloseArmed = 0;
+  }
+
+  label(body, "Chargen (antippen f\xC3\xBCr Auswertung)", &font_ui_16, C_HONEY);
+  static Charges::Info inf[40];
+  int n = Charges::list(inf, 40);
+  for (int i = 0; i < n; i++) {
+    Rtc::format(d1, sizeof d1, (time_t)inf[i].tStart, false);
+    snprintf(b, sizeof b, "%s  %s \xC2\xB7 %s \xC2\xB7 %lu Gl.%s", inf[i].closed ? (inf[i].exported ? LV_SYMBOL_OK : LV_SYMBOL_SAVE) : LV_SYMBOL_PLAY,
+             inf[i].lot, d1, (unsigned long)inf[i].n, inf[i].closed ? "" : " (l\xC3\xA4uft)");
+    lv_obj_t* bt = button(body, b, lv_pct(100), 42, chOpenDetailEvt, (void*)(intptr_t)inf[i].id, false, &font_ui_16);
+    lv_obj_set_style_text_align(lv_obj_get_child(bt, 0), LV_TEXT_ALIGN_LEFT, 0);
+    lv_obj_align(lv_obj_get_child(bt, 0), LV_ALIGN_LEFT_MID, 0, 0);
+  }
+  if (!n) label(body, "Noch keine Chargen.", &font_ui_16, C_DIM);
+  show(scr);
+}
+
+// Säulendiagramm der Abweichung von der Nennfüllmenge
+void drawHistogram(lv_obj_t* parent, const chg::Summary& s) {
+  const int W = 456, H = 120, bw = W / chg::H_BINS;
+  lv_obj_t* box = lv_obj_create(parent);
+  lv_obj_set_size(box, W + 4, H + 40);
+  lv_obj_set_style_bg_color(box, C_PANEL, 0);
+  lv_obj_set_style_border_width(box, 0, 0);
+  lv_obj_set_style_pad_all(box, 2, 0);
+  lv_obj_clear_flag(box, LV_OBJ_FLAG_SCROLLABLE);
+  uint32_t mx = 1;
+  for (int i = 0; i < chg::H_BINS; i++) if (s.hist[i] > mx) mx = s.hist[i];
+  for (int i = 0; i < chg::H_BINS; i++) {
+    if (!s.hist[i]) continue;
+    int h = (int)(s.hist[i] * (H - 16) / mx); if (h < 2) h = 2;
+    lv_obj_t* bar = lv_obj_create(box);
+    lv_obj_set_size(bar, bw - 3, h);
+    lv_obj_set_pos(bar, i * bw + 1, H - h);
+    lv_obj_set_style_radius(bar, 2, 0);
+    lv_obj_set_style_border_width(bar, 0, 0);
+    lv_color_t c = i <= 6 ? C_ERR : (i <= 12 ? C_OK : C_WARN);   // <0 / 0…3 g / >3 g
+    lv_obj_set_style_bg_color(bar, c, 0);
+    char n[8]; snprintf(n, sizeof n, "%lu", (unsigned long)s.hist[i]);
+    lv_obj_t* l = lv_label_create(box);
+    lv_label_set_text(l, n);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_color(l, C_TEXT, 0);
+    lv_obj_set_width(l, bw);
+    lv_obj_set_style_text_align(l, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_pos(l, i * bw, H - h - 16);
+  }
+  // Nulllinie (Nennfüllmenge) zwischen Säule 6 und 7
+  lv_obj_t* z = lv_obj_create(box);
+  lv_obj_set_size(z, 2, H);
+  lv_obj_set_pos(z, 7 * bw - 1, 0);
+  lv_obj_set_style_bg_color(z, C_TEXT, 0);
+  lv_obj_set_style_border_width(z, 0, 0);
+  struct { int bin; const char* t; } ticks[] = { {1, "-3"}, {5, "-1"}, {7, "0"}, {9, "+1"}, {11, "+2"}, {13, "+3"}, {17, "+5 g"} };
+  for (auto& tk : ticks) {
+    lv_obj_t* l = lv_label_create(box);
+    lv_label_set_text(l, tk.t);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_14, 0);
+    lv_obj_set_style_text_color(l, C_DIM, 0);
+    lv_obj_set_pos(l, tk.bin * bw - 6, H + 4);
+  }
+  lv_obj_t* cap = lv_label_create(box);
+  lv_label_set_text(cap, "Abweichung von der Nennf\xC3\xBCllmenge  (rot = darunter)");
+  lv_obj_set_style_text_font(cap, &lv_font_montserrat_14, 0);
+  lv_obj_set_style_text_color(cap, C_DIM, 0);
+  lv_obj_set_pos(cap, 4, H + 20);
+}
+
+void showChargeDetail() {
+  static chg::Summary s;
+  static chg::Header h;
+  lv_obj_t* scr = newScreen();
+  if (!Charges::summary(chDetailId, s, &h)) {
+    lv_obj_t* body = pageWithBody(scr, "Charge", chBackToList);
+    label(body, "Charge nicht lesbar.", &font_ui_20, C_ERR);
+    show(scr); return;
+  }
+  char t[48]; snprintf(t, sizeof t, "Charge %s", h.lot);
+  lv_obj_t* body = pageWithBody(scr, t, chBackToList);
+  char b[200], d1[24], d2[24], n1[16], n2[16], n3[16], n4[16];
+  fmtDate(d1, sizeof d1, h.tStart);
+  if (h.closed) fmtDate(d2, sizeof d2, h.tEnd); else snprintf(d2, sizeof d2, "l\xC3\xA4uft");
+  fmtNum(n1, sizeof n1, s.mass_g / 1000.0, 2);
+  snprintf(b, sizeof b, "%s \xC2\xB7 Nr. %u\n%s \xE2\x80\x93 %s\n%lu Gl\xC3\xA4ser \xC2\xB7 %s kg \xC2\xB7 %lu Kontrollw\xC3\xA4gungen",
+           h.product, h.id, d1, d2, (unsigned long)s.total, n1, (unsigned long)s.controls);
+  label(body, b, &font_ui_16);
+  bool ok = s.ok();
+  label(body, ok ? LV_SYMBOL_OK "  Mittelwert und Minusabweichungen nach FPackV in Ordnung"
+                 : LV_SYMBOL_WARNING "  FPackV-Anforderung NICHT erf\xC3\xBCllt \xE2\x80\x93 Gruppen pr\xC3\xBC" "fen",
+        &font_ui_16, ok ? C_OK : C_ERR);
+  for (int i = 0; i < s.nGroups; i++) {
+    const chg::Group& g = s.g[i];
+    const char* tn = g.type < chg::N_TYPES ? h.typeNames[g.type] : "?";
+    fmtNum(n1, sizeof n1, g.mean(), 1); fmtNum(n2, sizeof n2, g.sd(), 2);
+    fmtNum(n3, sizeof n3, g.n ? g.mn : 0, 1); fmtNum(n4, sizeof n4, g.n ? g.mx : 0, 1);
+    snprintf(b, sizeof b, "%u g %s: %lu Gl. \xC2\xB7 \xC3\x98 %s \xC2\xB7 s %s \xC2\xB7 %s\xE2\x80\xA6%s g\nunter Nenn %lu \xC2\xB7 \xC3\xBC" "ber TU1 %lu \xC2\xB7 Abbr\xC3\xBC" "che %lu \xC2\xB7 \xC3\xBC" "ber Grenze %lu",
+             g.nominal, tn, (unsigned long)g.n, n1, n2, n3, n4,
+             (unsigned long)g.minus, (unsigned long)g.overTu1, (unsigned long)g.aborts, (unsigned long)g.overLimit);
+    label(body, b, &font_ui_16, g.ok() ? C_TEXT : C_ERR);
+    if (g.cn) {
+      fmtNum(n1, sizeof n1, g.cmean(), 1); fmtNum(n3, sizeof n3, g.cmn, 1);
+      snprintf(b, sizeof b, "   Kontrolle geeicht: %lu \xC3\x97 \xC2\xB7 \xC3\x98 %s \xC2\xB7 min %s g", (unsigned long)g.cn, n1, n3);
+      label(body, b, &font_ui_16, C_DIM);
+    }
+  }
+  drawHistogram(body, s);
+  if (h.closed) {
+    snprintf(b, sizeof b, "Pr\xC3\xBC" "fsumme %02X%02X%02X%02X%02X%02X%02X%02X\xE2\x80\xA6 %s", h.hash[0], h.hash[1], h.hash[2], h.hash[3],
+             h.hash[4], h.hash[5], h.hash[6], h.hash[7], h.exported ? "\xC2\xB7 am PC gesichert" : "\xC2\xB7 noch nicht am PC");
+    label(body, b, &lv_font_montserrat_14, C_DIM);
+  }
+  show(scr);
+}
+
+// ---------------------------------------------------- Kontrollwägung --------
+lv_obj_t* ctrlCombo = nullptr;
+void ctrlShowAgain() { showControlWeigh(); }
+void ctrlComboEvt(lv_event_t*) { showSelect(ctrlShowAgain); }
+void ctrlScaleDone(const char* t) { strncpy(gSet.ctrlScale, t, sizeof gSet.ctrlScale - 1); saveSettings(); showControlWeigh(); }
+void ctrlScaleEvt(lv_event_t*) { openText("Geeichte Kontrollwaage (Modell, Eichung bis)", gSet.ctrlScale, false, 39, ctrlScaleDone); }
+void ctrlAddEvt(lv_event_t*) {
+  if (Charges::addControl(selNominal(), ctrlNet, gSet.selType)) {
+    Buzzer::beep(60, 1);
+    char b[64], n1[16]; fmtNum(n1, sizeof n1, ctrlNet, 1);
+    snprintf(b, sizeof b, "Eingetragen: %s g", n1);
+    lv_label_set_text(lv_obj_get_child(lv_obj_get_parent(ctrlCombo), -1), b);
+  } else {
+    Buzzer::beep(300, 1);
+  }
+}
+void showControlWeigh() {
+  numCount = 0;
+  lv_obj_t* scr = newScreen();
+  lv_obj_t* body = pageWithBody(scr, "Kontrollw\xC3\xA4gung", chBackToList);
+  label(body, "Glas auf der geeichten Waage wiegen (Leerglas\nabgezogen) und Netto-F\xC3\xBCllmenge hier eintragen.", &font_ui_16, C_DIM);
+  char b[64];
+  comboName(b, sizeof b, gSet.selClass, gSet.selType);
+  ctrlCombo = button(body, b, lv_pct(100), 46, ctrlComboEvt);
+  snprintf(b, sizeof b, "Kontrollwaage: %s", gSet.ctrlScale[0] ? gSet.ctrlScale : "\xE2\x80\x93 bitte eintragen \xE2\x80\x93");
+  button(body, b, lv_pct(100), 42, ctrlScaleEvt, nullptr, false, &font_ui_16);
+  ctrlNet = selNominal();
+  addNum(body, "F\xC3\xBCllmenge netto", K_F, &ctrlNet, 0.1f, 0, 5000, 1, "g", nullptr);
+  button(body, "Eintragen", lv_pct(100), 50, ctrlAddEvt, nullptr, true);
+  label(body, "", &font_ui_16, C_OK);   // Rückmeldung (letztes Kind)
+  show(scr);
+}
+
+// ============================================================================
 //  Allgemein
 // ============================================================================
 uint32_t factoryArmed = 0;
@@ -825,7 +1053,25 @@ void genFactoryEvt(lv_event_t* e) {
   factoryArmed = millis();
   btnText(lv_event_get_target(e), "Nochmal dr\xC3\xBC" "cken = alles l\xC3\xB6schen");
 }
+uint16_t clk[5];   // Tag, Monat, Jahr, Stunde, Minute
+lv_obj_t* clkNow = nullptr;
+void clkTick(lv_timer_t*) {
+  char b[48], d[24];
+  Rtc::format(d, sizeof d, time(nullptr), true);
+  snprintf(b, sizeof b, "Uhr: %s%s", Rtc::valid() ? d : "nicht gestellt", Rtc::present() ? "" : " (Modul fehlt!)");
+  lv_label_set_text(clkNow, b);
+  lv_obj_set_style_text_color(clkNow, Rtc::valid() && Rtc::present() ? C_TEXT : C_WARN, 0);
+}
+void clkSetEvt(lv_event_t*) {
+  struct tm l = {};
+  l.tm_mday = clk[0]; l.tm_mon = clk[1] - 1; l.tm_year = clk[2] - 1900;
+  l.tm_hour = clk[3]; l.tm_min = clk[4]; l.tm_isdst = -1;     // Sommerzeit selbst bestimmen
+  time_t t = mktime(&l);
+  Buzzer::beep(Rtc::set(t) ? 60 : 300, 1);
+  clkTick(nullptr);
+}
 void showGeneral() {
+  numCount = 0;
   lv_obj_t* scr = newScreen();
   lv_obj_t* body = pageWithBody(scr, "Allgemein", toMenu);
   lv_obj_t* r = row(body);
@@ -850,10 +1096,27 @@ void showGeneral() {
   lv_obj_add_event_cb(sl, genBrightEvt, LV_EVENT_VALUE_CHANGED, nullptr);
   lv_obj_add_event_cb(sl, genBrightEvt, LV_EVENT_RELEASED, nullptr);
 
+  clkNow = label(body, "", &font_ui_20);
+  {
+    time_t now = time(nullptr); struct tm l; localtime_r(&now, &l);
+    bool v = Rtc::valid();
+    clk[0] = v ? l.tm_mday : 1; clk[1] = v ? l.tm_mon + 1 : 1; clk[2] = v ? l.tm_year + 1900 : 2027;
+    clk[3] = v ? l.tm_hour : 12; clk[4] = v ? l.tm_min : 0;
+  }
+  label(body, "Uhr stellen (die Windows-App stellt sie automatisch)", &font_ui_16, C_HONEY);
+  addNum(body, "Tag", K_U16, &clk[0], 1, 1, 31, 0, "", nullptr);
+  addNum(body, "Monat", K_U16, &clk[1], 1, 1, 12, 0, "", nullptr);
+  addNum(body, "Jahr", K_U16, &clk[2], 1, 2026, 2099, 0, "", nullptr);
+  addNum(body, "Stunde", K_U16, &clk[3], 1, 0, 23, 0, "", nullptr);
+  addNum(body, "Minute", K_U16, &clk[4], 1, 0, 59, 0, "", nullptr);
+  button(body, "Uhr stellen", lv_pct(100), 46, clkSetEvt);
+
   label(body, "Werkseinstellungen l\xC3\xB6schen auch Kalibrierung,\neingelernte Gl\xC3\xA4ser und Z\xC3\xA4hler.", &font_ui_16, C_DIM);
   button(body, "Werkseinstellungen", lv_pct(100), 48, genFactoryEvt);
   factoryArmed = 0;
   show(scr);
+  clkTick(nullptr);
+  pageTimer = lv_timer_create(clkTick, 1000, nullptr);
 }
 
 // ============================================================================
@@ -868,7 +1131,7 @@ void updTick(lv_timer_t*) {
   switch (Ota::phase()) {
     case Ota::Phase::Off:        ph = "Aus"; break;
     case Ota::Phase::Connecting: ph = "Verbinde \xE2\x80\xA6"; break;
-    case Ota::Phase::Ready:      ph = "Bereit \xE2\x80\x93 in der Windows-App \xC2\xBBUpdate starten\xC2\xAB"; break;
+    case Ota::Phase::Ready:      ph = "Bereit \xE2\x80\x93 Windows-App: Update oder Protokoll holen"; break;
     case Ota::Phase::Receiving:  ph = "Empfange Firmware \xE2\x80\xA6"; break;
     case Ota::Phase::Success:    ph = "Erfolgreich \xE2\x80\x93 Neustart"; break;
     case Ota::Phase::Failed:     ph = "Fehlgeschlagen"; break;
@@ -884,7 +1147,7 @@ void updGo(lv_timer_t* t) {
   if (Ctl::status().mode != Ctl::Mode::Update) {     // Regelung hat abgelehnt
     U.started = false;
     lv_label_set_text(U.state, "Nicht m\xC3\xB6glich \xE2\x80\x93 Glas abnehmen und erneut versuchen");
-    btnText(U.startBtn, "Update starten");
+    btnText(U.startBtn, "Mit PC verbinden");
     return;
   }
   Ota::start();     // blockiert bis zu 15 s beim Verbinden
@@ -897,7 +1160,7 @@ void updStartEvt(lv_event_t*) {
   Ctl::send(Ctl::Cmd::EnterUpdate);
   U.started = true;
   lv_label_set_text(U.state, "Verbinde \xE2\x80\xA6 (bis 15 s)");
-  btnText(U.startBtn, "Abbrechen = Neustart");
+  btnText(U.startBtn, "Trennen = Neustart");
   oneShot = lv_timer_create(updGo, 300, nullptr);   // erst zeichnen, dann verbinden
 }
 void updCancelOrStart(lv_event_t* e) {
@@ -919,12 +1182,12 @@ void updPwEvt(lv_event_t*) { if (!U.started) openText("Update-Passwort (mind. 8 
 
 void showUpdate() {
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, "Firmware-Update", updBack);
+  lv_obj_t* body = pageWithBody(scr, "PC-Verbindung", updBack);
   U.started = Ota::active();
   char b[96];
   snprintf(b, sizeof b, "Version %s%sWLAN: %s", FW_VERSION, MID, gSet.wifiSsid[0] ? gSet.wifiSsid : "Hotspot");
   label(body, b, &font_ui_16, C_DIM);
-  U.state = label(body, "WLAN ist aus. \xC2\xBBUpdate starten\xC2\xAB schlie\xC3\x9Ft den Hahn\nund wartet auf die Windows-App.", &font_ui_20);
+  U.state = label(body, "WLAN ist aus. \xC2\xBBMit PC verbinden\xC2\xAB schlie\xC3\x9Ft den Hahn\nf\xC3\xBCr Update, Chargenprotokoll und Uhrzeit.", &font_ui_20);
   U.net = label(body, "", &font_ui_16, C_HONEY);
   U.bar = lv_bar_create(body);
   lv_obj_set_size(U.bar, lv_pct(100), 14);
@@ -932,7 +1195,7 @@ void showUpdate() {
   lv_obj_set_style_bg_color(U.bar, C_PANEL2, LV_PART_MAIN);
   lv_obj_set_style_bg_color(U.bar, C_HONEY, LV_PART_INDICATOR);
   U.err = label(body, "", &font_ui_16, C_ERR);
-  U.startBtn = button(body, U.started ? "Abbrechen = Neustart" : "Update starten", lv_pct(100), 50, updCancelOrStart, nullptr, true);
+  U.startBtn = button(body, U.started ? "Trennen = Neustart" : "Mit PC verbinden", lv_pct(100), 50, updCancelOrStart, nullptr, true);
   lv_obj_t* r = lv_obj_create(body);
   lv_obj_set_size(r, lv_pct(100), 50);
   lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);

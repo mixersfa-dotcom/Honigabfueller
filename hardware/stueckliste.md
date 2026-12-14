@@ -17,6 +17,7 @@ Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Or
 | 8 | Taster Stop (rot) | Drucktaster Schließer Ø 12 mm, rote Kappe | 1 | GPIO15, gegen GND – schließt den Hahn sofort |
 | 9 | Summer | Aktiver Summer 5 V | 1 |  |
 | 10 | Transistor Summer | BC337 | 1 | 1 kΩ an Basis |
+| 54 | Uhr (RTC) | DS3231-Modul (ZS-042) + Knopfzelle CR2032 | 1 | I²C 0x68 an 3,3 V; Ladeschaltung (Diode/200 Ω am Batteriehalter) entfernen; für Datum im Chargenprotokoll |
 
 ## Waage
 

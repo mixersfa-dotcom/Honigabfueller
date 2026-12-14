@@ -2,6 +2,9 @@
 #include "config.h"
 #include "storage.h"
 #include "control.h"
+#include "charges.h"
+#include "rtc.h"
+#include <LittleFS.h>
 #include <WiFi.h>
 #include <WiFiUdp.h>
 #include <WebServer.h>
@@ -27,13 +30,68 @@ namespace {
     String j = "{\"name\":\"" HOSTNAME "\",\"version\":\"" FW_VERSION "\",";
     j += "\"ip\":\"" + Ota::ip() + "\",";
     j += "\"mode\":\"" + String(s.mode == Ctl::Mode::Update ? "update" : "busy") + "\",";
-    j += "\"phase\":" + String((int)ph) + ",\"progress\":" + String(prog) + "}";
+    j += "\"phase\":" + String((int)ph) + ",\"progress\":" + String(prog) + ",";
+    j += "\"time\":" + String((uint32_t)Rtc::now()) + ",\"rtc\":" + String(Rtc::present() ? "true" : "false") + "}";
     return j;
   }
 
   bool checkAuth() {
     String pw = server.hasHeader("X-Auth") ? server.header("X-Auth") : server.arg("pw");
     return pw.length() && pw == String(gSet.otaPass);
+  }
+
+  void jsonStr(String& j, const char* s, size_t max) {
+    j += '"';
+    for (size_t i = 0; i < max && s[i]; i++) {
+      char c = s[i];
+      if (c == '"' || c == '\\') { j += '\\'; j += c; }
+      else if ((uint8_t)c < 0x20) j += ' ';
+      else j += c;
+    }
+    j += '"';
+  }
+
+  // Liste aller Chargen (Kopfdaten); die Datensätze holt die App einzeln als Binärdatei
+  void handleCharges() {
+    if (!checkAuth()) { server.send(401, "text/plain", "Passwort falsch"); return; }
+    static Charges::Info inf[200];
+    int n = Charges::list(inf, 200);
+    String j = "[";
+    for (int i = 0; i < n; i++) {
+      if (i) j += ',';
+      j += "{\"id\":" + String(inf[i].id) + ",\"lot\":";
+      jsonStr(j, inf[i].lot, sizeof inf[i].lot);
+      j += ",\"product\":";
+      jsonStr(j, inf[i].product, sizeof inf[i].product);
+      j += ",\"start\":" + String(inf[i].tStart) + ",\"end\":" + String(inf[i].tEnd);
+      j += ",\"n\":" + String(inf[i].n) + ",\"closed\":" + (inf[i].closed ? "true" : "false");
+      j += ",\"exported\":" + String(inf[i].exported ? "true" : "false") + "}";
+    }
+    j += "]";
+    server.send(200, "application/json; charset=utf-8", j);
+  }
+
+  void handleChargeFile() {
+    if (!checkAuth()) { server.send(401, "text/plain", "Passwort falsch"); return; }
+    char p[24];
+    if (!Charges::path((uint16_t)server.arg("id").toInt(), p, sizeof p)) { server.send(404, "text/plain", "Charge fehlt"); return; }
+    File f = LittleFS.open(p, "r");
+    if (!f) { server.send(404, "text/plain", "Charge fehlt"); return; }
+    server.streamFile(f, "application/octet-stream");
+    f.close();
+  }
+
+  void handleExported() {
+    if (!checkAuth()) { server.send(401, "text/plain", "Passwort falsch"); return; }
+    bool ok = Charges::markExported((uint16_t)server.arg("id").toInt());
+    server.send(ok ? 200 : 409, "text/plain", ok ? "OK" : "nicht abgeschlossen");
+  }
+
+  void handleTime() {
+    if (!checkAuth()) { server.send(401, "text/plain", "Passwort falsch"); return; }
+    uint32_t t = (uint32_t)strtoul(server.arg("t").c_str(), nullptr, 10);
+    if (t < 1767225600UL || (!Rtc::set((time_t)t) && !Rtc::valid())) { server.send(400, "text/plain", "Zeit ung\xC3\xBCltig"); return; }
+    server.send(200, "text/plain", Rtc::present() ? "OK" : "OK, aber Uhrmodul fehlt \xE2\x80\x93 Zeit nur bis zum Neustart");
   }
 
   const char PAGE[] PROGMEM = R"HTML(<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">
@@ -94,6 +152,10 @@ x.onload=function(){document.getElementById('s').textContent=x.responseText};x.s
     server.on("/", HTTP_GET, [] { server.send_P(200, "text/html; charset=utf-8", PAGE); });
     server.on("/info", HTTP_GET, [] { server.send(200, "application/json", json()); });
     server.on("/update", HTTP_POST, handleUpdateDone, handleUpload);
+    server.on("/charges", HTTP_GET, handleCharges);
+    server.on("/charge", HTTP_GET, handleChargeFile);
+    server.on("/exported", HTTP_POST, handleExported);
+    server.on("/time", HTTP_POST, handleTime);
     server.begin();
     ArduinoOTA.setHostname(HOSTNAME);
     ArduinoOTA.setPassword(gSet.otaPass);
