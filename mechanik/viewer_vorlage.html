@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Honigabfüller – Gehäuse-Entwurf Rev B</title>
-<meta name="claude:search" content="Drehbares 3D-Modell eines kompakten Honigabfüllers 200 × 100 mm: Bedienteil links mit geneigtem 3,5-Zoll-Display und Drehknopf, Wägefläche aus Edelstahl rechts. Mit Hauptmaßen, Teileliste und offenen Punkten. CAD-Entwurf, 3D-Viewer.">
+<title>Honigabfüller – Gehäuse-Entwurf Rev C</title>
+<meta name="claude:search" content="Drehbares 3D-Modell eines flachen Honigabfüllers 234 × 115 mm: Steuerbox links mit 3,5-Zoll-Display, Tastern und Drehknopf, Edelstahl-Wägefläche rechts, Anschlüsse hinten. Mit Hauptmaßen, Teileliste und offenen Punkten. CAD-Entwurf, 3D-Viewer.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#15120e);--ink:light-dark(#1d1a16,#f3ede4);--dim:light-dark(#6b6257,#a89c8c);--panel:light-dark(#fff,#221d17);--line:light-dark(#e2dccf,#3a3128);--honey:#f2a900}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -25,8 +25,8 @@ header p{margin:0;color:var(--dim);max-width:70ch}
 .btns button:focus-visible{outline:3px solid var(--honey)}
 </style>
 <header>
-<h1>Honigabfüller – kompakt wie das Original</h1>
-<p>Ein Gehäuse auf Edelstahl-Bodenplatte, 20 × 10 cm. Bedienung links, leicht nach vorn geneigt – das Glas steht rechts, für Rechtshänder. Servohalter folgt, sobald der Flanschdurchmesser bekannt ist.</p>
+<h1>Honigabfüller – flach wie das Original</h1>
+<p>Zwei Quadrate auf einer Edelstahl-Bodenplatte: links die Steuerbox, rechts die Waage – das Glas steht rechts, für Rechtshänder. Alle Anschlüsse hinten. Servohalter folgt, sobald der Flanschdurchmesser bekannt ist.</p>
 </header>
 <div id="view"><div id="load">3D-Modell lädt …</div>
 <div class="btns"><button id="bIso">Ansicht</button><button id="bFront">Vorn</button><button id="bTop">Oben</button><button id="bInner">Waage innen</button></div>
@@ -48,24 +48,24 @@ ul{margin:0;padding-left:20px}li{margin:4px 0}
 </style>
 <main>
 <section><h2>Hauptmaße</h2><div class="kpis">
-<div class="kpi"><b>200 × 100</b><span>Grundfläche in mm, wie Original</span></div>
-<div class="kpi"><b>92 mm</b><span>Höhe Bedienteil</span></div>
-<div class="kpi"><b>90 × 90</b><span>Wägefläche Edelstahl, 5 mm Rand</span></div>
-<div class="kpi"><b>1 Teil</b><span>Gehäuse druckt in einem Stück</span></div>
+<div class="kpi"><b>234 × 115</b><span>Grundfläche in mm</span></div>
+<div class="kpi"><b>43 mm</b><span>Höhe Steuerbox</span></div>
+<div class="kpi"><b>112 × 112</b><span>Wägefläche Edelstahl, Oberkante 33 mm</span></div>
+<div class="kpi"><b>4 Teile</b><span>zu drucken, je ≤ 115 × 115</span></div>
 </div></section>
 <section><h2>Teile</h2><table>
-<tr><td>Bodenplatte</td><td>Edelstahl 200 × 100 × 2, rutschfeste Pads unten</td></tr>
-<tr><td>Gehäuse</td><td>PETG-Druck in einem Stück: Bedienkeil links, flacher Waagenteil rechts, Spritzring um den Lastbolzen</td></tr>
-<tr><td>Bedienung</td><td>3,5"-Display leicht nach vorn geneigt, Drehknopf vorn – mit links bedienbar, dazu Fußtaster</td></tr>
-<tr><td>Wägezelle</td><td>5 kg Biegebalken mittig unter der Wägefläche, Überlastanschlag 2 mm</td></tr>
-<tr><td class="acc">Wägefläche</td><td>Edelstahl 90 × 90, 1,5 mm, Rand 5 mm – abnehmbar, zugleich Tropfschale</td></tr>
-<tr><td>Anschlüsse</td><td>hinten: DC, Schalter, Fußtaster, Servo · links: USB</td></tr>
+<tr><td>Bodenplatte</td><td>Edelstahl 234 × 115 × 3, unten Gummi</td></tr>
+<tr><td>Steuerbox</td><td>PETG, 115 × 115 × 40, Display oben, davor Taster grün (Start), rot (Stop) und Drehknopf</td></tr>
+<tr><td>Kippschalter</td><td>oben hinten, wie beim Original</td></tr>
+<tr><td>Anschlüsse</td><td>hinten: DC, Fußtaster (GX12-2), Servo (GX12-3), USB</td></tr>
+<tr><td class="acc">Wägefläche</td><td>Edelstahl-Haube 112 × 112 mit 10 mm umgekantetem Rand – abnehmbar</td></tr>
+<tr><td>Waage</td><td>PETG-Unterteil 115 × 115 × 22, 5-kg-Zelle mittig, Lastträger-Kreuz, Spritzring</td></tr>
 </table></section>
 <section><h2>Offene Punkte</h2><ul>
 <li>Servohalter am Quetschhahn – Flanschdurchmesser fehlt</li>
-<li>Höhe Hobbock-Ständer über der Wägeplatte festlegen</li>
-<li>Platine/Lochraster-Maße für die Halter im Steuermodul</li>
-<li>Elektronik eng gepackt: XL4016 mit Kühlkörper und Supercaps am Muster prüfen</li><li>Glas Ø 85 hat 5 mm Abstand zum Bedienteil</li>
+<li>Taster grün/rot: Schaltplan und Firmware ergänzen (2 freie GPIOs)</li>
+<li>Elektronik in 40 mm Höhe: XL4016 und Supercaps am Muster prüfen</li>
+<li>Höhe Hobbock-Ständer über der Wägefläche festlegen</li>
 </ul></section>
 </main>
 
@@ -90,7 +90,7 @@ const ctl=new OrbitControls(cam,r.domElement);ctl.enableDamping=true;
 const bin=Uint8Array.from(atob(GLB),c=>c.charCodeAt(0)).buffer;
 const nodes={};
 new GLTFLoader().parse(bin,'',g=>{
-  const root=g.scene;root.rotation.x=-Math.PI/2;root.position.set(-100,0,50);
+  const root=g.scene;root.rotation.x=-Math.PI/2;root.position.set(-117,0,57);
   root.traverse(o=>{if(o.isMesh){
     nodes[o.name]=o;
     const metal=/edelstahl|waegezelle|drehknopf/.test(o.name);
@@ -103,12 +103,12 @@ new GLTFLoader().parse(bin,'',g=>{
 },e=>{document.getElementById('load').textContent='Modell konnte nicht geladen werden'});
 const show=(names,v)=>{for(const n of names)if(nodes[n])nodes[n].visible=v};
 const set=(p,t)=>{cam.position.set(...p);ctl.target.set(...t);ctl.update()};
-const all=['gehaeuse','waegeflaeche_edelstahl','glas_500g'];
+const all=['waagen_unterteil','waegeflaeche_edelstahl','glas_500g'];
 const views={
-  iso:()=>{show(all,true);set([-300,330,420],[0,50,0])},
-  front:()=>{show(all,true);set([0,70,560],[0,50,0])},
-  top:()=>{show(all,true);set([0,620,1],[0,0,0])},
-  inner:()=>{show(all,false);set([220,230,260],[45,15,0])}
+  iso:()=>{show(all,true);set([-340,380,480],[0,45,0])},
+  front:()=>{show(all,true);set([0,80,620],[0,40,0])},
+  top:()=>{show(all,true);set([0,700,1],[0,0,0])},
+  inner:()=>{show(all,false);set([230,220,230],[60,10,0])}
 };
 document.getElementById('bIso').onclick=views.iso;
 document.getElementById('bFront').onclick=views.front;

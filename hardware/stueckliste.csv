@@ -5,46 +5,48 @@
 4;Steuerung;Fußtaster;Fußschalter Schließer, spritzwassergeschützt;1;bestellen;GX12 statt Klinke
 5;Steuerung;Steckverbinder Fußtaster;GX12-2pol Buchse + Stecker;1;bestellen;
 6;Steuerung;ESD-Schutz Fußtaster;PESD3V3S1BL oder SMF3.3A;1;bestellen;direkt an der Buchse
-7;Steuerung;Summer;Aktiver Summer 5 V;1;bestellen;
-8;Steuerung;Transistor Summer;BC337;1;bestellen;1 kΩ an Basis
-9;Waage;ADC Wägezelle;NAU7802-Breakout (z. B. SparkFun Qwiic Scale);1;bestellen;AVDD 3,0 V, 80 SPS
-10;Waage;Wägezelle;Biegebalken 5 kg (z. B. TAL220B);1;bestellen;Überlastanschlag vorsehen
-11;Waage;Kabel Wägezelle;4-adrig geschirmt, kurz;1;bestellen;Schirm einseitig an AGND
-12;Antrieb;Servo;DSSERVO DS3230 30 kg·cm, 180°;1;bestellen;4,8–6,8 V, Blockierstrom 3,8 A
-13;Antrieb;Servohorn;Alu-Servohorn 25T;1;bestellen;
-14;Antrieb;Pegelwandler Servo;74AHCT125 (DIP-14) + Sockel;1;bestellen;unbenutzte Eingänge → GND, OE → 5 V
-15;Antrieb;Pull-down Servosignal;10 kΩ;1;bestellen;an GPIO13 / 1A
-16;Antrieb;Serienwiderstand Servosignal;220 Ω;1;bestellen;
-17;Antrieb;Pufferelko Servo;2200 µF / 16 V Low-ESR;1;bestellen;direkt am Servostecker
-18;Stromversorgung;Netzteil;12 V / 5 A (60 W), Hohlstecker 5,5/2,1;1;bestellen;
-19;Stromversorgung;DC-Buchse;Hohlbuchse 5,5/2,1 Einbau;1;bestellen;
-20;Stromversorgung;Sicherung;5×20 mm 3,15 A träge + Halter;1;bestellen;
-21;Stromversorgung;Schalter;Kippschalter 12 V / 6 A;1;bestellen;
-22;Stromversorgung;Verpolschutz;IRF4905 + 10 kΩ + Zener 12 V;1;bestellen;Drain → Buchse, Source → Last
-23;Stromversorgung;Eingangselko;1000 µF / 25 V;1;bestellen;
-24;Stromversorgung;Step-down Servo;XL4016-Modul, auf 6,5 V + Kühlkörper;1;bestellen;Poti nach Einstellen sichern
-25;Stromversorgung;Elko XL4016-Eingang;470 µF / 25 V;1;bestellen;
-26;Stromversorgung;Diode Servoschiene;SS54;1;bestellen;≈ 6,1 V am Servo
-27;Stromversorgung;Step-down Logik;MP1584EN-Modul, auf 5,0 V;1;bestellen;
-28;Stromversorgung;Dioden 5-V-Pfad;SS34;3;bestellen;D2/D3 Dioden-ODER, D4 vor ESP-5V
-29;Stromversorgung;Spannungsteiler 12 V;100 kΩ + 22 kΩ, 1 %;1;bestellen;an GPIO39
-30;Stromversorgung;Spannungsteiler Puffer;100 kΩ + 33 kΩ, 1 %;1;bestellen;Supercap-Spannung an GPIO36
-31;Stromversorgung;Klemmdiode ADC;BAT54S;1;bestellen;
-32;Netzausfall-Puffer;Supercaps;10 F / 2,7 V;3;bestellen;3× in Reihe = 3,3 F, ca. 23 J nutzbar
-33;Netzausfall-Puffer;Balancer;3S-Supercap-Balancerplatine;1;bestellen;Pflicht bei Reihenschaltung
-34;Netzausfall-Puffer;Ladewiderstand;2,2 Ω / 5 W;1;bestellen;"Laden ca. 35 s bis voll; parallel 1× SS54"
-35;Netzausfall-Puffer;Entladediode;SS54;1;bestellen;Entladen in die Servoschiene
-36;Kleinteile;Kondensatoren;100 nF Keramik;10;bestellen;Entkopplung, ADC, Fußtaster
-37;Kleinteile;Kondensatoren;10 nF Keramik;2;bestellen;Drehgeber
-38;Kleinteile;Widerstände;10 kΩ;4;bestellen;Fußtaster, Touch-INT, Reserve
-39;Kleinteile;Widerstände;1 kΩ;2;bestellen;Fußtaster, Summer
-40;Kleinteile;Widerstände (Option);4,7 kΩ;2;optional;I²C-Pull-ups nur bei Bedarf
-41;Kleinteile;Platine;Lochraster oder eigene Platine;1;bestellen;nach Test lackieren
-42;Kleinteile;Steckverbinder;JST-XH / Dupont-Sortiment;1;bestellen;
-43;Kleinteile;Litze Servo;Silikonlitze 0,75 mm²;1;bestellen;Signal mit GND verdrillen
-44;Mechanik;Gehäuse;PETG-Druck in einem Stück, 200 × 100 × 92 mm;1;drucken;Bedienung links, Glas rechts (Rechtshänder)
-45;Mechanik;Servohalter;PETG-Druck mit Rohrschelle am Quetschhahn;1;drucken;Flanschmaß fehlt noch
-46;Mechanik;Lastträger;PETG-Druck: Brücke + Kreuz unter der Wägefläche;1;drucken;trägt die Edelstahl-Wägefläche
-47;Mechanik;Wägefläche;Edelstahl 90 × 90, 1,5 mm, Rand 5 mm;1;bestellen;zugleich Tropfschale, abnehmbar zum Spülen
-48;Mechanik;Bodenplatte;Edelstahl 200 × 100 × 2 mm + rutschfeste Pads;1;bestellen;wie Original
-49;Mechanik;Schrauben;Edelstahl M3/M4/M5 + Einschmuttern;1;bestellen;
+7;Steuerung;Taster Start (grün);Drucktaster Schließer Ø 12 mm, grüne Kappe;1;bestellen;GPIO noch festlegen
+8;Steuerung;Taster Stop (rot);Drucktaster Schließer Ø 12 mm, rote Kappe;1;bestellen;GPIO noch festlegen
+9;Steuerung;Summer;Aktiver Summer 5 V;1;bestellen;
+10;Steuerung;Transistor Summer;BC337;1;bestellen;1 kΩ an Basis
+11;Waage;ADC Wägezelle;NAU7802-Breakout (z. B. SparkFun Qwiic Scale);1;bestellen;AVDD 3,0 V, 80 SPS
+12;Waage;Wägezelle;Biegebalken 5 kg (z. B. TAL220B);1;bestellen;Überlastanschlag vorsehen
+13;Waage;Kabel Wägezelle;4-adrig geschirmt, kurz;1;bestellen;Schirm einseitig an AGND
+14;Antrieb;Servo;DSSERVO DS3230 30 kg·cm, 180°;1;bestellen;4,8–6,8 V, Blockierstrom 3,8 A
+15;Antrieb;Servohorn;Alu-Servohorn 25T;1;bestellen;
+16;Antrieb;Pegelwandler Servo;74AHCT125 (DIP-14) + Sockel;1;bestellen;unbenutzte Eingänge → GND, OE → 5 V
+17;Antrieb;Pull-down Servosignal;10 kΩ;1;bestellen;an GPIO13 / 1A
+18;Antrieb;Serienwiderstand Servosignal;220 Ω;1;bestellen;
+19;Antrieb;Pufferelko Servo;2200 µF / 16 V Low-ESR;1;bestellen;direkt am Servostecker
+20;Stromversorgung;Netzteil;12 V / 5 A (60 W), Hohlstecker 5,5/2,1;1;bestellen;
+21;Stromversorgung;DC-Buchse;Hohlbuchse 5,5/2,1 Einbau;1;bestellen;
+22;Stromversorgung;Sicherung;5×20 mm 3,15 A träge + Halter;1;bestellen;
+23;Stromversorgung;Schalter;Kippschalter 12 V / 6 A;1;bestellen;oben hinten auf der Steuerbox
+24;Stromversorgung;Verpolschutz;IRF4905 + 10 kΩ + Zener 12 V;1;bestellen;Drain → Buchse, Source → Last
+25;Stromversorgung;Eingangselko;1000 µF / 25 V;1;bestellen;
+26;Stromversorgung;Step-down Servo;XL4016-Modul, auf 6,5 V + Kühlkörper;1;bestellen;Poti nach Einstellen sichern
+27;Stromversorgung;Elko XL4016-Eingang;470 µF / 25 V;1;bestellen;
+28;Stromversorgung;Diode Servoschiene;SS54;1;bestellen;≈ 6,1 V am Servo
+29;Stromversorgung;Step-down Logik;MP1584EN-Modul, auf 5,0 V;1;bestellen;
+30;Stromversorgung;Dioden 5-V-Pfad;SS34;3;bestellen;D2/D3 Dioden-ODER, D4 vor ESP-5V
+31;Stromversorgung;Spannungsteiler 12 V;100 kΩ + 22 kΩ, 1 %;1;bestellen;an GPIO39
+32;Stromversorgung;Spannungsteiler Puffer;100 kΩ + 33 kΩ, 1 %;1;bestellen;Supercap-Spannung an GPIO36
+33;Stromversorgung;Klemmdiode ADC;BAT54S;1;bestellen;
+34;Netzausfall-Puffer;Supercaps;10 F / 2,7 V;3;bestellen;3× in Reihe = 3,3 F, ca. 23 J nutzbar
+35;Netzausfall-Puffer;Balancer;3S-Supercap-Balancerplatine;1;bestellen;Pflicht bei Reihenschaltung
+36;Netzausfall-Puffer;Ladewiderstand;2,2 Ω / 5 W;1;bestellen;"Laden ca. 35 s bis voll; parallel 1× SS54"
+37;Netzausfall-Puffer;Entladediode;SS54;1;bestellen;Entladen in die Servoschiene
+38;Kleinteile;Kondensatoren;100 nF Keramik;10;bestellen;Entkopplung, ADC, Fußtaster
+39;Kleinteile;Kondensatoren;10 nF Keramik;2;bestellen;Drehgeber
+40;Kleinteile;Widerstände;10 kΩ;4;bestellen;Fußtaster, Touch-INT, Reserve
+41;Kleinteile;Widerstände;1 kΩ;2;bestellen;Fußtaster, Summer
+42;Kleinteile;Widerstände (Option);4,7 kΩ;2;optional;I²C-Pull-ups nur bei Bedarf
+43;Kleinteile;Platine;Lochraster oder eigene Platine;1;bestellen;nach Test lackieren
+44;Kleinteile;Steckverbinder;JST-XH / Dupont-Sortiment;1;bestellen;
+45;Kleinteile;Litze Servo;Silikonlitze 0,75 mm²;1;bestellen;Signal mit GND verdrillen
+46;Mechanik;Gehäuse;PETG-Druck: Steuerbox 115 × 115 × 40 + Waagen-Unterteil 115 × 115 × 22;1;drucken;"flach wie Original; Steuerbox links, Waage rechts, Anschlüsse hinten"
+47;Mechanik;Servohalter;PETG-Druck mit Rohrschelle am Quetschhahn;1;drucken;Flanschmaß fehlt noch
+48;Mechanik;Lastträger;PETG-Druck: Brücke + Kreuz unter der Wägefläche;1;drucken;trägt die Edelstahl-Wägefläche
+49;Mechanik;Wägefläche;Edelstahl-Haube 112 × 112, 1,5 mm, Rand 10 mm umgekantet;1;bestellen;abnehmbar zum Spülen
+50;Mechanik;Bodenplatte;Edelstahl 234 × 115 × 3 mm + Gummi unten;1;bestellen;trägt Steuerbox und Waage
+51;Mechanik;Schrauben;Edelstahl M3/M4/M5 + Einschmuttern;1;bestellen;
