@@ -2,7 +2,7 @@
 // ============================================================================
 //  Honigabfüller – Hardware-Konfiguration
 //  Board:   AZDelivery ESP32 NodeMCU Dev Kit C (ESP32-WROOM-32)
-//  Display: LCDwiki MSP3526 3,5" IPS, ST7796 + FT6336U (5 V, Pegelwandler)
+//  Display: Waveshare 3,5" Capacitive Touch LCD, IPS, ST7796S + FT6336U (an 3,3 V)
 //  Waage:   NAU7802 + 5-kg-Wägezelle
 //  Servo:   DSSERVO DS3230 (über 74AHCT125)
 // ============================================================================

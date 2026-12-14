@@ -1,6 +1,6 @@
 # Stückliste Honigabfüller
 
-Stand: Rev B (Display MSP3526, Netzausfall-Puffer fest). Auch als `stueckliste.csv` (Excel, Semikolon).
+Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Original). Auch als `stueckliste.csv` (Excel, Semikolon).
 
 
 ## Steuerung
@@ -8,7 +8,7 @@ Stand: Rev B (Display MSP3526, Netzausfall-Puffer fest). Auch als `stueckliste.c
 | Pos | Bauteil | Typ / Wert | Menge | Hinweis |
 |---|---|---|---|---|
 | 1 | Mikrocontroller | AZDelivery ESP32 NodeMCU Dev Kit C (WROOM-32, CP2102) | 1 | Pin 12 frei lassen (Boot) |
-| 2 | Display | LCDwiki MSP3526: 3,5" IPS 320×480, ST7796 + kap. Touch FT6336U, 5 V mit Pegelwandler | 1 | Variante MIT Touch (MSP3526) wählen. Vor Anschluss: CTP_SDA/SCL max. 3,3 V messen |
+| 2 | Display | Waveshare 3,5" Capacitive Touch LCD: IPS 320×480, ST7796S + FT6336U, SPI + I²C | 1 | an 3,3 V betreiben (Versorgung = Logikpegel), ca. 63 mA |
 | 3 | Drehgeber | KY-040 mit Taster + Drehknopf | 1 | 10 nF an CLK/DT |
 | 4 | Fußtaster | Fußschalter Schließer, spritzwassergeschützt | 1 | GX12 statt Klinke |
 | 5 | Steckverbinder Fußtaster | GX12-2pol Buchse + Stecker | 1 |  |
@@ -51,40 +51,41 @@ Stand: Rev B (Display MSP3526, Netzausfall-Puffer fest). Auch als `stueckliste.c
 | 27 | Elko XL4016-Eingang | 470 µF / 25 V | 1 |  |
 | 28 | Diode Servoschiene | SS54 | 1 | ≈ 6,1 V am Servo |
 | 29 | Step-down Logik | MP1584EN-Modul, auf 5,0 V | 1 |  |
-| 30 | Dioden 5-V-Pfad | SS34 | 3 | D2/D3 Dioden-ODER, D4 vor ESP-5V |
-| 31 | Spannungsteiler 12 V | 100 kΩ + 22 kΩ, 1 % | 1 | an GPIO39 |
-| 32 | Spannungsteiler Puffer | 100 kΩ + 33 kΩ, 1 % | 1 | Supercap-Spannung an GPIO36 |
-| 33 | Klemmdiode ADC | BAT54S | 1 |  |
+| 30 | 3,3-V-Regler Display | AMS1117-3.3-Modul | 1 | U3: eigene 3,3 V fürs Display, aus 5 V |
+| 31 | Dioden 5-V-Pfad | SS34 | 3 | D2/D3 Dioden-ODER, D4 vor ESP-5V |
+| 32 | Spannungsteiler 12 V | 100 kΩ + 22 kΩ, 1 % | 1 | an GPIO39 |
+| 33 | Spannungsteiler Puffer | 100 kΩ + 33 kΩ, 1 % | 1 | Supercap-Spannung an GPIO36 |
+| 34 | Klemmdiode ADC | BAT54S | 1 |  |
 
 ## Netzausfall-Puffer
 
 | Pos | Bauteil | Typ / Wert | Menge | Hinweis |
 |---|---|---|---|---|
-| 34 | Supercaps | 10 F / 2,7 V | 3 | 3× in Reihe = 3,3 F, ca. 23 J nutzbar |
-| 35 | Balancer | 3S-Supercap-Balancerplatine | 1 | Pflicht bei Reihenschaltung |
-| 36 | Ladewiderstand | 2,2 Ω / 5 W | 1 | Laden ca. 35 s bis voll; parallel 1× SS54 |
-| 37 | Entladediode | SS54 | 1 | Entladen in die Servoschiene |
+| 35 | Supercaps | 10 F / 2,7 V | 3 | 3× in Reihe = 3,3 F, ca. 23 J nutzbar |
+| 36 | Balancer | 3S-Supercap-Balancerplatine | 1 | Pflicht bei Reihenschaltung |
+| 37 | Ladewiderstand | 2,2 Ω / 5 W | 1 | Laden ca. 35 s bis voll; parallel 1× SS54 |
+| 38 | Entladediode | SS54 | 1 | Entladen in die Servoschiene |
 
 ## Kleinteile
 
 | Pos | Bauteil | Typ / Wert | Menge | Hinweis |
 |---|---|---|---|---|
-| 38 | Kondensatoren | 100 nF Keramik | 10 | Entkopplung, ADC, Fußtaster |
-| 39 | Kondensatoren | 10 nF Keramik | 2 | Drehgeber |
-| 40 | Widerstände | 10 kΩ | 4 | Fußtaster, Touch-INT, Reserve |
-| 41 | Widerstände | 1 kΩ | 2 | Fußtaster, Summer |
-| 42 | Widerstände (Option) | 4,7 kΩ | 2 | I²C-Pull-ups nur bei Bedarf |
-| 43 | Platine | Lochraster oder eigene Platine | 1 | nach Test lackieren |
-| 44 | Steckverbinder | JST-XH / Dupont-Sortiment | 1 |  |
-| 45 | Litze Servo | Silikonlitze 0,75 mm² | 1 | Signal mit GND verdrillen |
+| 39 | Kondensatoren | 100 nF Keramik | 10 | Entkopplung, ADC, Fußtaster |
+| 40 | Kondensatoren | 10 nF Keramik | 2 | Drehgeber |
+| 41 | Widerstände | 10 kΩ | 4 | Fußtaster, Touch-INT, Reserve |
+| 42 | Widerstände | 1 kΩ | 2 | Fußtaster, Summer |
+| 43 | Widerstände (Option) | 4,7 kΩ | 2 | I²C-Pull-ups nur bei Bedarf |
+| 44 | Platine | Lochraster oder eigene Platine | 1 | nach Test lackieren |
+| 45 | Steckverbinder | JST-XH / Dupont-Sortiment | 1 |  |
+| 46 | Litze Servo | Silikonlitze 0,75 mm² | 1 | Signal mit GND verdrillen |
 
 ## Mechanik
 
 | Pos | Bauteil | Typ / Wert | Menge | Hinweis |
 |---|---|---|---|---|
-| 46 | Gehäuse | PETG-Druck: Steuerbox 115 × 115 × 40 + Waagen-Unterteil 115 × 115 × 22 | 1 | flach wie Original; Steuerbox links, Waage rechts, Anschlüsse hinten |
-| 47 | Servohalter | PETG-Druck mit Rohrschelle am Quetschhahn | 1 | Flanschmaß fehlt noch |
-| 48 | Lastträger | PETG-Druck: Brücke + Kreuz unter der Wägefläche | 1 | trägt die Edelstahl-Wägefläche |
-| 49 | Wägefläche | Edelstahl-Haube 112 × 112, 1,5 mm, Rand 10 mm umgekantet | 1 | abnehmbar zum Spülen |
-| 50 | Bodenplatte | Edelstahl 234 × 115 × 3 mm + Gummi unten | 1 | trägt Steuerbox und Waage |
-| 51 | Schrauben | Edelstahl M3/M4/M5 + Einschmuttern | 1 |  |
+| 47 | Gehäuse | PETG-Druck: Steuerbox 115 × 115 × 40 + Waagen-Unterteil 115 × 115 × 22 | 1 | flach wie Original; Steuerbox links, Waage rechts, Anschlüsse hinten |
+| 48 | Servohalter | PETG-Druck mit Rohrschelle am Quetschhahn | 1 | Flanschmaß fehlt noch |
+| 49 | Lastträger | PETG-Druck: Brücke + Kreuz unter der Wägefläche | 1 | trägt die Edelstahl-Wägefläche |
+| 50 | Wägefläche | Edelstahl-Haube 112 × 112, 1,5 mm, Rand 10 mm umgekantet | 1 | abnehmbar zum Spülen |
+| 51 | Bodenplatte | Edelstahl 234 × 115 × 3 mm + Gummi unten | 1 | trägt Steuerbox und Waage |
+| 52 | Schrauben | Edelstahl M3/M4/M5 + Einschmuttern | 1 |  |

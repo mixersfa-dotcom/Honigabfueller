@@ -1,6 +1,6 @@
 ﻿Pos;Gruppe;Bauteil;Typ / Wert;Menge;Status;Hinweis
 1;Steuerung;Mikrocontroller;AZDelivery ESP32 NodeMCU Dev Kit C (WROOM-32, CP2102);1;vorhanden;Pin 12 frei lassen (Boot)
-2;Steuerung;Display;"LCDwiki MSP3526: 3,5"" IPS 320×480, ST7796 + kap. Touch FT6336U, 5 V mit Pegelwandler";1;bestellen;Variante MIT Touch (MSP3526) wählen. Vor Anschluss: CTP_SDA/SCL max. 3,3 V messen
+2;Steuerung;Display;"Waveshare 3,5"" Capacitive Touch LCD: IPS 320×480, ST7796S + FT6336U, SPI + I²C";1;bestellen;an 3,3 V betreiben (Versorgung = Logikpegel), ca. 63 mA
 3;Steuerung;Drehgeber;KY-040 mit Taster + Drehknopf;1;bestellen;10 nF an CLK/DT
 4;Steuerung;Fußtaster;Fußschalter Schließer, spritzwassergeschützt;1;bestellen;GX12 statt Klinke
 5;Steuerung;Steckverbinder Fußtaster;GX12-2pol Buchse + Stecker;1;bestellen;
@@ -28,25 +28,26 @@
 27;Stromversorgung;Elko XL4016-Eingang;470 µF / 25 V;1;bestellen;
 28;Stromversorgung;Diode Servoschiene;SS54;1;bestellen;≈ 6,1 V am Servo
 29;Stromversorgung;Step-down Logik;MP1584EN-Modul, auf 5,0 V;1;bestellen;
-30;Stromversorgung;Dioden 5-V-Pfad;SS34;3;bestellen;D2/D3 Dioden-ODER, D4 vor ESP-5V
-31;Stromversorgung;Spannungsteiler 12 V;100 kΩ + 22 kΩ, 1 %;1;bestellen;an GPIO39
-32;Stromversorgung;Spannungsteiler Puffer;100 kΩ + 33 kΩ, 1 %;1;bestellen;Supercap-Spannung an GPIO36
-33;Stromversorgung;Klemmdiode ADC;BAT54S;1;bestellen;
-34;Netzausfall-Puffer;Supercaps;10 F / 2,7 V;3;bestellen;3× in Reihe = 3,3 F, ca. 23 J nutzbar
-35;Netzausfall-Puffer;Balancer;3S-Supercap-Balancerplatine;1;bestellen;Pflicht bei Reihenschaltung
-36;Netzausfall-Puffer;Ladewiderstand;2,2 Ω / 5 W;1;bestellen;"Laden ca. 35 s bis voll; parallel 1× SS54"
-37;Netzausfall-Puffer;Entladediode;SS54;1;bestellen;Entladen in die Servoschiene
-38;Kleinteile;Kondensatoren;100 nF Keramik;10;bestellen;Entkopplung, ADC, Fußtaster
-39;Kleinteile;Kondensatoren;10 nF Keramik;2;bestellen;Drehgeber
-40;Kleinteile;Widerstände;10 kΩ;4;bestellen;Fußtaster, Touch-INT, Reserve
-41;Kleinteile;Widerstände;1 kΩ;2;bestellen;Fußtaster, Summer
-42;Kleinteile;Widerstände (Option);4,7 kΩ;2;optional;I²C-Pull-ups nur bei Bedarf
-43;Kleinteile;Platine;Lochraster oder eigene Platine;1;bestellen;nach Test lackieren
-44;Kleinteile;Steckverbinder;JST-XH / Dupont-Sortiment;1;bestellen;
-45;Kleinteile;Litze Servo;Silikonlitze 0,75 mm²;1;bestellen;Signal mit GND verdrillen
-46;Mechanik;Gehäuse;PETG-Druck: Steuerbox 115 × 115 × 40 + Waagen-Unterteil 115 × 115 × 22;1;drucken;"flach wie Original; Steuerbox links, Waage rechts, Anschlüsse hinten"
-47;Mechanik;Servohalter;PETG-Druck mit Rohrschelle am Quetschhahn;1;drucken;Flanschmaß fehlt noch
-48;Mechanik;Lastträger;PETG-Druck: Brücke + Kreuz unter der Wägefläche;1;drucken;trägt die Edelstahl-Wägefläche
-49;Mechanik;Wägefläche;Edelstahl-Haube 112 × 112, 1,5 mm, Rand 10 mm umgekantet;1;bestellen;abnehmbar zum Spülen
-50;Mechanik;Bodenplatte;Edelstahl 234 × 115 × 3 mm + Gummi unten;1;bestellen;trägt Steuerbox und Waage
-51;Mechanik;Schrauben;Edelstahl M3/M4/M5 + Einschmuttern;1;bestellen;
+30;Stromversorgung;3,3-V-Regler Display;AMS1117-3.3-Modul;1;bestellen;U3: eigene 3,3 V fürs Display, aus 5 V
+31;Stromversorgung;Dioden 5-V-Pfad;SS34;3;bestellen;D2/D3 Dioden-ODER, D4 vor ESP-5V
+32;Stromversorgung;Spannungsteiler 12 V;100 kΩ + 22 kΩ, 1 %;1;bestellen;an GPIO39
+33;Stromversorgung;Spannungsteiler Puffer;100 kΩ + 33 kΩ, 1 %;1;bestellen;Supercap-Spannung an GPIO36
+34;Stromversorgung;Klemmdiode ADC;BAT54S;1;bestellen;
+35;Netzausfall-Puffer;Supercaps;10 F / 2,7 V;3;bestellen;3× in Reihe = 3,3 F, ca. 23 J nutzbar
+36;Netzausfall-Puffer;Balancer;3S-Supercap-Balancerplatine;1;bestellen;Pflicht bei Reihenschaltung
+37;Netzausfall-Puffer;Ladewiderstand;2,2 Ω / 5 W;1;bestellen;"Laden ca. 35 s bis voll; parallel 1× SS54"
+38;Netzausfall-Puffer;Entladediode;SS54;1;bestellen;Entladen in die Servoschiene
+39;Kleinteile;Kondensatoren;100 nF Keramik;10;bestellen;Entkopplung, ADC, Fußtaster
+40;Kleinteile;Kondensatoren;10 nF Keramik;2;bestellen;Drehgeber
+41;Kleinteile;Widerstände;10 kΩ;4;bestellen;Fußtaster, Touch-INT, Reserve
+42;Kleinteile;Widerstände;1 kΩ;2;bestellen;Fußtaster, Summer
+43;Kleinteile;Widerstände (Option);4,7 kΩ;2;optional;I²C-Pull-ups nur bei Bedarf
+44;Kleinteile;Platine;Lochraster oder eigene Platine;1;bestellen;nach Test lackieren
+45;Kleinteile;Steckverbinder;JST-XH / Dupont-Sortiment;1;bestellen;
+46;Kleinteile;Litze Servo;Silikonlitze 0,75 mm²;1;bestellen;Signal mit GND verdrillen
+47;Mechanik;Gehäuse;PETG-Druck: Steuerbox 115 × 115 × 40 + Waagen-Unterteil 115 × 115 × 22;1;drucken;"flach wie Original; Steuerbox links, Waage rechts, Anschlüsse hinten"
+48;Mechanik;Servohalter;PETG-Druck mit Rohrschelle am Quetschhahn;1;drucken;Flanschmaß fehlt noch
+49;Mechanik;Lastträger;PETG-Druck: Brücke + Kreuz unter der Wägefläche;1;drucken;trägt die Edelstahl-Wägefläche
+50;Mechanik;Wägefläche;Edelstahl-Haube 112 × 112, 1,5 mm, Rand 10 mm umgekantet;1;bestellen;abnehmbar zum Spülen
+51;Mechanik;Bodenplatte;Edelstahl 234 × 115 × 3 mm + Gummi unten;1;bestellen;trägt Steuerbox und Waage
+52;Mechanik;Schrauben;Edelstahl M3/M4/M5 + Einschmuttern;1;bestellen;

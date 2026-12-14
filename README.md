@@ -17,9 +17,9 @@ lernt den Nachlauf des Honigs. Bedienung über 3,5"-IPS-Touchdisplay, Drehgeber 
 
 ## Hardware
 
-AZDelivery ESP32 Dev Kit C (WROOM-32) · LCDwiki MSP3526 (3,5" IPS, ST7796 + FT6336U, 5 V) ·
+AZDelivery ESP32 Dev Kit C (WROOM-32) · Waveshare 3,5" Capacitive Touch LCD (IPS, ST7796S + FT6336U, 3,3 V) ·
 NAU7802 + 5-kg-Wägezelle · DSSERVO DS3230 über 74AHCT125 · 12 V / 5 A mit XL4016 (Servo),
-MP1584 (5 V) und Supercap-Puffer für Netzausfall. **Schaltplan und Stückliste: [`hardware/`](hardware/)**
+MP1584 (5 V), AMS1117 (3,3 V Display) und Supercap-Puffer für Netzausfall. **Schaltplan und Stückliste: [`hardware/`](hardware/)**
 
 | GPIO | Funktion | GPIO | Funktion |
 |---|---|---|---|
@@ -58,7 +58,7 @@ Auf GitHub: **Actions → Build & Release → Run workflow**, Version eintragen 
 
 ## Erste Inbetriebnahme
 
-1. **Vor dem Anschluss des ESP32:** Display an 5 V, an CTP_SDA/CTP_SCL messen – höchstens 3,3 V.
+1. **Display an 3,3 V** (eigener Regler U3) – beim Waveshare-Modul müssen Versorgung und Logikpegel gleich sein.
 2. **Hahn einrichten** (Menü): Stellung ZU so, dass der Hahn dicht ist, der Servo aber nicht brummt.
 3. **Waage kalibrieren**: Nullen, Referenzgewicht auflegen, Kalibrieren.
 4. **Glas einlernen**: je Kombination 3 leere Gläser mit Deckel. Nicht eingelernte Gläser sind mit **!**

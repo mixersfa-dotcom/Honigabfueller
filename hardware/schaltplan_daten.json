@@ -1,6 +1,6 @@
 {
- "title": "Honigabfüller – Schaltplan Rev B",
- "subtitle": "ESP32 NodeMCU Dev Kit C (WROOM-32) · LCDwiki MSP3526 3,5\" IPS (ST7796 + FT6336U) · NAU7802 · DS3230 · 12 V",
+ "title": "Honigabfüller – Schaltplan Rev C",
+ "subtitle": "ESP32 NodeMCU Dev Kit C (WROOM-32) · Waveshare 3,5\" Capacitive Touch LCD (ST7796S + FT6336U, IPS) · NAU7802 · DS3230 · 12 V",
  "modules": [
   {
    "x": 200,
@@ -168,6 +168,29 @@
   {
    "x": 200,
    "y": 828,
+   "w": 250,
+   "title": "U3 AMS1117-3.3 (Display)",
+   "sub": "eigene 3,3 V fürs Display",
+   "left": [
+    [
+     "IN",
+     "+5V"
+    ],
+    [
+     "GND",
+     "GND"
+    ]
+   ],
+   "right": [
+    [
+     "OUT",
+     "+3V3_LCD"
+    ]
+   ]
+  },
+  {
+   "x": 200,
+   "y": 938,
    "w": 250,
    "title": "Spannungsteiler ADC",
    "sub": "1 % · je 100 nF am ADC-Pin",
@@ -362,64 +385,60 @@
    "x": 1200,
    "y": 80,
    "w": 240,
-   "title": "Display MSP3526 3,5\" IPS",
-   "sub": "5 V · Pegelwandler an Bord · 14-pol",
+   "title": "Display Waveshare 3,5\" IPS",
+   "sub": "ST7796S + FT6336U · VCC = Logik = 3,3 V",
    "left": [
     [
      "VCC",
-     "+5V"
+     "+3V3_LCD"
     ],
     [
      "GND",
      "GND"
     ],
     [
+     "MISO",
+     ""
+    ],
+    [
+     "MOSI",
+     "TFT_MOSI"
+    ],
+    [
+     "SCLK",
+     "TFT_SCK"
+    ],
+    [
      "LCD_CS",
      "TFT_CS"
+    ],
+    [
+     "LCD_DC",
+     "TFT_DC"
     ],
     [
      "LCD_RST",
      "TFT_RST"
     ],
     [
-     "LCD_RS",
-     "TFT_DC"
-    ],
-    [
-     "SDI",
-     "TFT_MOSI"
-    ],
-    [
-     "SCK",
-     "TFT_SCK"
-    ],
-    [
-     "LED",
+     "LCD_BL",
      "TFT_BL"
     ],
     [
-     "SDO",
-     ""
-    ],
-    [
-     "CTP_SCL",
-     "I2C_SCL"
-    ],
-    [
-     "CTP_RST",
-     "CTP_RST"
-    ],
-    [
-     "CTP_SDA",
+     "TP_SDA",
      "I2C_SDA"
     ],
     [
-     "CTP_INT",
+     "TP_SCL",
+     "I2C_SCL"
+    ],
+    [
+     "TP_INT",
      "CTP_INT"
     ],
     [
-     "SD_CS",
-     ""
+     "TP_RST",
+     "CTP_RST"
     ]
    ]
   },
@@ -538,9 +557,9 @@
    "x": 720,
    "y": 980,
    "lines": [
-    "I²C – VOR dem Anschließen messen:",
-    "Display an 5 V, ESP getrennt: CTP_SDA/SCL",
-    "dürfen max. 3,3 V führen. 4k7 nur Option."
+    "I²C:",
+    "alles 3,3 V – Display-VCC = Logikpegel.",
+    "4k7 Pull-ups nur als Bestückungsoption."
    ]
   },
   {
@@ -599,7 +618,7 @@
   [
    "32",
    "TFT Backlight (PWM)",
-   "LED-Pin, Backlight 95 mA"
+   "LCD_BL, Display zieht ca. 63 mA bei 3,3 V"
   ],
   [
    "21",
@@ -678,7 +697,7 @@
   ]
  ],
  "review": [
-  "Display LCDwiki MSP3526 (3,5\" IPS, kapazitiv) an +5 V – Pegelwandler an Bord. Vor dem ersten Anschluss messen: CTP_SDA/CTP_SCL dürfen höchstens 3,3 V führen (ESP32 ist nicht 5-V-fest).",
+  "Display Waveshare 3,5\" Capacitive Touch LCD (IPS, ST7796S + FT6336U) an eigenem 3,3-V-Regler U3 – laut Hersteller müssen Versorgung und Logikpegel gleich sein.",
   "Servospannung auf ≈ 6,1 V gesenkt (XL4016 6,5 V minus Diode) – Abstand zum Maximum 6,8 V. Poti nach Einstellen sichern, Kühlkörper Pflicht.",
   "10k Pull-down am Servo-Signal: kein Zucken beim Booten/Flashen.",
   "ZU-Stellung in der Firmware kurz vor den mechanischen Anschlag kalibrieren – sonst Dauerblockade mit bis 3,8 A.",

@@ -35,7 +35,7 @@ LC_L, LC_S = 80.0, 12.7
 LC_X0 = PAD_C[0] - LC_L / 2
 LC_Z = BASE_T + 4.0
 
-# Display LCDwiki MSP3526 (quer), sichtbare Fläche
+# Display Waveshare 3,5" Capacitive Touch LCD (quer): Modul 92,44 × 61, aktive Fläche 73,44 × 48,96
 VIEW_W, VIEW_H = 73.4, 49.0
 DISP_C = (BOX / 2, 70.0)      # Mitte Display (eher hinten)
 BTN_Y = 24.0                  # Reihe Taster/Drehknopf vorn
