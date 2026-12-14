@@ -34,7 +34,7 @@ for name, (wp, col) in items.items():
     actors.append((name, a))
 
 
-def shot(fname, cam_pos, focal, view_up=(0, 0, 1), hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen"), size=(2400, 1650), cut=False):
+def shot(fname, cam_pos, focal, view_up=(0, 0, 1), hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen"), size=(2400, 1650), cut=False, labels=None, angle=24):
     r = vtk.vtkRenderer()
     r.GradientBackgroundOn(); r.SetBackground(0.96, 0.95, 0.92); r.SetBackground2(0.86, 0.84, 0.80)
     for n, a in actors:
@@ -46,11 +46,34 @@ def shot(fname, cam_pos, focal, view_up=(0, 0, 1), hide=("waage_offen", "steuerb
     rw.SetMultiSamples(0)
     cam = r.GetActiveCamera()
     cam.SetPosition(*cam_pos); cam.SetFocalPoint(*focal); cam.SetViewUp(*view_up)
-    cam.SetViewAngle(24)
+    cam.SetViewAngle(angle)
     r.ResetCameraClippingRange()
     rw.Render()
     w = vtk.vtkWindowToImageFilter(); w.SetInput(rw); w.ReadFrontBufferOff(); w.Update()
     wr = vtk.vtkPNGWriter(); wr.SetFileName(os.path.join(OUT, fname)); wr.SetInputConnection(w.GetOutputPort()); wr.Write()
+    if labels:
+        from PIL import Image, ImageDraw, ImageFont
+        im = Image.open(os.path.join(OUT, fname)).convert("RGB")
+        dr = ImageDraw.Draw(im)
+        try:
+            font = ImageFont.truetype("/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf", 46)
+        except Exception:
+            font = ImageFont.load_default()
+        H = size[1]
+        pts = []
+        for txt, xyz in labels:
+            c = vtk.vtkCoordinate(); c.SetCoordinateSystemToWorld(); c.SetValue(*xyz)
+            px, py = c.GetComputedDisplayValue(r)
+            pts.append((txt, px, H - py))
+        pts.sort(key=lambda q: q[1])
+        base_y = max(q[2] for q in pts) + 260
+        for i, (txt, px, py) in enumerate(pts):
+            ty = base_y + (0 if i % 2 == 0 else 90)
+            dr.line([(px, py), (px, ty - 8)], fill=(40, 34, 28), width=5)
+            dr.ellipse([px - 9, py - 9, px + 9, py + 9], fill=(40, 34, 28))
+            tw = dr.textlength(txt, font=font)
+            dr.text((px - tw / 2, ty), txt, fill=(30, 26, 22), font=font)
+        im.save(os.path.join(OUT, fname))
 
 
 F = (117, 57, 30)
@@ -61,6 +84,14 @@ shot("ansicht_oben.png", (117, 57, 760), (117, 57, 0), view_up=(0, 1, 0), hide=(
 shot("ansicht_hinten.png", (300, 470, 210), (80, 100, 25))
 shot("ansicht_waage_innen.png", (330, -170, 230), (176, 57, 10),
      hide=("waegeflaeche_edelstahl", "glas_500g", "waagen_unterteil", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen"))
+Y = geraet.D
+Bz = geraet.BASE_T
+cx = geraet.CONN_X
+shot("ansicht_steuerbox_hinten.png", (57, 900, 30), (57, Y, 25), angle=9,
+     hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "glas_500g"),
+     labels=[("USB", (cx[4], Y, Bz + 12)), ("Netzteil 12 V", (cx[0], Y, Bz + 16)),
+             ("Hauptschalter", (cx[1], Y, Bz + 20)), ("Fußtaster", (cx[2], Y, Bz + 18)),
+             ("Servo", (cx[3], Y, Bz + 18))])
 shot("ansicht_steuerbox_innen.png", (-110, -150, 260), (57, 70, 10),
      hide=("steuerbox", "display", "taster_gruen", "taster_rot", "drehknopf", "waage_offen", "glas_500g", "display_modul"))
 print("ok")

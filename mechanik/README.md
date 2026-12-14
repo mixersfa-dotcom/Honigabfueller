@@ -30,6 +30,6 @@ Elektronik in 40 mm Bauhöhe am Muster prüfen · Höhe Hobbock-Ständer.
 
 | Hinten | Steuerbox innen | Waage innen |
 |---|---|---|
-| ![](export/ansicht_hinten.png) | ![](export/ansicht_steuerbox_innen.png) | ![](export/ansicht_waage_innen.png) |
+| ![](export/ansicht_steuerbox_hinten.png) | ![](export/ansicht_steuerbox_innen.png) | ![](export/ansicht_waage_innen.png) |
 
 `geraet.py` prüft beim Erzeugen auf Kollisionen zwischen Gehäuse, ESP32-Board, Display-Modul und Steckern.
