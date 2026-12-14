@@ -17,6 +17,9 @@ items["waage_offen"] = (hous.cut(cutbox), (0.30, 0.27, 0.24))
 sbox = geraet.parts["steuerbox"][0]
 lidcut = cq.Workplane("XY").workplane(offset=geraet.BASE_T + 28).center(-20, -20).rect(200, 200, centered=False).extrude(40)
 items["steuerbox_offen"] = (sbox.cut(lidcut), (0.96, 0.78, 0.08))
+items["display_hoch"] = (geraet.parts["display_modul"][0].translate((0, 0, 28)), (0.15, 0.45, 0.25))
+items["screen_hoch"] = (geraet.parts["display"][0].translate((0, 0, 28)), (0.75, 0.86, 0.95))
+items["blende_hoch"] = (geraet.parts["blende"][0].translate((0, 0, 52)), (0.12, 0.12, 0.13))
 for name, (wp, col) in items.items():
     p = os.path.join(tmp, name + ".stl")
     cq.exporters.export(wp, p, tolerance=0.05, angularTolerance=0.08)
@@ -34,7 +37,7 @@ for name, (wp, col) in items.items():
     actors.append((name, a))
 
 
-def shot(fname, cam_pos, focal, view_up=(0, 0, 1), hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen"), size=(2400, 1650), cut=False, labels=None, angle=24):
+def shot(fname, cam_pos, focal, view_up=(0, 0, 1), hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "display_hoch", "screen_hoch", "blende_hoch"), size=(2400, 1650), cut=False, labels=None, angle=24):
     r = vtk.vtkRenderer()
     r.GradientBackgroundOn(); r.SetBackground(0.96, 0.95, 0.92); r.SetBackground2(0.86, 0.84, 0.80)
     for n, a in actors:
@@ -80,18 +83,20 @@ F = (117, 57, 30)
 shot("ansicht_iso.png", (-230, -420, 380), (117, 57, 55))
 shot("ansicht_vorn.png", (117, -620, 60), (117, 57, 40))
 shot("ansicht_seite.png", (-560, 57, 70), (117, 57, 40))
-shot("ansicht_oben.png", (117, 57, 760), (117, 57, 0), view_up=(0, 1, 0), hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "glas_500g"))
+shot("ansicht_oben.png", (117, 57, 760), (117, 57, 0), view_up=(0, 1, 0), hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "display_hoch", "screen_hoch", "blende_hoch", "glas_500g"))
 shot("ansicht_hinten.png", (300, 470, 210), (80, 100, 25))
 shot("ansicht_waage_innen.png", (330, -170, 230), (176, 57, 10),
-     hide=("waegeflaeche_edelstahl", "glas_500g", "waagen_unterteil", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen"))
+     hide=("waegeflaeche_edelstahl", "glas_500g", "waagen_unterteil", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "display_hoch", "screen_hoch", "blende_hoch"))
+shot("ansicht_display_einbau.png", (-120, -230, 230), (57, 65, 55),
+     hide=("display", "blende", "glas_500g", "waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen"))
 Y = geraet.D
 Bz = geraet.BASE_T
 cx = geraet.CONN_X
 shot("ansicht_steuerbox_hinten.png", (57, 900, 30), (57, Y, 25), angle=9,
-     hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "glas_500g"),
+     hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "display_hoch", "screen_hoch", "blende_hoch", "glas_500g"),
      labels=[("USB", (cx[4], Y, Bz + 12)), ("Netzteil 12 V", (cx[0], Y, Bz + 16)),
              ("Hauptschalter", (cx[1], Y, Bz + 20)), ("Fußtaster", (cx[2], Y, Bz + 18)),
              ("Servo", (cx[3], Y, Bz + 18))])
 shot("ansicht_steuerbox_innen.png", (-110, -150, 260), (57, 70, 10),
-     hide=("steuerbox", "display", "taster_gruen", "taster_rot", "drehknopf", "waage_offen", "glas_500g", "display_modul"))
+     hide=("steuerbox", "display", "blende", "taster_gruen", "taster_rot", "drehknopf", "waage_offen", "glas_500g", "display_modul", "display_hoch", "screen_hoch", "blende_hoch"))
 print("ok")

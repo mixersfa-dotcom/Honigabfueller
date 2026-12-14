@@ -36,7 +36,13 @@ LC_X0 = PAD_C[0] - LC_L / 2
 LC_Z = BASE_T + 4.0
 
 # Display Waveshare 3,5" Capacitive Touch LCD (quer): Modul 92,44 × 61, aktive Fläche 73,44 × 48,96
-VIEW_W, VIEW_H = 73.4, 49.0
+VIEW_W, VIEW_H = 73.44, 48.96
+DISP_W, DISP_H = 92.44, 61.0  # Modul-Außenmaß
+DISP_CLR = 0.3                # Luft rundum in der Tasche
+DISP_T = 4.5                  # Glasoberkante bis Auflage (Unterkante Platine) – am Modul nachmessen!
+LEDGE = 2.0                   # Auflagebreite an den Längsseiten
+BEZ_RIM = (6.0, 5.0)          # Blende: Rand über die Tasche hinaus (x, y)
+BEZ_T = 1.5                   # Blendendicke
 DISP_C = (BOX / 2, 70.0)      # Mitte Display (eher hinten)
 BTN_Y = 24.0                  # Reihe Taster/Drehknopf vorn
 BTN_X = (28.0, 57.0, 88.0)    # grün, rot, Drehknopf
@@ -67,10 +73,26 @@ def control_box():
              .edges("|Z").fillet(3.5))
     box = outer.cut(inner)
     top = BASE_T + BOX_H
+    # Display von oben einsetzen: Tasche in Modulgröße, Auflagekante innen an den Längsseiten
+    pw, ph = DISP_W + 2 * DISP_CLR, DISP_H + 2 * DISP_CLR
     box = box.cut(cq.Workplane("XY").workplane(offset=top - WALL - 1).center(*DISP_C)
-                  .rect(VIEW_W + 1, VIEW_H + 1).extrude(WALL + 2))
-    screen = (cq.Workplane("XY").workplane(offset=top - WALL - 1.2).center(*DISP_C)
-              .rect(VIEW_W, VIEW_H).extrude(1.0))
+                  .rect(pw, ph).extrude(WALL + 2))
+    z_ledge = top - DISP_T
+    for sgn in (-1, 1):
+        yedge = DISP_C[1] + sgn * ph / 2
+        # innerer Teil = Auflage (2 mm unter das Modul), äußerer Teil bis an den Deckel
+        ledge = (cq.Workplane("XY").workplane(offset=z_ledge - 2).center(DISP_C[0], yedge - sgn * LEDGE / 2)
+                 .rect(pw + 6, LEDGE).extrude(2))
+        rib = (cq.Workplane("XY").workplane(offset=z_ledge - 2).center(DISP_C[0], yedge + sgn * 1.5)
+               .rect(pw + 6, 3).extrude(top - WALL - (z_ledge - 2)))
+        box = box.union(ledge).union(rib)
+    # Schraubaugen M2 für die Blende (unter dem Deckel)
+    for x, y in BEZ_SCREWS:
+        boss = cq.Workplane("XY").workplane(offset=top - WALL - 6).center(x, y).circle(3).extrude(6)
+        box = box.union(boss)
+        box = box.cut(cq.Workplane("XY").workplane(offset=top - WALL - 7).center(x, y).circle(0.8).extrude(WALL + 8))
+    screen = (cq.Workplane("XY").workplane(offset=top - 0.1).center(*DISP_C)
+              .rect(VIEW_W, VIEW_H).extrude(0.5))
     # Taster Ø 12, Drehgeber Ø 7
     for x, y, r in [(BTN_X[0], BTN_Y, 6.1), (BTN_X[1], BTN_Y, 6.1), (BTN_X[2], BTN_Y, 3.6)]:
         box = box.cut(cq.Workplane("XY").workplane(offset=top - WALL - 1).center(x, y).circle(r).extrude(WALL + 2))
@@ -94,6 +116,28 @@ def control_box():
 
 
 BOSSES = [(6.7, 20.0), (BOX - 6.7, 20.0), (6.7, 44.0), (BOX - 6.7, 76.0)]
+_bx = (DISP_W + 2 * DISP_CLR) / 2 + BEZ_RIM[0] / 2
+_by = (DISP_H + 2 * DISP_CLR) / 2 + BEZ_RIM[1] / 2
+BEZ_SCREWS = [(DISP_C[0] - _bx, DISP_C[1] - _by), (DISP_C[0] + _bx, DISP_C[1] - _by),
+              (DISP_C[0] - _bx, DISP_C[1] + _by), (DISP_C[0] + _bx, DISP_C[1] + _by)]
+
+
+def bezel():
+    """Blende (Druckteil): hält das Display von oben, 4 × M2."""
+    top = BASE_T + BOX_H
+    ow = DISP_W + 2 * DISP_CLR + 2 * BEZ_RIM[0]
+    oh = DISP_H + 2 * DISP_CLR + 2 * BEZ_RIM[1]
+    b = (cq.Workplane("XY").workplane(offset=top).center(*DISP_C).rect(ow, oh).extrude(BEZ_T)
+         .edges("|Z").fillet(3))
+    b = b.cut(cq.Workplane("XY").workplane(offset=top - 1).center(*DISP_C)
+              .rect(VIEW_W + 3, VIEW_H + 3).extrude(BEZ_T + 2).edges("|Z").fillet(1))
+    try:
+        b = b.faces(">Z").edges().fillet(0.6)
+    except Exception:
+        pass
+    for x, y in BEZ_SCREWS:
+        b = b.cut(cq.Workplane("XY").workplane(offset=top - 1).center(x, y).circle(1.1).extrude(BEZ_T + 2))
+    return b
 
 
 def inner_parts():
@@ -101,8 +145,11 @@ def inner_parts():
     esp = (cq.Workplane("XY").workplane(offset=BASE_T + 4).center(ESP[0], ESP[1])
            .rect(ESP[2], ESP[3], centered=False).extrude(12))
     top = BASE_T + BOX_H
-    disp = (cq.Workplane("XY").workplane(offset=top - WALL - DISP_MOD[2]).center(*DISP_C)
-            .rect(DISP_MOD[0], DISP_MOD[1]).extrude(DISP_MOD[2]))
+    disp = (cq.Workplane("XY").workplane(offset=top - DISP_T).center(*DISP_C)
+            .rect(DISP_W, DISP_H).extrude(DISP_T - 0.1))
+    # Stiftleiste/Kabel unter dem Modul (Platzhalter, an einer kurzen Seite)
+    disp = disp.union(cq.Workplane("XY").workplane(offset=top - DISP_T - 10)
+                      .center(DISP_C[0] + DISP_W / 2 - 5, DISP_C[1]).rect(6, 40).extrude(10))
     inner = cq.Workplane("XZ").workplane(offset=-(D - WALL))
     bodies = None
     for x, z, rr, l in [(CONN_X[0], BASE_T + 16, 5.5, 15), (CONN_X[2], BASE_T + 18, 7, 20),
@@ -197,6 +244,7 @@ parts = {
     "gummi": (rubber(), (0.08, 0.08, 0.08)),
     "steuerbox": (box, (0.96, 0.78, 0.08)),
     "display": (screen, (0.75, 0.86, 0.95)),
+    "blende": (bezel(), (0.12, 0.12, 0.13)),
     "taster_gruen": (green, (0.10, 0.55, 0.22)),
     "taster_rot": (red, (0.80, 0.10, 0.10)),
     "drehknopf": (knob, (0.10, 0.10, 0.11)),
@@ -212,7 +260,7 @@ parts = {
     "waegeflaeche_edelstahl": (hood, (0.82, 0.84, 0.86)),
     "glas_500g": (glass(pad_top), (0.95, 0.70, 0.15)),
 }
-PRINT = {"steuerbox", "waagen_unterteil", "lasttraeger", "zellensockel"}
+PRINT = {"steuerbox", "blende", "waagen_unterteil", "lasttraeger", "zellensockel"}
 SCALE_H = SC_H        # für render.py
 CON_W = X_SC          # für render.py
 
@@ -236,7 +284,7 @@ if __name__ == "__main__":
         scene.add_geometry(m, node_name=name, geom_name=name)
     scene.export(os.path.join(OUT, "honigabfueller.glb"))
     # Kollisionsprüfung Steuerbox gegen Innenteile
-    for n in ("esp32_board", "display_modul", "stecker_innen"):
+    for n in ("esp32_board", "display_modul", "stecker_innen", "blende"):
         v = parts["steuerbox"][0].intersect(parts[n][0]).val().Volume()
         print(f"Kollision steuerbox/{n}: {v:.1f} mm3")
     v = parts["esp32_board"][0].intersect(parts["stecker_innen"][0]).val().Volume()

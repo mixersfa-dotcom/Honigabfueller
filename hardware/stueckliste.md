@@ -88,4 +88,5 @@ Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Or
 | 49 | Lastträger | PETG-Druck: Brücke + Kreuz unter der Wägefläche | 1 | trägt die Edelstahl-Wägefläche |
 | 50 | Wägefläche | Edelstahl-Haube 112 × 112, 1,5 mm, Rand 10 mm umgekantet | 1 | abnehmbar zum Spülen |
 | 51 | Bodenplatte | Edelstahl 234 × 115 × 3 mm + Gummi unten | 1 | trägt Steuerbox und Waage |
-| 52 | Schrauben | Edelstahl M3/M4/M5 + Einschmuttern | 1 |  |
+| 52 | Display-Blende | PETG-Druck, hält das Display von oben | 1 | 4 × M2 |
+| 53 | Schrauben | Edelstahl M2/M3/M4/M5 + Einschmuttern | 1 | M2 × 8 für die Display-Blende |
