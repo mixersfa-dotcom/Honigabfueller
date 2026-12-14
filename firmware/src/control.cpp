@@ -19,13 +19,17 @@ namespace {
     GlassProfile& gp = selProfile();
     core.p.nominal_g      = selNominal();
     core.p.overfill_g     = gp.overfill_g;
-    core.p.inflight_g     = gSet.inflight_g;
     core.p.tareExpected_g = gp.tare_g;
-    core.p.kp = gSet.kp; core.p.ki = gSet.ki; core.p.kd = gSet.kd;
-    core.p.flowMax = gSet.flowMax_gs; core.p.flowMin = gSet.flowMin_gs;
-    core.p.brakeTime = gSet.brakeTime_s;
-    core.p.startPct = gSet.valveStartPct; core.p.topupPct = gSet.valveTopupPct;
-    core.p.maxFillTime_s = gSet.maxFillTime_s;
+    core.p.tolTop_g       = gSet.tolTop_g;
+    const HoneySort& so = selSort();
+    core.p.kp = so.kp; core.p.ki = so.ki; core.p.kd = gSet.kd;
+    core.p.flowMax = so.flowMax_gs; core.p.flowMin = so.flowMin_gs;
+    core.p.brakeTime = so.brakeTime_s;
+    core.p.startPct = so.startPct; core.p.topupPct = so.topupPct;
+    core.p.maxFillTime_s = so.maxFillTime_s;
+    core.p.settle_s = so.settle_s;
+    core.p.inflight_g = so.inflight_g; core.p.spread_g = so.spread_g;
+    core.p.pulseT_ms = so.pulseT_ms; core.p.pulseM_g = so.pulseM_g; core.p.pulseDev_g = so.pulseDev_g;
     core.p.autoStart = gSet.autoStart;
   }
 
@@ -42,9 +46,12 @@ namespace {
     gSet.dayCount++;
     gSet.dayAmount_g += r.finalNet;
     gSet.hobbockUsed_g += r.finalNet;
-    if (r.learned) gSet.inflight_g = r.newInflight;
+    HoneySort& so = selSort();
+    so.inflight_g = r.newInflight; so.spread_g = r.newSpread;
+    so.pulseT_ms = r.newPulseT; so.pulseM_g = r.newPulseM; so.pulseDev_g = r.newPulseDev;
     saveSettings();
     saveGlass();
+    saveSorts();
     Buzzer::beep(80, 2);
   }
 

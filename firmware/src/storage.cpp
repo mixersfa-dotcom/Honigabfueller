@@ -4,10 +4,37 @@
 
 Settings    gSet;
 GlassMatrix gGlass;
+SortTable   gSorts;
 
-static const uint32_t SET_MAGIC   = 0x484F4E33;  // "HON1"
+static const uint32_t SET_MAGIC   = 0x484F4E34;  // "HON1"
 static const uint32_t GLASS_MAGIC = 0x474C5332;  // "GLS1"
+static const uint32_t SORT_MAGIC = 0x534F5231;  // "SOR1"
 static Preferences prefs;
+
+// Startwerte je Sorte – in der PC-Simulation (sim/sim.cpp) abgestimmt
+static const HoneySort SORT_DEFAULTS[3] = {
+  //  Name       Start  Qmax Qmin Brems  Kp   Ki   tMax  Impuls Ruhe | Nachlauf Streu  T_ms  m_g  dev
+  { "Cremig",    100,   30,  2,   2.0f, 3.0f, 6.0f, 400, 45,   2.5f,  20.0f,  4.0f, 400, 1.0f, 0.5f },
+  { "Fl\xC3\xBCssig", 60, 50, 4,  1.2f, 1.2f, 2.5f, 150, 25,   0.8f,   5.0f,  2.0f, 120, 1.0f, 0.5f },
+  { "Akazie",     35,   45,  3,   1.5f, 0.6f, 1.2f, 150, 12,   0.8f,   8.0f,  2.5f, 120, 1.0f, 0.5f },
+};
+
+void resetSortDefaults() {
+  memset(&gSorts, 0, sizeof(gSorts));
+  gSorts.magic = SORT_MAGIC;
+  for (int i = 0; i < 3; i++) gSorts.s[i] = SORT_DEFAULTS[i];
+  for (int i = 3; i < MAX_SORTS; i++) { gSorts.s[i] = SORT_DEFAULTS[1]; gSorts.s[i].name[0] = 0; }
+}
+
+void resetSortLearning(uint8_t i) {
+  if (i >= MAX_SORTS) return;
+  const HoneySort& d = SORT_DEFAULTS[i < 3 ? i : 1];
+  HoneySort& s = gSorts.s[i];
+  s.inflight_g = d.inflight_g; s.spread_g = d.spread_g;
+  s.pulseT_ms = d.pulseT_ms; s.pulseM_g = d.pulseM_g; s.pulseDev_g = d.pulseDev_g;
+}
+
+void saveSorts() { prefs.putBytes("sorts", &gSorts, sizeof(gSorts)); }
 
 void resetSettingsDefaults() {
   memset(&gSet, 0, sizeof(gSet));
@@ -18,17 +45,12 @@ void resetSettingsDefaults() {
   gSet.servoClosedUs  = 1000;
   gSet.servoOpenUs    = 2000;
   gSet.valveMinFlowPct= 15;
-  gSet.valveStartPct  = 60;
-  gSet.valveTopupPct  = 25;
   gSet.valveConfigured = false;
-  gSet.kp = 1.2f; gSet.ki = 2.5f; gSet.kd = 0.0f;
-  gSet.flowMax_gs     = 50.0f;
-  gSet.flowMin_gs     = 4.0f;
-  gSet.brakeTime_s    = 1.2f;
-  gSet.maxFillTime_s  = 120;
+  gSet.kd = 0.0f;
+  gSet.tolTop_g       = 2.0f;
+  gSet.selSort        = 1;      // Flüssig
   gSet.autoStart      = true;
   gSet.brightness     = 90;
-  gSet.inflight_g     = 3.0f;
   gSet.hobbockStart_g = 40000.0f;
   gSet.hobbockUsed_g  = 0;
   gSet.selClass = 0; gSet.selType = 0;
@@ -59,6 +81,9 @@ void storageInit() {
   if (n != sizeof(gSet) || gSet.magic != SET_MAGIC) { resetSettingsDefaults(); saveSettings(); }
   n = prefs.getBytes("glass", &gGlass, sizeof(gGlass));
   if (n != sizeof(gGlass) || gGlass.magic != GLASS_MAGIC) { resetGlassDefaults(); saveGlass(); }
+  n = prefs.getBytes("sorts", &gSorts, sizeof(gSorts));
+  if (n != sizeof(gSorts) || gSorts.magic != SORT_MAGIC) { resetSortDefaults(); saveSorts(); }
+  if (!sortActive(gSet.selSort)) gSet.selSort = 0;
   if (!classActive(gSet.selClass) || !typeActive(gSet.selType)) { gSet.selClass = 0; gSet.selType = 0; }
 }
 

@@ -35,6 +35,7 @@ const char* errText(Err e) {
 
 void Core::reset() {
   st = State::Idle; err = Err::None; out = 0; integ = 0; nTopup = 0;
+  pulseMs = 0; learnedMain = false; coarse = false;
   waitBuf = mismatch = false;
   autoBlocked = true;    // nach Reset/Neustart nie automatisch starten: erst leerer Teller
   sawEmpty = false;
@@ -104,6 +105,7 @@ float Core::step(const Inputs& in, Result& res) {
         if (in.stable) tare = in.gross;
         netG = in.grossFast - tare;
         tFill = tPhase = t; integ = p.startPct; lastFlow = 0; nTopup = 0; elapsedBeforePause = 0;
+        pulseMs = 0; learnedMain = false;
         enter(State::Filling, t);
       }
       break;
@@ -111,12 +113,13 @@ float Core::step(const Inputs& in, Result& res) {
     // ------------------------------------------------------------------
     case State::Filling: {
       if (in.cmdStop) { out = 0; elapsedBeforePause = t - tFill; enter(State::Paused, t); break; }
-      if (netG > aim() + fmaxf(5.0f, 0.03f * p.nominal_g)) { fail(Err::Overfill, t); break; }
+      if (netG > aim() + p.tolTop_g + 3.0f) { fail(Err::Overfill, t); break; }
       if (in.grossFast < tare * 0.5f - 10.0f) { fail(Err::GlassRemoved, t); break; }
       if ((t - tFill) > p.maxFillTime_s * 1000.0f) { fail(Err::Timeout, t); break; }
 
-      const float rest = aim() - netG - p.inflight_g;
-      if (rest <= 0) { out = 0; enter(State::Settling, t); break; }
+      // Früh schließen: Nachlauf + Sicherheitsabstand. Der Rest kommt per Nachdosier-Impuls.
+      const float rest = aim() - margin() - netG - p.inflight_g;
+      if (rest <= 0) { out = 0; learnedMain = (nTopup == 0); enter(State::Settling, t); break; }
 
       const float qSet = clampf(rest / p.brakeTime, p.flowMin, p.flowMax);
       if (t - tPhase < 500) {                 // Anlauf: Strahl baut sich auf, Messung unbrauchbar
@@ -148,43 +151,94 @@ float Core::step(const Inputs& in, Result& res) {
       if (in.cmdStart) {
         if (!in.bufferReady) { waitBuf = true; break; }
         tPhase = t; tFill = t - elapsedBeforePause; integ = p.startPct;   // Füllzeit läuft weiter
-        enter(State::Filling, t);
+        // Nach einer Pause im Nachdosieren nicht wieder voll aufdrehen
+        enter(nTopup > 0 ? State::Settling : State::Filling, t);
       }
       break;
 
     // ------------------------------------------------------------------
-    case State::Settling:
+    case State::Settling: {
       out = 0;
-      if (((t - tState) > 700 && in.stable) || (t - tState) > 4000) {
-        const float net = in.gross - tare;
-        if (net < p.nominal_g) {                        // zu wenig
-          if (nTopup < 3) { nTopup++; enter(State::Topup, t); break; }
-          finalNet = net;
-          fail(Err::Underfill, t);                      // nie als "fertig" zählen
+      // erst messen, wenn wirklich nichts mehr nachläuft (zäher Honig tropft lange nach)
+      const bool quiet = in.stable && fabsf(in.flow) < 0.2f;
+      const bool settled = ((t - tState) > p.settle_s * 1000.0f && quiet) || (t - tState) > 15000;
+      if (!settled) break;
+      const float net = in.gross - tare;
+
+      // --- Lernen aus der Hauptfüllung (asymmetrisch: zu viel -> sofort, zu wenig -> langsam) ---
+      if (learnedMain) {
+        learnedMain = false;
+        const float expected = aim() - margin();        // hier sollte die Hauptfüllung landen
+        const float err = net - expected;               // > 0: mehr nachgelaufen als gedacht
+        const float k = err > 0 ? 1.0f : 0.35f;
+        p.inflight_g = clampf(p.inflight_g + k * err, 0.3f, 0.4f * p.nominal_g);
+        const float a = fabsf(err) > p.spread_g ? 0.6f : 0.15f;   // Streuung: schnell rauf, langsam runter
+        p.spread_g = clampf(p.spread_g + a * (fabsf(err) - p.spread_g), 0.3f, 20.0f);
+        res.learned = true;
+      }
+      // --- Lernen aus dem letzten Nachdosier-Impuls ---
+      // Impulse haben immer dieselbe Dauer -> ihre Menge ist gut vorhersagbar (inkl. Faden).
+      if (pulseMs && coarse) { pulseMs = 0; coarse = false; }       // Grobimpuls: nicht lernen
+      if (pulseMs) {
+        const float got = fmaxf(0.0f, net - netBeforePulse);
+        if ((uint16_t)p.pulseT_ms == pulseMs) {
+          const float e = got - p.pulseM_g;
+          p.pulseM_g += (e > 0 ? 0.5f : 0.25f) * e;                       // mehr als erwartet -> schnell
+          const float d = fabsf(e);
+          p.pulseDev_g += (d > p.pulseDev_g ? 0.5f : 0.1f) * (d - p.pulseDev_g);
+        } else {                                                          // Dauer wurde angepasst
+          p.pulseM_g = got; p.pulseDev_g = fmaxf(p.pulseDev_g, 0.3f);
+        }
+        // Dauer nachführen, damit ein Impuls etwa pulseTarget_g bringt (langsam, in Stufen)
+        if (p.pulseM_g > 0.05f) {
+          float f = p.pulseTarget_g / p.pulseM_g;
+          f = clampf(sqrtf(f), 0.75f, 1.3f);
+          if (f < 0.93f || f > 1.07f) p.pulseT_ms = clampf(p.pulseT_ms * f, p.pulseMin_ms, p.pulseMax_ms);
+        } else {
+          p.pulseT_ms = clampf(p.pulseT_ms * 1.3f, p.pulseMin_ms, p.pulseMax_ms);   // kam nichts: länger
+        }
+        pulseMs = 0;
+        res.learned = true;
+      }
+
+      // --- Nachdosieren: nur, wenn auch ein ungünstiger Impuls nicht überfüllen kann ---
+      const float pulseHi = p.pulseM_g + 2.0f * p.pulseDev_g + 0.2f;     // obere Abschätzung
+      const bool below = net < p.nominal_g;
+      const bool roomForPulse = net + pulseHi <= aim() + p.tolTop_g;
+      if (net < aim() - 0.3f && (below || roomForPulse)) {
+        if (nTopup >= 25) {
+          if (below) { finalNet = net; fail(Err::Underfill, t); break; }
+        } else {
+          nTopup++;
+          netBeforePulse = net;
+          pulseMs = (uint16_t)p.pulseT_ms;
+          // großer Fehlbetrag: ein längerer Impuls für höchstens 40 % davon (wird nicht zum Lernen benutzt)
+          const float deficit = aim() - net;
+          coarse = deficit > 6.0f * pulseHi;
+          if (coarse) {
+            const float k = clampf(0.4f * deficit / fmaxf(p.pulseM_g, 0.2f), 2.0f, 8.0f);
+            pulseMs = (uint16_t)clampf(p.pulseT_ms * k, p.pulseMin_ms, 4000.0f);
+          }
+          enter(State::Topup, t);
           break;
         }
-        finalNet = net;
-        res.done = true;
-        res.finalNet = net;
-        res.newInflight = p.inflight_g;
-        if (nTopup == 0) {                               // nur aus Hauptfüllung lernen
-          const float over = net - aim();
-          float inf = clampf(p.inflight_g + 0.7f * over, 0.0f, 0.3f * p.nominal_g);
-          res.newInflight = inf;
-          res.learned = true;
-          p.inflight_g = inf;
-        }
-        enter(State::Done, t);
       }
+      finalNet = net;
+      res.done = true;
+      res.finalNet = net;
+      res.pulses = nTopup;
+      res.newInflight = p.inflight_g; res.newSpread = p.spread_g;
+      res.newPulseT = p.pulseT_ms; res.newPulseM = p.pulseM_g; res.newPulseDev = p.pulseDev_g;
+      enter(State::Done, t);
       break;
+    }
 
     // ------------------------------------------------------------------
-    case State::Topup: {
-      if (in.cmdStop) { out = 0; elapsedBeforePause = t - tFill; enter(State::Paused, t); break; }
+    case State::Topup: {                                // zeitgesteuerter Impuls
+      if (in.cmdStop) { out = 0; pulseMs = 0; elapsedBeforePause = t - tFill; enter(State::Paused, t); break; }
       if (in.grossFast < tare * 0.5f - 10.0f) { fail(Err::GlassRemoved, t); break; }
-      if (netG > aim() + fmaxf(5.0f, 0.03f * p.nominal_g)) { fail(Err::Overfill, t); break; }
-      const float lead = 0.25f * p.inflight_g + 0.2f;
-      if (netG >= aim() - lead || (t - tState) > 8000) { out = 0; enter(State::Settling, t); break; }
+      if (netG > aim() + p.tolTop_g) { out = 0; enter(State::Settling, t); break; }   // Notbremse
+      if ((t - tState) >= pulseMs) { out = 0; enter(State::Settling, t); break; }
       out = p.topupPct;
       break;
     }

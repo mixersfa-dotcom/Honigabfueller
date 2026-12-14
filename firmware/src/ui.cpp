@@ -316,7 +316,7 @@ void mainTick(lv_timer_t*) {
   comboName(b, sizeof b, gSet.selClass, gSet.selType);
   btnText(M.glassBtn, b);
   fmtNum(n1, sizeof n1, (gSet.hobbockStart_g - gSet.hobbockUsed_g) / 1000.0f, 1);
-  snprintf(b, sizeof b, "Hobbock\n%s kg", n1);
+  snprintf(b, sizeof b, "%s\n%s kg", selSort().name, n1);
   lv_label_set_text(M.rest, b);
 
   fmtNum(n1, sizeof n1, gSet.dayAmount_g / 1000.0f, 1);
@@ -621,17 +621,66 @@ void hobTick(lv_timer_t*) {
   lv_label_set_text(hobInfo, b);
 }
 void hobNewEvt(lv_event_t*) { Ctl::send(Ctl::Cmd::NewHobbock, gSet.hobbockStart_g); Buzzer::beep(60, 1); }
+lv_obj_t* sortBtns[MAX_SORTS];
+void sortRefresh() {
+  for (uint8_t i = 0; i < MAX_SORTS; i++) if (sortBtns[i]) btnAccent(sortBtns[i], i == gSet.selSort);
+}
+void sortPickEvt(lv_event_t* e) {
+  gSet.selSort = (uint8_t)(intptr_t)lv_event_get_user_data(e);
+  afterSettings();
+  showHobbock();
+}
+void sortRelearnEvt(lv_event_t*) {
+  resetSortLearning(gSet.selSort); saveSorts(); Ctl::send(Ctl::Cmd::ParamsChanged); Buzzer::beep(60, 1); showHobbock();
+}
+uint8_t renameSortIdx = 0;
+void sortRenameDone(const char* t) {
+  strncpy(gSorts.s[renameSortIdx].name, t, SORT_NAME_LEN - 1);
+  gSorts.s[renameSortIdx].name[SORT_NAME_LEN - 1] = 0;
+  if (!sortActive(gSet.selSort)) gSet.selSort = 0;
+  if (!sortActive(0)) strncpy(gSorts.s[0].name, "Cremig", SORT_NAME_LEN - 1);
+  saveSorts(); afterSettings(); showHobbock();
+}
+void sortRenameEvt(lv_event_t* e) {
+  renameSortIdx = (uint8_t)(intptr_t)lv_event_get_user_data(e);
+  openText("Honigsorte benennen (leer = Platz frei)", gSorts.s[renameSortIdx].name, false, SORT_NAME_LEN - 1, sortRenameDone);
+}
 
 void showHobbock() {
   numCount = 0;
+  memset(sortBtns, 0, sizeof sortBtns);
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, "Hobbock", toMenu);
+  lv_obj_t* body = pageWithBody(scr, "Hobbock & Honigsorte", toMenu);
   hobInfo = label(body, "", &font_ui_20);
+  label(body, "Honigsorte im Hobbock", &font_ui_16, C_HONEY);
+  lv_obj_t* r = lv_obj_create(body);
+  lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
+  lv_obj_set_style_border_width(r, 0, 0);
+  lv_obj_set_style_pad_all(r, 0, 0);
+  lv_obj_set_style_pad_gap(r, 8, 0);
+  lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW_WRAP);
+  for (uint8_t i = 0; i < MAX_SORTS; i++) if (sortActive(i))
+    sortBtns[i] = button(r, gSorts.s[i].name, 142, 52, sortPickEvt, (void*)(intptr_t)i, false, &font_ui_20);
+  sortRefresh();
   addNum(body, "Inhalt neuer Hobbock", K_F, &gSet.hobbockStart_g, 0.5f, 1000, 400000, 1, "kg", afterSettings, 0.001f);
   button(body, "Neuer Hobbock angesetzt", lv_pct(100), 50, hobNewEvt, nullptr, true);
-  label(body, "Nachlauf: Honig, der nach dem Schlie\xC3\x9F" "en noch ins Glas f\xC3\xA4llt.\nWird automatisch gelernt (gilt f\xC3\xBCr alle Gl\xC3\xA4ser).",
-        &font_ui_16, C_DIM);
-  addNum(body, "Nachlauf", K_F, &gSet.inflight_g, 0.5f, 0, 60, 1, "g", afterSettings);
+  char b[120], n1[16], n2[16], n3[16];
+  const HoneySort& so = selSort();
+  fmtNum(n1, sizeof n1, so.inflight_g, 1); fmtNum(n2, sizeof n2, so.pulseM_g, 1); fmtNum(n3, sizeof n3, so.spread_g, 1);
+  snprintf(b, sizeof b, "Gelernt f\xC3\xBCr %s: Nachlauf %s g \xC2\xB7 Impuls %s g \xC2\xB7 Streuung %s g", so.name, n1, n2, n3);
+  label(body, b, &font_ui_16, C_DIM);
+  button(body, "Gelerntes dieser Sorte zur\xC3\xBC" "cksetzen", lv_pct(100), 44, sortRelearnEvt);
+  label(body, "Sorten benennen (leer = Platz frei)", &font_ui_16, C_HONEY);
+  for (uint8_t i = 0; i < MAX_SORTS; i++) {
+    lv_obj_t* rw = row(body);
+    char nm[16]; snprintf(nm, sizeof nm, "Sorte %u", i + 1);
+    lv_obj_t* l = label(rw, nm, &font_ui_16, C_DIM);
+    lv_obj_align(l, LV_ALIGN_LEFT_MID, 0, 0);
+    lv_obj_t* bt = button(rw, sortActive(i) ? gSorts.s[i].name : "\xE2\x80\x93 frei \xE2\x80\x93", 250, 38,
+                          sortRenameEvt, (void*)(intptr_t)i);
+    lv_obj_align(bt, LV_ALIGN_RIGHT_MID, 0, 0);
+  }
   show(scr);
   hobTick(nullptr);
   pageTimer = lv_timer_create(hobTick, 500, nullptr);
@@ -726,26 +775,30 @@ void showValve() {
   lv_obj_align(b3, LV_ALIGN_RIGHT_MID, 0, 0);
   label(body, "Achtung: Bei AUF und Test l\xC3\xA4uft Honig \xE2\x80\x93 Glas unterstellen!", &font_ui_16, C_WARN);
   addNum(body, "Totzone (ab hier flie\xC3\x9Ft es)", K_U8, &gSet.valveMinFlowPct, 1, 0, 60, 0, "%", afterSettings);
-  addNum(body, "Anfangs\xC3\xB6" "ffnung", K_U8, &gSet.valveStartPct, 5, 5, 100, 0, "%", afterSettings);
-  addNum(body, "Nachf\xC3\xBCll-\xC3\x96" "ffnung", K_U8, &gSet.valveTopupPct, 5, 5, 80, 0, "%", afterSettings);
   show(scr);
 }
 
 // ============================================================================
 //  Regelung
 // ============================================================================
+void afterSort() { saveSorts(); Ctl::send(Ctl::Cmd::ParamsChanged); }
 void showControl() {
   numCount = 0;
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, "Regelung", toMenu);
-  label(body, "PID regelt die Flie\xC3\x9Frate. Kurz vor dem Ziel wird\nautomatisch gebremst.", &font_ui_16, C_DIM);
-  addNum(body, "Max. Flie\xC3\x9Frate", K_F, &gSet.flowMax_gs, 1, 5, 150, 0, "g/s", afterSettings);
-  addNum(body, "Min. Flie\xC3\x9Frate", K_F, &gSet.flowMin_gs, 0.5f, 1, 30, 1, "g/s", afterSettings);
-  addNum(body, "Bremszeit", K_F, &gSet.brakeTime_s, 0.1f, 0.3f, 5, 1, "s", afterSettings);
-  addNum(body, "Kp", K_F, &gSet.kp, 0.1f, 0, 20, 1, "", afterSettings);
-  addNum(body, "Ki", K_F, &gSet.ki, 0.1f, 0, 20, 1, "", afterSettings);
-  addNum(body, "Kd", K_F, &gSet.kd, 0.01f, 0, 2, 2, "", afterSettings);
-  addNum(body, "Max. F\xC3\xBCllzeit", K_U16, &gSet.maxFillTime_s, 10, 20, 600, 0, "s", afterSettings);
+  char t[48]; snprintf(t, sizeof t, "Regelung \xE2\x80\x93 %s", selSort().name);
+  lv_obj_t* body = pageWithBody(scr, t, toMenu);
+  label(body, "Hahn schlie\xC3\x9Ft fr\xC3\xBCh, der Rest kommt in kleinen\nImpulsen. Werte gelten f\xC3\xBCr die gew\xC3\xA4hlte Sorte.", &font_ui_16, C_DIM);
+  addNum(body, "\xC3\x9C" "berf\xC3\xBCll-Grenze", K_F, &gSet.tolTop_g, 0.5f, 1, 10, 1, "g", afterSettings);
+  HoneySort& so = selSort();
+  addNum(body, "Anfangs\xC3\xB6" "ffnung", K_F, &so.startPct, 5, 5, 100, 0, "%", afterSort);
+  addNum(body, "Max. Flie\xC3\x9Frate", K_F, &so.flowMax_gs, 1, 2, 150, 0, "g/s", afterSort);
+  addNum(body, "Min. Flie\xC3\x9Frate", K_F, &so.flowMin_gs, 0.5f, 0.5f, 30, 1, "g/s", afterSort);
+  addNum(body, "Bremszeit", K_F, &so.brakeTime_s, 0.1f, 0.3f, 5, 1, "s", afterSort);
+  addNum(body, "Impuls-\xC3\x96" "ffnung", K_F, &so.topupPct, 5, 5, 100, 0, "%", afterSort);
+  addNum(body, "Beruhigen", K_F, &so.settle_s, 0.1f, 0.3f, 6, 1, "s", afterSort);
+  addNum(body, "Kp", K_F, &so.kp, 0.1f, 0, 20, 1, "", afterSort);
+  addNum(body, "Ki", K_F, &so.ki, 0.1f, 0, 20, 1, "", afterSort);
+  addNum(body, "Max. F\xC3\xBCllzeit", K_U16, &so.maxFillTime_s, 10, 20, 900, 0, "s", afterSort);
   show(scr);
 }
 
@@ -948,7 +1001,7 @@ void infoTick(lv_timer_t*) {
   char b[320], v1[16], v2[16], g[16], f[16], inf[16];
   fmtNum(v1, sizeof v1, s.mainV, 1); fmtNum(v2, sizeof v2, s.capV, 2);
   fmtNum(g, sizeof g, s.gross, 2); fmtNum(f, sizeof f, gSet.scaleFactor, 2);
-  fmtNum(inf, sizeof inf, gSet.inflight_g, 1);
+  fmtNum(inf, sizeof inf, selSort().inflight_g, 1);
   snprintf(b, sizeof b,
     "Firmware: %s\nNetz: %s V (%s)\nPuffer: %s V (%s)\nWaage: %s g, Faktor %s (%s)\n"
     "Hahn: %d %%\nNachlauf gelernt: %s g\nFreier Speicher: %u kB",

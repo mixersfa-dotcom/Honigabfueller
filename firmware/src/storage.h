@@ -9,6 +9,19 @@ struct GlassProfile {
   uint32_t count;         // gefüllte Gläser dieser Kombination
 };
 
+// Honigsorte: Regelwerte + Gelerntes (Nachlauf, Streuung, Nachdosier-Impuls)
+#define MAX_SORTS 5
+#define SORT_NAME_LEN 12
+struct HoneySort {
+  char     name[SORT_NAME_LEN];   // "" = Platz frei
+  float    startPct, flowMax_gs, flowMin_gs, brakeTime_s, kp, ki;
+  uint16_t maxFillTime_s;
+  float    topupPct, settle_s;
+  // gelernt
+  float    inflight_g, spread_g, pulseT_ms, pulseM_g, pulseDev_g;
+};
+struct SortTable { uint32_t magic; HoneySort s[MAX_SORTS]; };
+
 struct GlassMatrix {
   uint32_t magic;
   uint16_t classes_g[MAX_CLASSES];               // Nennfüllmenge, 0 = Platz frei
@@ -26,20 +39,15 @@ struct Settings {
   uint16_t servoClosedUs;   // ZU: kurz vor dem mechanischen Anschlag
   uint16_t servoOpenUs;     // ganz AUF
   uint8_t  valveMinFlowPct; // ab dieser Öffnung fließt Honig (Totzone)
-  uint8_t  valveStartPct;   // Anfangsöffnung
-  uint8_t  valveTopupPct;   // Öffnung beim Nachfüllen
   bool     valveConfigured; // erst nach "Hahn einrichten" werden Servo-Pulse ausgegeben
-  // Regelung
-  float    kp, ki, kd;      // PID auf Fließrate (g/s -> % Öffnung)
-  float    flowMax_gs;      // max. Fließrate
-  float    flowMin_gs;      // min. Fließrate kurz vor Ziel
-  float    brakeTime_s;     // Soll-Fließrate = Rest / brakeTime
-  uint16_t maxFillTime_s;
+  // Regelung (sortenunabhängig)
+  float    kd;
+  float    tolTop_g;        // darüber gilt ein Glas als überfüllt
+  uint8_t  selSort;         // aktuelle Honigsorte
   // Ablauf
   bool     autoStart;
   uint8_t  brightness;      // 10..100 %
   // Hobbock / Zähler
-  float    inflight_g;      // gelernter Nachlauf des aktuellen Honigs (für alle Gläser)
   float    hobbockStart_g;
   float    hobbockUsed_g;
   uint32_t totalCount;
@@ -55,12 +63,18 @@ struct Settings {
 
 extern Settings    gSet;
 extern GlassMatrix gGlass;
+extern SortTable   gSorts;
 
 void storageInit();
 void saveSettings();
 void saveGlass();
 void resetGlassDefaults();
 void resetSettingsDefaults();
+void saveSorts();
+void resetSortDefaults();
+void resetSortLearning(uint8_t i);
+inline bool sortActive(uint8_t i) { return i < MAX_SORTS && gSorts.s[i].name[0] != 0; }
+inline HoneySort& selSort() { return gSorts.s[gSet.selSort < MAX_SORTS ? gSet.selSort : 0]; }
 
 inline bool classActive(uint8_t c) { return c < MAX_CLASSES && gGlass.classes_g[c] > 0; }
 inline bool typeActive(uint8_t t)  { return t < MAX_TYPES && gGlass.typeNames[t][0] != 0; }

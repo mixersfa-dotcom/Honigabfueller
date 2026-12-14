@@ -75,3 +75,13 @@ Passt die Darstellung nicht (Farben vertauscht, Touch gespiegelt), in `firmware/
 - Start erst, wenn der Puffer ≥ 5,8 V hat.
 - Überfüllung, Zeitüberschreitung, Glas entfernt, Waage stumm → Hahn zu, Alarm.
 - Regelung läuft in einem eigenen Task (1 ms), unabhängig von der Anzeige.
+- **Keine Überfüllung:** Der Hahn schließt bewusst *vor* dem Ziel (gelernter Nachlauf + Sicherheitsabstand
+  aus der gemessenen Streuung). Nach dem Beruhigen wird nachgewogen; fehlt etwas, folgen kurze
+  Nachdosier-Impulse gleicher Dauer (Ziel ≈ 1 g je Impuls). Ein Impuls wird nur gegeben, wenn auch ein
+  ungünstig großer Impuls (Mittel + 2 × Streuung) die Grenze Soll + Überfüll-Grenze nicht überschreiten kann.
+  Liegt ein Glas nach 25 Impulsen noch unter Soll, meldet das Gerät „Unterfüllt – Glas prüfen“.
+- **Honigsorten:** bis zu 5 Sorten mit eigenen Regelwerten und eigenem Gelernten. Voreingestellt:
+  *Cremig* (Frühtracht), *Flüssig* (Spättracht), *Akazie*. Auswahl unter „Hobbock & Honigsorte“,
+  die aktuelle Sorte steht auf dem Hauptbildschirm.
+- **Simulation:** `firmware/sim` prüft bei jedem Build alle drei Sorten mit je 60 Gläsern (500/250/125/90 g,
+  ±15 % Streuung von Fließrate, Faden und Nachlauf). Bedingung: jedes Glas Soll ≤ Ist ≤ Soll + 3 g.
