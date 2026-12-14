@@ -40,7 +40,12 @@ VIEW_W, VIEW_H = 73.4, 49.0
 DISP_C = (BOX / 2, 70.0)      # Mitte Display (eher hinten)
 BTN_Y = 24.0                  # Reihe Taster/Drehknopf vorn
 BTN_X = (28.0, 57.0, 88.0)    # grün, rot, Drehknopf
-CONN_X = (14.0, 37.0, 61.0, 84.0, 104.0)   # hinten: DC, Wippschalter, Fußtaster, Servo, USB
+# hinten (X-Position): DC, Wippschalter, Fußtaster, Servo, USB – USB ganz links, direkt am ESP32-Board
+CONN_X = (40.0, 62.0, 84.0, 103.0, 17.0)
+# ESP32 Dev Kit C (55 × 28) längs Y an der linken Wand, USB zeigt nach hinten
+ESP = (4.5, D - WALL - 56.0, 28.0, 55.0)      # x, y, Breite, Länge (1 mm Luft zu den Wänden)
+DISP_MOD = (92.4, 61.0, 6.0)                  # Display-Modul unter dem Deckel
+BOSS_H = 20.0                                 # Schraubnasen: nur bis unter das Display
 
 
 def base_plate():
@@ -76,11 +81,36 @@ def control_box():
         box = box.cut(back.center(x, z).circle(r).extrude(WALL + 3))
     box = box.cut(back.center(CONN_X[1], BASE_T + 20).rect(19.2, 12.9).extrude(WALL + 3))
     box = box.cut(back.center(CONN_X[4], BASE_T + 12).rect(11, 7).extrude(WALL + 3))
-    # Schraubdome M3 in den Ecken (Befestigung auf der Bodenplatte)
-    for x, y in [(8, 8), (BOX - 8, 8), (8, D - 8), (BOX - 8, D - 8)]:
-        box = box.union(cq.Workplane("XY").workplane(offset=BASE_T).center(x, y)
-                        .circle(4.5).circle(1.4).extrude(BOX_H - WALL))
+    # Schraubnasen M3 an den Seitenwänden, 20 mm hoch (unter dem Display-Modul),
+    # weit weg von Steckern und ESP32-Board. Schrauben von unten durch die Bodenplatte.
+    for x, y in BOSSES:
+        nose = (cq.Workplane("XY").workplane(offset=BASE_T).center(x, y).circle(4.2).extrude(BOSS_H)
+                .union(cq.Workplane("XY").workplane(offset=BASE_T)
+                       .center((x + (WALL if x < BOX / 2 else BOX - WALL)) / 2, y)
+                       .rect(abs(x - (WALL if x < BOX / 2 else BOX - WALL)) + 0.5, 8.4).extrude(BOSS_H)))
+        nose = nose.cut(cq.Workplane("XY").workplane(offset=BASE_T - 1).center(x, y).circle(1.35).extrude(BOSS_H + 2))
+        box = box.union(nose)
     return box, screen
+
+
+BOSSES = [(6.7, 20.0), (BOX - 6.7, 20.0), (6.7, 44.0), (BOX - 6.7, 76.0)]
+
+
+def inner_parts():
+    """Nur zur Kollisionsprüfung: ESP32-Board, Display-Modul, Steckerkörper innen."""
+    esp = (cq.Workplane("XY").workplane(offset=BASE_T + 4).center(ESP[0], ESP[1])
+           .rect(ESP[2], ESP[3], centered=False).extrude(12))
+    top = BASE_T + BOX_H
+    disp = (cq.Workplane("XY").workplane(offset=top - WALL - DISP_MOD[2]).center(*DISP_C)
+            .rect(DISP_MOD[0], DISP_MOD[1]).extrude(DISP_MOD[2]))
+    inner = cq.Workplane("XZ").workplane(offset=-(D - WALL))
+    bodies = None
+    for x, z, rr, l in [(CONN_X[0], BASE_T + 16, 5.5, 15), (CONN_X[2], BASE_T + 18, 7, 20),
+                        (CONN_X[3], BASE_T + 18, 7, 20)]:
+        b = inner.center(x, z).circle(rr).extrude(l)
+        bodies = b if bodies is None else bodies.union(b)
+    bodies = bodies.union(inner.center(CONN_X[1], BASE_T + 20).rect(19, 13).extrude(18))
+    return esp, disp, bodies
 
 
 def controls():
@@ -158,6 +188,7 @@ def glass(z):
 
 # ------------------------------------------------------------- Aufbau ------
 box, screen = control_box()
+esp_board, disp_mod, conn_bodies = inner_parts()
 green, red, knob, rocker, plugs = controls()
 sock, cell = cell_parts()
 hood, pad_top = pad()
@@ -170,6 +201,9 @@ parts = {
     "taster_rot": (red, (0.80, 0.10, 0.10)),
     "drehknopf": (knob, (0.10, 0.10, 0.11)),
     "hauptschalter": (rocker, (0.10, 0.10, 0.11)),
+    "esp32_board": (esp_board, (0.10, 0.35, 0.60)),
+    "display_modul": (disp_mod, (0.15, 0.45, 0.25)),
+    "stecker_innen": (conn_bodies, (0.35, 0.35, 0.38)),
     "stecker": (plugs, (0.12, 0.12, 0.12)),
     "waagen_unterteil": (scale_base(), (0.96, 0.78, 0.08)),
     "zellensockel": (sock, (0.30, 0.27, 0.24)),
@@ -201,4 +235,10 @@ if __name__ == "__main__":
         m.visual.face_colors = [int(c * 255) for c in col] + [255]
         scene.add_geometry(m, node_name=name, geom_name=name)
     scene.export(os.path.join(OUT, "honigabfueller.glb"))
+    # Kollisionsprüfung Steuerbox gegen Innenteile
+    for n in ("esp32_board", "display_modul", "stecker_innen"):
+        v = parts["steuerbox"][0].intersect(parts[n][0]).val().Volume()
+        print(f"Kollision steuerbox/{n}: {v:.1f} mm3")
+    v = parts["esp32_board"][0].intersect(parts["stecker_innen"][0]).val().Volume()
+    print(f"Kollision esp32/stecker: {v:.1f} mm3")
     print("ok", round(W), round(D), "Hoehe Box", BASE_T + BOX_H, "Waegeflaeche", round(pad_top, 1))

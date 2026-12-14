@@ -14,6 +14,9 @@ hous = geraet.parts["waagen_unterteil"][0]
 cutbox = (cq.Workplane("XY").workplane(offset=geraet.BASE_T + geraet.SCALE_H - geraet.WALL - 0.5)
           .center(geraet.CON_W + 1, -10).rect(200, 200, centered=False).extrude(60))
 items["waage_offen"] = (hous.cut(cutbox), (0.30, 0.27, 0.24))
+sbox = geraet.parts["steuerbox"][0]
+lidcut = cq.Workplane("XY").workplane(offset=geraet.BASE_T + 28).center(-20, -20).rect(200, 200, centered=False).extrude(40)
+items["steuerbox_offen"] = (sbox.cut(lidcut), (0.96, 0.78, 0.08))
 for name, (wp, col) in items.items():
     p = os.path.join(tmp, name + ".stl")
     cq.exporters.export(wp, p, tolerance=0.05, angularTolerance=0.08)
@@ -31,7 +34,7 @@ for name, (wp, col) in items.items():
     actors.append((name, a))
 
 
-def shot(fname, cam_pos, focal, view_up=(0, 0, 1), hide=("waage_offen",), size=(2400, 1650), cut=False):
+def shot(fname, cam_pos, focal, view_up=(0, 0, 1), hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen"), size=(2400, 1650), cut=False):
     r = vtk.vtkRenderer()
     r.GradientBackgroundOn(); r.SetBackground(0.96, 0.95, 0.92); r.SetBackground2(0.86, 0.84, 0.80)
     for n, a in actors:
@@ -54,8 +57,10 @@ F = (117, 57, 30)
 shot("ansicht_iso.png", (-230, -420, 380), (117, 57, 55))
 shot("ansicht_vorn.png", (117, -620, 60), (117, 57, 40))
 shot("ansicht_seite.png", (-560, 57, 70), (117, 57, 40))
-shot("ansicht_oben.png", (117, 57, 760), (117, 57, 0), view_up=(0, 1, 0), hide=("waage_offen", "glas_500g"))
+shot("ansicht_oben.png", (117, 57, 760), (117, 57, 0), view_up=(0, 1, 0), hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "glas_500g"))
 shot("ansicht_hinten.png", (300, 470, 210), (80, 100, 25))
 shot("ansicht_waage_innen.png", (330, -170, 230), (176, 57, 10),
-     hide=("waegeflaeche_edelstahl", "glas_500g", "waagen_unterteil"))
+     hide=("waegeflaeche_edelstahl", "glas_500g", "waagen_unterteil", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen"))
+shot("ansicht_steuerbox_innen.png", (-110, -150, 260), (57, 70, 10),
+     hide=("steuerbox", "display", "taster_gruen", "taster_rot", "drehknopf", "waage_offen", "glas_500g", "display_modul"))
 print("ok")

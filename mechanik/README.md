@@ -1,11 +1,11 @@
-# Mechanik – Gehäuse-Entwurf Rev D (ohne Servohalter)
+# Mechanik – Gehäuse-Entwurf Rev E (ohne Servohalter)
 
 ![Entwurf](export/ansicht_iso.png)
 
 Flach wie das Original, gespiegelt für Rechtshänder: zwei Quadrate auf einer **Edelstahl-Bodenplatte**
 (234 × 115 mm). **Links die Steuerbox** – Display oben, davor Taster **grün (Start)**, **rot (Stop)**
 und Drehknopf. **Rechts die Waage** mit abnehmbarer **Edelstahl-Wägefläche**.
-**Alle Anschlüsse hinten** (v. l.: USB, Servo, Fußtaster, Hauptschalter als flacher Wippschalter, DC).
+**Alle Anschlüsse hinten** (von vorn gesehen v. l.: USB, DC, Hauptschalter als flacher Wippschalter, Fußtaster, Servo).
 
 | Datei | Inhalt |
 |---|---|
@@ -18,7 +18,7 @@ und Drehknopf. **Rechts die Waage** mit abnehmbarer **Edelstahl-Wägefläche**.
 | Teil | Ausführung |
 |---|---|
 | Bodenplatte | Edelstahl 234 × 115 × 3, Gummi unten |
-| Steuerbox | PETG 115 × 115 × 40, Schraubdome M3 in den Ecken |
+| Steuerbox | PETG 115 × 115 × 40, 4 Schraubnasen M3 an den Seitenwänden (20 mm hoch, unter dem Display), Schrauben von unten durch die Bodenplatte |
 | Waagen-Unterteil | PETG 115 × 115 × 22, Spritzring um den Lastbolzen |
 | Wägefläche | Edelstahl-Haube 112 × 112, 10 mm umgekantet, Oberkante 33 mm |
 | Wägezelle | 5 kg Biegebalken mittig, Überlastanschlag 1,5 mm |
@@ -28,6 +28,8 @@ Neu erzeugen: `pip install cadquery trimesh vtk` → `python3 geraet.py` → `py
 **Offen:** Servohalter (Flanschmaß) · Taster grün/rot in Schaltplan und Firmware ·
 Elektronik in 40 mm Bauhöhe am Muster prüfen · Höhe Hobbock-Ständer.
 
-| Oben | Hinten | Waage innen |
+| Hinten | Steuerbox innen | Waage innen |
 |---|---|---|
-| ![](export/ansicht_oben.png) | ![](export/ansicht_hinten.png) | ![](export/ansicht_waage_innen.png) |
+| ![](export/ansicht_hinten.png) | ![](export/ansicht_steuerbox_innen.png) | ![](export/ansicht_waage_innen.png) |
+
+`geraet.py` prüft beim Erzeugen auf Kollisionen zwischen Gehäuse, ESP32-Board, Display-Modul und Steckern.
