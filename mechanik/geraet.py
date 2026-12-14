@@ -46,16 +46,23 @@ DISP_C = (BOX / 2, 70.0)      # Mitte Display (eher hinten)
 BTN_Y = 24.0                  # Reihe Taster/Drehknopf vorn
 BTN_X = (28.0, 57.0, 88.0)    # grün, rot, Drehknopf
 # hinten (X-Position): DC, Wippschalter, Fußtaster, Servo, USB – USB ganz links, direkt am ESP32-Board
-CONN_X = (40.0, 62.0, 84.0, 103.0, 17.0)
+CONN_X = (40.0, 62.0, 84.0, 103.0, 18.5)
 # ESP32 Dev Kit C (55 × 28) längs Y an der linken Wand, USB zeigt nach hinten
-ESP = (4.5, D - WALL - 56.0, 28.0, 55.0)      # x, y, Breite, Länge (1 mm Luft zu den Wänden)
+ESP = (4.55, D - WALL - 1.0 - 54.4, 27.9, 54.4)  # x, y, Breite, Länge – steckt in Buchsenleisten auf der Steuerplatine
+PCB_Z = BASE_T + 5.0                          # Unterkante Steuerplatine (Abstandsbolzen 5 mm)
+ESP_Z = PCB_Z + 1.6 + 8.5 + 2.5               # Unterkante ESP32-Board
+CABLE_Y = 52.0                                # Kabeldurchführung Wägezelle (Box rechts / Waage links)
 DISP_MOD = (92.4, 61.0, 6.0)                  # Display-Modul unter dem Deckel
 BOSS_H = 20.0                                 # Schraubnasen: nur bis unter das Display
 
 
 def base_plate():
-    return (cq.Workplane("XY").box(W, D, BASE_T, centered=(False, False, False))
-            .edges("|Z").fillet(5))
+    p = (cq.Workplane("XY").box(W, D, BASE_T, centered=(False, False, False)).edges("|Z").fillet(5))
+    # M3 senkkopf von unten: Schraubnasen der Steuerbox + Abstandsbolzen der Platine
+    for x, y in BOSSES + PCB_HOLES:
+        p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(x, y).circle(1.7).extrude(BASE_T + 2))
+        p = p.cut(cq.Workplane("XY").workplane(offset=-0.01).center(x, y).circle(3.2).workplane(offset=1.6).circle(1.7).loft())
+    return p
 
 
 def rubber():
@@ -94,7 +101,9 @@ def control_box():
     for x, z, r in [(CONN_X[0], BASE_T + 16, 6.0), (CONN_X[2], BASE_T + 18, 6.1), (CONN_X[3], BASE_T + 18, 6.1)]:
         box = box.cut(back.center(x, z).circle(r).extrude(WALL + 3))
     box = box.cut(back.center(CONN_X[1], BASE_T + 20).rect(19.2, 12.9).extrude(WALL + 3))
-    box = box.cut(back.center(CONN_X[4], BASE_T + 12).rect(11, 7).extrude(WALL + 3))
+    box = box.cut(back.center(CONN_X[4], ESP_Z + 3.1).rect(11, 7).extrude(WALL + 3))
+    # Kabel der Wägezelle durch die rechte Wand (gegenüber der Durchführung in der Waage)
+    box = box.cut(cq.Workplane("YZ").workplane(offset=BOX - WALL - 1).center(CABLE_Y, BASE_T + 14).circle(4).extrude(WALL + 2))
     # Schraubnasen M3 an den Seitenwänden, 20 mm hoch (unter dem Display-Modul),
     # weit weg von Steckern und ESP32-Board. Schrauben von unten durch die Bodenplatte.
     for x, y in BOSSES:
@@ -108,6 +117,7 @@ def control_box():
 
 
 BOSSES = [(6.7, 20.0), (BOX - 6.7, 20.0), (6.7, 44.0), (BOX - 6.7, 76.0)]
+PCB_HOLES = [(16, 21.5), (97, 8), (38, 107.5), (107.5, 107.5)]   # = H1…H4 in hardware/platine/design.py
 def display_glass():
     """Deckglas mit schwarzem Rand (Darstellung)."""
     top = BASE_T + BOX_H
@@ -135,8 +145,8 @@ def _unused_bezel():
 
 def inner_parts():
     """Nur zur Kollisionsprüfung: ESP32-Board, Display-Modul, Steckerkörper innen."""
-    esp = (cq.Workplane("XY").workplane(offset=BASE_T + 4).center(ESP[0], ESP[1])
-           .rect(ESP[2], ESP[3], centered=False).extrude(12))
+    esp = (cq.Workplane("XY").workplane(offset=ESP_Z).center(ESP[0], ESP[1])
+           .rect(ESP[2], ESP[3], centered=False).extrude(1.6 + 3.2))
     top = BASE_T + BOX_H
     # LCD + Platine unter dem Glas, Stecker/Kabel darunter (Platzhalter)
     disp = (cq.Workplane("XY").workplane(offset=top - GLASS_T - LCD_BODY[2]).center(*DISP_C)
@@ -151,6 +161,39 @@ def inner_parts():
         bodies = b if bodies is None else bodies.union(b)
     bodies = bodies.union(inner.center(CONN_X[1], BASE_T + 20).rect(19, 13).extrude(18))
     return esp, disp, bodies
+
+
+def board_parts():
+    """Steuerplatine + Bauteile als Klötze (Höhe aus design.py, Fläche aus dem Courtyard)."""
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hardware", "platine"))
+    import pcbnew, design as DS
+    from make_pcb import outline, X0, Y0
+    pcb = cq.Workplane("XY").workplane(offset=PCB_Z).polyline(outline()).close().extrude(1.6)
+    for x, y in PCB_HOLES:
+        pcb = pcb.cut(cq.Workplane("XY").workplane(offset=PCB_Z - 1).center(x, y).circle(1.6).extrude(4))
+    stand = None
+    for x, y in PCB_HOLES:
+        st = cq.Workplane("XY").workplane(offset=BASE_T).center(x, y).polygon(6, 6.4).extrude(5).faces(">Z").workplane().hole(3)
+        stand = st if stand is None else stand.union(st)
+    brd = pcbnew.LoadBoard(os.path.join(os.path.dirname(DS.__file__), "honigabfueller.kicad_pcb"))
+    H = {p["ref"]: p["h"] for p in DS.P}
+    comps = None
+    for fp in brd.GetFootprints():
+        h = H.get(fp.GetReference(), 0)
+        if h <= 0 or fp.GetReference() == "U7": continue
+        cy = fp.GetCourtyard(pcbnew.F_CrtYd)
+        bb = cy.BBox() if not cy.IsEmpty() else fp.GetBoundingBox(False, False)
+        x0 = pcbnew.ToMM(bb.GetLeft()) - X0 + 0.25; x1 = pcbnew.ToMM(bb.GetRight()) - X0 - 0.25
+        y0 = Y0 - pcbnew.ToMM(bb.GetBottom()) + 0.25; y1 = Y0 - pcbnew.ToMM(bb.GetTop()) - 0.25
+        c = cq.Workplane("XY").workplane(offset=PCB_Z + 1.6).center(x0, y0).rect(x1 - x0, y1 - y0, centered=False).extrude(h)
+        comps = c if comps is None else comps.union(c)
+    # Buchsenleisten ESP32
+    for x in (5.8, 31.2):
+        c = (cq.Workplane("XY").workplane(offset=PCB_Z + 1.6).center(x - 1.27, ESP[1] + 54.4 - 4.5 - 46.99)
+             .rect(2.54, 48.26, centered=False).extrude(8.5))
+        comps = comps.union(c)
+    return pcb, stand, comps
 
 
 def controls():
@@ -179,7 +222,7 @@ def scale_base():
     bx = PAD_C[0] + 25
     s = s.cut(cq.Workplane("XY").workplane(offset=top - WALL - 1).center(bx, PAD_C[1]).circle(10).extrude(WALL + 2))
     s = s.union(cq.Workplane("XY").workplane(offset=top).center(bx, PAD_C[1]).circle(14).circle(10).extrude(2.5))
-    s = s.cut(cq.Workplane("YZ").workplane(offset=X_SC - 1).center(D - 20, BASE_T + 8).rect(12, 8).extrude(WALL + 2))
+    s = s.cut(cq.Workplane("YZ").workplane(offset=X_SC - 1).center(CABLE_Y, BASE_T + 14).circle(4).extrude(WALL + 2))
     return s
 
 
@@ -229,6 +272,7 @@ def glass(z):
 # ------------------------------------------------------------- Aufbau ------
 box, screen = control_box()
 esp_board, disp_mod, conn_bodies = inner_parts()
+pcb_plate, pcb_standoffs, pcb_comps = board_parts()
 green, red, knob, rocker, plugs = controls()
 sock, cell = cell_parts()
 hood, pad_top = pad()
@@ -243,6 +287,9 @@ parts = {
     "drehknopf": (knob, (0.10, 0.10, 0.11)),
     "hauptschalter": (rocker, (0.10, 0.10, 0.11)),
     "esp32_board": (esp_board, (0.10, 0.35, 0.60)),
+    "steuerplatine": (pcb_plate, (0.05, 0.40, 0.20)),
+    "platine_bauteile": (pcb_comps, (0.85, 0.85, 0.80)),
+    "abstandsbolzen": (pcb_standoffs, (0.80, 0.70, 0.30)),
     "display_modul": (disp_mod, (0.15, 0.45, 0.25)),
     "stecker_innen": (conn_bodies, (0.35, 0.35, 0.38)),
     "stecker": (plugs, (0.12, 0.12, 0.12)),
@@ -282,4 +329,13 @@ if __name__ == "__main__":
         print(f"Kollision steuerbox/{n}: {v:.1f} mm3")
     v = parts["esp32_board"][0].intersect(parts["stecker_innen"][0]).val().Volume()
     print(f"Kollision esp32/stecker: {v:.1f} mm3")
+    # Platine: Bauteile gegen Gehäuse, Display, Stecker innen, Taster/Drehgeber
+    for a in ("platine_bauteile", "steuerplatine", "esp32_board"):
+        for b in ("steuerbox", "display_modul", "stecker_innen", "taster_gruen", "taster_rot", "drehknopf"):
+            if a == b: continue
+            try:
+                v = parts[a][0].intersect(parts[b][0]).val().Volume()
+            except Exception:
+                v = 0.0
+            if v > 0.5: print(f"KOLLISION {a}/{b}: {v:.1f} mm3")
     print("ok", round(W), round(D), "Hoehe Box", BASE_T + BOX_H, "Waegeflaeche", round(pad_top, 1))
