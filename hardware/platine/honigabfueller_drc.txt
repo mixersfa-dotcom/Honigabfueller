@@ -1,113 +1,149 @@
 ** Drc report for honigabfueller.kicad_pcb **
-** Created on 2026-12-14 12:18:27 **
+** Created on 2026-12-14 12:21:09 **
 
-** Found 24 DRC violations **
-[starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
-    Local override; Severity: warning
-    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
-    @(137.3150 mm, 98.5000 mm): PTH pad 2 [GND] of J4
-[starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
-    Local override; Severity: warning
-    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
-    @(176.2750 mm, 81.2000 mm): Pad 2 [GND] of C6 on F.Cu
+** Found 28 DRC violations **
 [starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
     Local override; Severity: warning
     @(103.5000 mm, 146.5000 mm): Zone [GND] on B.Cu
-    @(105.8000 mm, 73.4600 mm): PTH pad 26 [GND] of U7
-[starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
-    Local override; Severity: warning
-    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
-    @(168.6323 mm, 73.0000 mm): PTH pad 2 [GND] of C1
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(122.8000 mm, 66.9775 mm): Footprint D8
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(112.0000 mm, 81.0000 mm): Footprint C22
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(120.5000 mm, 87.0000 mm): Footprint C24
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(117.0000 mm, 56.5875 mm): Footprint U3
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(111.0000 mm, 56.0000 mm): Footprint C17
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(114.0000 mm, 66.5000 mm): Footprint C21
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(122.5000 mm, 87.0000 mm): Footprint R15
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(124.5000 mm, 87.0000 mm): Footprint R14
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(122.0000 mm, 81.0000 mm): Footprint C23
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(113.0000 mm, 56.0000 mm): Footprint C18
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(121.5000 mm, 56.5000 mm): Footprint C19
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(117.0000 mm, 61.4000 mm): Footprint L2
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(125.0000 mm, 42.0000 mm): Footprint R10
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(121.0000 mm, 42.0000 mm): Footprint C14
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(111.5000 mm, 66.5000 mm): Footprint C20
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(117.0225 mm, 47.0000 mm): Footprint D6
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(116.0000 mm, 74.5375 mm): Footprint U4
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(116.0000 mm, 87.0875 mm): Footprint D9
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(123.0000 mm, 42.0000 mm): Footprint R11
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(117.0225 mm, 51.5000 mm): Footprint D7
+    @(137.3150 mm, 98.5000 mm): PTH pad 2 [GND] of J4
+[clearance]: Clearance violation (netclass 'GNDPLANE' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'GNDPLANE'; Severity: error
+    @(170.7750 mm, 96.0000 mm): Track [GND] on F.Cu, length 2.4750 mm
+    @(170.5481 mm, 97.3231 mm): Track [ENC_A] on F.Cu, length 1.8711 mm
+[clearance]: Clearance violation (netclass 'P040' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'P040'; Severity: error
+    @(172.5000 mm, 100.4750 mm): Track [GND] on F.Cu, length 2.9750 mm
+    @(171.3836 mm, 101.8586 mm): Track [+3V3] on F.Cu, length 1.9567 mm
+[clearance]: Clearance violation (netclass 'P040' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'P040'; Severity: error
+    @(172.5000 mm, 100.4750 mm): Track [GND] on F.Cu, length 2.9750 mm
+    @(181.3004 mm, 101.8586 mm): Track [+3V3] on F.Cu, length 9.9168 mm
+[clearance]: Clearance violation (netclass 'GNDPLANE' clearance 0.2000 mm; actual 0.1928 mm)
+    Rule: netclass 'GNDPLANE'; Severity: error
+    @(115.9750 mm, 115.5000 mm): Track [GND] on F.Cu, length 2.2750 mm
+    @(117.2952 mm, 116.0178 mm): Track [BTN_STOP] on F.Cu, length 1.1389 mm
+[clearance]: Clearance violation (netclass 'GNDPLANE' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'GNDPLANE'; Severity: error
+    @(115.9750 mm, 115.5000 mm): Track [GND] on F.Cu, length 2.2750 mm
+    @(117.2952 mm, 110.5731 mm): Track [BTN_STOP] on F.Cu, length 5.4447 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1454 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(105.8737 mm, 84.8900 mm): Track [TFT_SCK] on F.Cu, length 0.5292 mm
+    @(106.1799 mm, 85.1402 mm): Track [TFT_MOSI] on F.Cu, length 0.6399 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1454 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(105.8737 mm, 84.8900 mm): Track [TFT_SCK] on F.Cu, length 0.5292 mm
+    @(106.4446 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.3743 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1434 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(105.9668 mm, 84.7969 mm): Track [TFT_SCK] on F.Cu, length 0.1317 mm
+    @(106.1799 mm, 85.1402 mm): Track [TFT_MOSI] on F.Cu, length 0.6399 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1434 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(105.9668 mm, 84.7969 mm): Track [TFT_SCK] on F.Cu, length 0.1317 mm
+    @(106.4446 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.3743 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1027 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.0992 mm, 84.7969 mm): Track [TFT_SCK] on F.Cu, length 0.1324 mm
+    @(106.1799 mm, 85.1402 mm): Track [TFT_MOSI] on F.Cu, length 0.6399 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0498 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.0992 mm, 84.7969 mm): Track [TFT_SCK] on F.Cu, length 0.1324 mm
+    @(106.4446 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.3743 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1042 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.0992 mm, 84.7969 mm): Track [TFT_SCK] on F.Cu, length 0.1324 mm
+    @(106.6546 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.2100 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.2337 mm, 84.9314 mm): Track [TFT_SCK] on F.Cu, length 0.1902 mm
+    @(106.1799 mm, 85.1402 mm): Track [TFT_MOSI] on F.Cu, length 0.6399 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.2337 mm, 84.9314 mm): Track [TFT_SCK] on F.Cu, length 0.1902 mm
+    @(106.4446 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.3743 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1746 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.2337 mm, 84.9314 mm): Track [TFT_SCK] on F.Cu, length 0.1902 mm
+    @(118.5857 mm, 96.8066 mm): Track [TFT_MOSI] on F.Cu, length 16.8731 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.2337 mm, 84.9314 mm): Track [TFT_SCK] on F.Cu, length 0.1902 mm
+    @(106.6546 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.2100 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.2337 mm, 84.9315 mm): Track [TFT_SCK] on F.Cu, length 0.0001 mm
+    @(106.1799 mm, 85.1402 mm): Track [TFT_MOSI] on F.Cu, length 0.6399 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.2337 mm, 84.9315 mm): Track [TFT_SCK] on F.Cu, length 0.0001 mm
+    @(106.4446 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.3743 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1746 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.2337 mm, 84.9315 mm): Track [TFT_SCK] on F.Cu, length 0.0001 mm
+    @(118.5857 mm, 96.8066 mm): Track [TFT_MOSI] on F.Cu, length 16.8731 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.2337 mm, 84.9315 mm): Track [TFT_SCK] on F.Cu, length 0.0001 mm
+    @(106.6546 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.2100 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.1821 mm, 84.9831 mm): Track [TFT_SCK] on F.Cu, length 0.0730 mm
+    @(106.1799 mm, 85.1402 mm): Track [TFT_MOSI] on F.Cu, length 0.6399 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.1821 mm, 84.9831 mm): Track [TFT_SCK] on F.Cu, length 0.0730 mm
+    @(106.4446 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.3743 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.1746 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.1821 mm, 84.9831 mm): Track [TFT_SCK] on F.Cu, length 0.0730 mm
+    @(118.5857 mm, 96.8066 mm): Track [TFT_MOSI] on F.Cu, length 16.8731 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(106.1821 mm, 84.9831 mm): Track [TFT_SCK] on F.Cu, length 0.0730 mm
+    @(106.6546 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.2100 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(105.3126 mm, 84.9831 mm): Track [TFT_SCK] on F.Cu, length 0.8695 mm
+    @(106.1799 mm, 85.1402 mm): Track [TFT_MOSI] on F.Cu, length 0.6399 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0000 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(105.3126 mm, 84.9831 mm): Track [TFT_SCK] on F.Cu, length 0.8695 mm
+    @(106.4446 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.3743 mm
+[clearance]: Clearance violation (netclass 'Default' clearance 0.2000 mm; actual 0.0337 mm)
+    Rule: netclass 'Default'; Severity: error
+    @(105.3126 mm, 84.9831 mm): Track [TFT_SCK] on F.Cu, length 0.8695 mm
+    @(106.6546 mm, 84.8755 mm): Track [TFT_MOSI] on F.Cu, length 0.2100 mm
 
-** Found 2 unconnected pads **
+** Found 7 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(190.6000 mm, 68.9500 mm): Zone [+6V5] on F.Cu
+    @(190.6000 mm, 68.9500 mm): Zone [+6V5] on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
     @(177.6750 mm, 81.2000 mm): Pad 1 [+6V5] of R3 on F.Cu
-    @(192.6500 mm, 88.0000 mm): Track [+6V5] on F.Cu, length 2.1519 mm
+    @(190.6000 mm, 68.9500 mm): Zone [+6V5] on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
-    @(172.5000 mm, 100.4750 mm): PTH pad 2 [GND] of J5
     @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
+    @(176.2750 mm, 81.2000 mm): Pad 2 [GND] of C6 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
+    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
+    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(176.2600 mm, 66.3250 mm): Zone [SW1] on F.Cu
+    @(176.2600 mm, 66.3250 mm): Zone [SW1] on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; Severity: error
+    @(176.2600 mm, 66.3250 mm): Zone [SW1] on F.Cu
+    @(176.2600 mm, 66.3250 mm): Zone [SW1] on F.Cu
 
 ** Found 0 Footprint errors **
 

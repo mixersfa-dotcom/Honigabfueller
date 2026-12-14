@@ -31,8 +31,11 @@ def free(board, pos, r, net, skip=None):
     return True
 
 def seg_free(board, a, b, own):
-    """Kurze Massebahn (0,4 mm) darf keine fremden Pads berühren."""
+    """Kurze Massebahn (0,4 mm) darf keine fremden Pads oder Bahnen berühren."""
     seg = pcbnew.SHAPE_SEGMENT(pcbnew.VECTOR2I(a), pcbnew.VECTOR2I(b), MM(0.4))
+    for t in board.GetTracks():
+        if t.GetNetname() == "GND": continue
+        if t.GetEffectiveShape().Collide(seg, MM(0.22)): return False
     for fp in board.GetFootprints():
         for p in fp.Pads():
             if p is own or p.GetNetname() == "GND": continue
@@ -86,6 +89,9 @@ def export_dsn(board, path):
     s = re.sub(r"\(keepout \"\" \(polygon [^)]*\)\)\s*", "", s)
     # Fanout-Vias/Bahnen sind fest
     s = s.replace("(net GND)(type route)", "(net GND)(type protect)")
+    # Router mit etwas mehr Abstand arbeiten lassen als die DRC verlangt (Rundungsreserve)
+    s = re.sub(r"\(clearance 200(\.\d+)?\)", "(clearance 230)", s)
+    s = re.sub(r"\(clearance 200(\.\d+)? \(type default_smd\)\)", "(clearance 230 (type default_smd))", s)
     open(path, "w").write(s)
 
 if __name__ == "__main__":
