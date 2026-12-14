@@ -508,7 +508,7 @@ namespace HonigUpdater
         {
             float y = 50;
             using (var f = F(12, FontStyle.Bold)) T(g, $"Einzelwerte · Charge {c.Lot} · {c.Product}", f, Ink, L, y);
-            using (var f = F(7)) T(g, "Füllmengen in g (Abfüller-Waage) · Hinweis: K = Kontrollwägung geeichte Waage · AU = Abbruch unterfüllt · AÜ = Abbruch überfüllt · G = über Überfüll-Grenze · T = Glas nicht eingelernt", f, Dim, L, y + 24, R - L);
+            using (var f = F(7)) T(g, "Werte in g · Hinweis: K = Kontrolle geeichte Waage · AU/AÜ = Abbruch unter-/überfüllt · G = über Überfüll-Grenze · T = nicht eingelernt", f, Dim, L, y + 24, R - L);
             y += 46;
             int start = (part - 1) * RowsPerSinglePage;
             var rows = c.Records.Skip(start).Take(RowsPerSinglePage).ToList();
