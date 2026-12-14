@@ -1,4 +1,4 @@
-# Mechanik – Gehäuse-Entwurf Rev F (ohne Servohalter)
+# Mechanik – Gehäuse-Entwurf Rev G (ohne Servohalter)
 
 ![Entwurf](export/ansicht_iso.png)
 
@@ -13,12 +13,12 @@ und Drehknopf. **Rechts die Waage** mit abnehmbarer **Edelstahl-Wägefläche**.
 | `render.py` | Erzeugt die Ansichten (`export/ansicht_*.png`) |
 | `entwurf_3d.html` | Drehbare 3D-Ansicht (im Browser öffnen) |
 | `export/honigabfueller.step` | Gesamtmodell für CAD (Fusion, FreeCAD …) |
-| `export/*.stl` | Druckteile: `steuerbox`, `blende`, `waagen_unterteil`, `lasttraeger`, `zellensockel` |
+| `export/*.stl` | Druckteile: `steuerbox`, `waagen_unterteil`, `lasttraeger`, `zellensockel` |
 
 | Teil | Ausführung |
 |---|---|
 | Bodenplatte | Edelstahl 234 × 115 × 3, Gummi unten |
-| Display | Waveshare 3,5" **von oben eingesetzt**: Tasche 93,0 × 61,6 mit Auflagekante an den Längsseiten (kurze Seiten frei für Stiftleiste/FPC), gehalten von einer **Blende** (Druckteil, 4 × M2). `DISP_T` = Glasoberkante bis Unterkante Platine (Annahme 4,5 mm) am echten Modul nachmessen. |
+| Display | Waveshare 3,5" Capacitive Touch LCD (SKU 29318) **von oben**: das Deckglas mit schwarzem Rand (61,00 × 92,44) liegt **bündig** in einer Vertiefung (`GLASS_T` 1,8 mm), auf dem Rand mit doppelseitigem VHB-Band geklebt. LCD und Platine gehen durch den Durchbruch darunter (`OPEN_W × OPEN_H` = 85,4 × 56). Griffmulde zum Heraushebeln. **Glasdicke und Größe von LCD/Platine am echten Modul nachmessen.** |
 | Steuerbox | PETG 115 × 115 × 40, 4 Schraubnasen M3 an den Seitenwänden (20 mm hoch, unter dem Display), Schrauben von unten durch die Bodenplatte |
 | Waagen-Unterteil | PETG 115 × 115 × 22, Spritzring um den Lastbolzen |
 | Wägefläche | Edelstahl-Haube 112 × 112, 10 mm umgekantet, Oberkante 33 mm |

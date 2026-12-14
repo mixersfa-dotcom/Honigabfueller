@@ -8,7 +8,7 @@ Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Or
 | Pos | Bauteil | Typ / Wert | Menge | Hinweis |
 |---|---|---|---|---|
 | 1 | Mikrocontroller | AZDelivery ESP32 NodeMCU Dev Kit C (WROOM-32, CP2102) | 1 | Pin 12 frei lassen (Boot) |
-| 2 | Display | Waveshare 3,5" Capacitive Touch LCD: IPS 320×480, ST7796S + FT6336U, SPI + I²C | 1 | an 3,3 V betreiben (Versorgung = Logikpegel), ca. 63 mA |
+| 2 | Display | Waveshare 3,5" Capacitive Touch LCD (SKU 29318): IPS 320×480, ST7796S + FT6336U, Deckglas 61 × 92,44 | 1 | an 3,3 V betreiben (Versorgung = Logikpegel), ca. 63 mA |
 | 3 | Drehgeber | KY-040 mit Taster + Drehknopf | 1 | 10 nF an CLK/DT |
 | 4 | Fußtaster | Fußschalter Schließer, spritzwassergeschützt | 1 | GX12 statt Klinke |
 | 5 | Steckverbinder Fußtaster | GX12-2pol Buchse + Stecker | 1 |  |
@@ -88,5 +88,5 @@ Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Or
 | 49 | Lastträger | PETG-Druck: Brücke + Kreuz unter der Wägefläche | 1 | trägt die Edelstahl-Wägefläche |
 | 50 | Wägefläche | Edelstahl-Haube 112 × 112, 1,5 mm, Rand 10 mm umgekantet | 1 | abnehmbar zum Spülen |
 | 51 | Bodenplatte | Edelstahl 234 × 115 × 3 mm + Gummi unten | 1 | trägt Steuerbox und Waage |
-| 52 | Display-Blende | PETG-Druck, hält das Display von oben | 1 | 4 × M2 |
-| 53 | Schrauben | Edelstahl M2/M3/M4/M5 + Einschmuttern | 1 | M2 × 8 für die Display-Blende |
+| 52 | Klebeband Display | Doppelseitiges VHB-Band (z. B. 3M), 0,5 mm, 3 mm breit | 1 | Deckglas auf dem Rand der Vertiefung |
+| 53 | Schrauben | Edelstahl M3/M4/M5 + Einschmuttern | 1 |  |
