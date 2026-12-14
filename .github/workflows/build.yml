@@ -91,10 +91,18 @@ jobs:
           Get-Content protokoll-test/pruefung.txt -ErrorAction SilentlyContinue
           Get-Content protokoll-test/fehler.txt -ErrorAction SilentlyContinue
           if ($p.ExitCode -ne 0) { throw "Protokoll-Test fehlgeschlagen ($($p.ExitCode))" }
-          foreach ($n in "01","02","04") { Write-Output "B64SEITE$n $([Convert]::ToBase64String([IO.File]::ReadAllBytes("protokoll-test/seite_$n.png")))" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: protokoll-test, path: protokoll-test/* }
+      - name: Beispielausdruck in Zweig "protokoll-beispiel" ablegen
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          mkdir bsp && cp protokoll-test/* bsp/ && cd bsp
+          git init -q -b protokoll-beispiel
+          git -c user.name=CI -c user.email=ci@noreply add .
+          git -c user.name=CI -c user.email=ci@noreply commit -qm "Beispielausdruck Chargenprotokoll (${GITHUB_SHA::7})"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" protokoll-beispiel
       - uses: actions/upload-artifact@v4
         with: { name: windows-app, path: out/HonigUpdater.exe }
 
