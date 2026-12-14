@@ -95,6 +95,7 @@ float Core::step(const Inputs& in, Result& res) {
       out = 0;
       if (in.gross < 10.0f) { sawEmpty = true; enter(State::Idle, t); break; }
       if (in.stable && fabsf(in.gross - tare) > 2.0f) { tare = in.gross; tState = t; }  // Deckel/Glas getauscht
+      if (in.cmdStop) { autoBlocked = true; break; }                 // Stop: Autostart für dieses Glas aus
       ready_start: {
         bool want = in.cmdStart ||
                     (p.autoStart && !autoBlocked && in.stable && (t - tState) > 800);

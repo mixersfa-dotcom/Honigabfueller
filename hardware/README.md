@@ -2,7 +2,7 @@
 
 | Datei | Inhalt |
 |---|---|
-| [schaltplan.png](schaltplan.png) / [schaltplan.svg](schaltplan.svg) | Schaltplan Rev C (Netzlabel-Stil: gleiche Beschriftung = verbunden) |
+| [schaltplan.png](schaltplan.png) / [schaltplan.svg](schaltplan.svg) | Schaltplan Rev D (Netzlabel-Stil: gleiche Beschriftung = verbunden) |
 | [schaltplan.html](schaltplan.html) | Schaltplan mit Pinbelegung und Prüfhinweisen (im Browser öffnen) |
 | [stueckliste.md](stueckliste.md) / [stueckliste.csv](stueckliste.csv) | Stückliste |
 | `schaltplan_generator.py` + `schaltplan_daten.json` | Quelle: `python3 schaltplan_generator.py schaltplan_daten.json schaltplan` erzeugt SVG + HTML neu |

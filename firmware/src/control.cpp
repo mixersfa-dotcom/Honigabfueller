@@ -64,6 +64,10 @@ namespace {
 
       Input::poll();
       Buzzer::poll();
+      // Roter Taster: Hahn sofort zu – in jedem Modus, ohne auf den nächsten Messwert zu warten
+      const bool stopEvt = Input::stopEvent();
+      const bool startEvt = Input::startEvent();
+      if (stopEvt || Input::stopHeld()) Valve::close();
 
       // 2) Befehle
       Msg m;
@@ -159,6 +163,15 @@ namespace {
           in.powerOk = Power::mainOk();
           in.bufferReady = Power::bufferReady() && Valve::enabled();
           in.cmdStart = cmdStart; in.cmdStop = cmdStop; in.cmdAck = cmdAck;
+          if (stopEvt) {
+            if (core.state() == fill::State::Error) in.cmdAck = true;
+            else in.cmdStop = true;
+          }
+          if (startEvt) {
+            if (core.state() == fill::State::Error) in.cmdAck = true;
+            else in.cmdStart = true;
+          }
+          if (Input::stopHeld()) in.cmdStart = false;          // Stop gewinnt immer
           if (Input::footEvent()) {
             fill::State s = core.state();
             if (s == fill::State::Filling || s == fill::State::Topup) in.cmdStop = true;
@@ -168,7 +181,7 @@ namespace {
           cmdStart = cmdStop = cmdAck = false;
           fill::Result res;
           float out = core.step(in, res);
-          if (Power::mainOk()) Valve::set(out); else Valve::close();
+          if (Power::mainOk() && !Input::stopHeld()) Valve::set(out); else Valve::close();
           if (res.done) { onDone(res); portENTER_CRITICAL(&mux); st.doneSeq++; portEXIT_CRITICAL(&mux); }
           if (core.state() != lastState) {
             if (core.state() == fill::State::Error) Buzzer::alarm();
@@ -182,6 +195,7 @@ namespace {
         Input::footEvent();
         if (!Power::mainOk()) Valve::close();
         if (svcOpenUntil && (int32_t)(millis() - svcOpenUntil) > 0) { Valve::close(); svcOpenUntil = 0; }
+        if (stopEvt) svcOpenUntil = 0;                        // Stop im Service: bleibt zu
       }
 
       Valve::update();

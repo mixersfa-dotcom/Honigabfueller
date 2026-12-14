@@ -131,6 +131,31 @@ int main() {
   noAutostart("volles Glas nach Neustart (kein leerer Teller)", 710, 210, false);
   noAutostart("nicht eingelerntes Glas", 210, 0, true);
   noAutostart("volles eingelerntes Glas auf leeren Teller", 710, 210, true);
+  // ---- Test: roter Taster während des Füllens, danach grün ----
+  {
+    fill::Core c; c.p.nominal_g = 500; c.p.tareExpected_g = 210; c.reset();
+    Plant pl; pl.h = honeys[1]; Meas m; fill::Result res;
+    float t = 0, valve = 0, next = 0; bool placed = false, stopOk = true, done = false;
+    for (int i = 0; i < 90000 && !done; i++) {
+      if (!placed && t > 0.3f) { pl.glass = 210; placed = true; }
+      float lc = pl.step(valve, 0.001f);
+      if (t >= next) {
+        next += 0.0125f; m.add(t, lc);
+        fill::Inputs in{}; in.t_ms = (uint32_t)(t * 1000) + 1; in.gross = m.filt; in.grossFast = m.last();
+        in.flow = m.flow(); in.stable = m.stable(); in.scaleOk = in.powerOk = in.bufferReady = true;
+        in.cmdStop = (t > 4.0f && t < 4.02f);
+        in.cmdStart = (t > 7.0f && t < 7.02f);
+        valve = c.step(in, res);
+        if (t > 4.05f && t < 7.0f && valve > 0) stopOk = false;
+        if (res.done) done = true;
+      }
+      t += 0.001f;
+    }
+    float dev = pl.glass - 210 - 500;
+    bool ok = stopOk && done && dev >= 0 && dev < 15;
+    printf("\nTest %-48s %s (Abw. %+.1f g)", "Stop waehrend Fuellen, dann Weiter", ok ? "ok" : "FEHLER", dev);
+    if (!ok) failures++;
+  }
   printf("\n\nKombinationen mit Unterfuellung / fehlgeschlagene Tests: %d\n", failures);
   return failures ? 1 : 0;
 }

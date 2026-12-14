@@ -53,6 +53,8 @@
 #define PIN_ENC_B     17
 #define PIN_ENC_SW    25
 #define PIN_FOOT      26
+#define PIN_BTN_START 19      // Taster grün (Start/Weiter)
+#define PIN_BTN_STOP  15      // Taster rot (Stop/Pause) – Strapping-Pin, nur Schließer gegen GND
 #define PIN_BUZZER     4
 
 // ---------- Spannungsüberwachung (ADC1) ----------

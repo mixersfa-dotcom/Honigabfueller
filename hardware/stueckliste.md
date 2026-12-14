@@ -13,8 +13,8 @@ Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Or
 | 4 | Fußtaster | Fußschalter Schließer, spritzwassergeschützt | 1 | GX12 statt Klinke |
 | 5 | Steckverbinder Fußtaster | GX12-2pol Buchse + Stecker | 1 |  |
 | 6 | ESD-Schutz Fußtaster | PESD3V3S1BL oder SMF3.3A | 1 | direkt an der Buchse |
-| 7 | Taster Start (grün) | Drucktaster Schließer Ø 12 mm, grüne Kappe | 1 | GPIO noch festlegen |
-| 8 | Taster Stop (rot) | Drucktaster Schließer Ø 12 mm, rote Kappe | 1 | GPIO noch festlegen |
+| 7 | Taster Start (grün) | Drucktaster Schließer Ø 12 mm, grüne Kappe | 1 | GPIO19, gegen GND |
+| 8 | Taster Stop (rot) | Drucktaster Schließer Ø 12 mm, rote Kappe | 1 | GPIO15, gegen GND – schließt den Hahn sofort |
 | 9 | Summer | Aktiver Summer 5 V | 1 |  |
 | 10 | Transistor Summer | BC337 | 1 | 1 kΩ an Basis |
 

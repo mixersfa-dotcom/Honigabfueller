@@ -239,7 +239,7 @@ namespace Power {
 }
 
 // ============================================================================
-//  Drehgeber, Fußtaster
+//  Drehgeber, Fußtaster, Taster grün/rot
 // ============================================================================
 namespace {
   volatile int32_t encCount = 0;
@@ -253,20 +253,38 @@ namespace {
     encState = s;
   }
 
-  bool footStable = false, footLast = false, footArmed = false, footEvt = false;
-  uint32_t footChangeMs = 0;
+  // Entprellter Taster gegen GND: Ereignis bei Druck, aber erst nachdem er einmal losgelassen war
+  struct Btn {
+    uint8_t pin; bool stable = false, last = false, armed = false, evt = false; uint32_t changeMs = 0;
+    void begin(uint8_t p) {
+      pin = p; pinMode(pin, INPUT_PULLUP);
+      stable = last = (digitalRead(pin) == LOW);
+      armed = !stable;                       // beim Einschalten gedrückt -> erst loslassen
+    }
+    void poll() {
+      bool now = digitalRead(pin) == LOW;
+      if (now != last) { last = now; changeMs = millis(); }
+      if (millis() - changeMs > 40 && now != stable) {
+        stable = now;
+        if (stable && armed) evt = true;
+        if (!stable) armed = true;
+      }
+    }
+    bool take() { bool e = evt; evt = false; return e; }
+  };
+  Btn foot, bStart, bStop;
 }
 namespace Input {
   void begin() {
     pinMode(PIN_ENC_A, INPUT_PULLUP);
     pinMode(PIN_ENC_B, INPUT_PULLUP);
     pinMode(PIN_ENC_SW, INPUT_PULLUP);
-    pinMode(PIN_FOOT, INPUT_PULLUP);       // extern 10k + RC, intern zusätzlich
+    foot.begin(PIN_FOOT);                  // extern 10k + RC, intern zusätzlich
+    bStart.begin(PIN_BTN_START);
+    bStop.begin(PIN_BTN_STOP);
     encState = (digitalRead(PIN_ENC_A) << 1) | digitalRead(PIN_ENC_B);
     attachInterrupt(PIN_ENC_A, encIsr, CHANGE);
     attachInterrupt(PIN_ENC_B, encIsr, CHANGE);
-    footStable = footLast = (digitalRead(PIN_FOOT) == LOW);
-    footArmed = !footStable;               // beim Start gedrückt -> erst loslassen
   }
   int32_t encoderDelta() {
     int32_t c = encCount / 4;              // KY-040: 4 Flanken pro Raste
@@ -275,16 +293,11 @@ namespace Input {
     return d;
   }
   bool encoderPressed() { return digitalRead(PIN_ENC_SW) == LOW; }
-  void poll() {
-    bool now = digitalRead(PIN_FOOT) == LOW;
-    if (now != footLast) { footLast = now; footChangeMs = millis(); }
-    if (millis() - footChangeMs > 50 && now != footStable) {
-      footStable = now;
-      if (footStable && footArmed) footEvt = true;
-      if (!footStable) footArmed = true;
-    }
-  }
-  bool footEvent() { bool e = footEvt; footEvt = false; return e; }
+  void poll() { foot.poll(); bStart.poll(); bStop.poll(); }
+  bool footEvent()  { return foot.take(); }
+  bool startEvent() { return bStart.take(); }
+  bool stopEvent()  { return bStop.take(); }
+  bool stopHeld()   { return digitalRead(PIN_BTN_STOP) == LOW; }
 }
 
 // ============================================================================

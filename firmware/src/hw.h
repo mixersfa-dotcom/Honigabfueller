@@ -54,6 +54,9 @@ namespace Input {
   int32_t encoderDelta();       // Rastschritte seit letztem Aufruf
   bool encoderPressed();        // Taster gedrückt (Pegel)
   bool footEvent();             // Fußtaster: Flanke nach Loslassen
+  bool startEvent();            // Taster grün
+  bool stopEvent();             // Taster rot
+  bool stopHeld();              // Taster rot gerade gedrückt
   void poll();
 }
 

@@ -5,8 +5,8 @@
 4;Steuerung;Fußtaster;Fußschalter Schließer, spritzwassergeschützt;1;bestellen;GX12 statt Klinke
 5;Steuerung;Steckverbinder Fußtaster;GX12-2pol Buchse + Stecker;1;bestellen;
 6;Steuerung;ESD-Schutz Fußtaster;PESD3V3S1BL oder SMF3.3A;1;bestellen;direkt an der Buchse
-7;Steuerung;Taster Start (grün);Drucktaster Schließer Ø 12 mm, grüne Kappe;1;bestellen;GPIO noch festlegen
-8;Steuerung;Taster Stop (rot);Drucktaster Schließer Ø 12 mm, rote Kappe;1;bestellen;GPIO noch festlegen
+7;Steuerung;Taster Start (grün);Drucktaster Schließer Ø 12 mm, grüne Kappe;1;bestellen;GPIO19, gegen GND
+8;Steuerung;Taster Stop (rot);Drucktaster Schließer Ø 12 mm, rote Kappe;1;bestellen;GPIO15, gegen GND – schließt den Hahn sofort
 9;Steuerung;Summer;Aktiver Summer 5 V;1;bestellen;
 10;Steuerung;Transistor Summer;BC337;1;bestellen;1 kΩ an Basis
 11;Waage;ADC Wägezelle;NAU7802-Breakout (z. B. SparkFun Qwiic Scale);1;bestellen;AVDD 3,0 V, 80 SPS

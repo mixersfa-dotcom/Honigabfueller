@@ -31,6 +31,7 @@ MP1584 (5 V), AMS1117 (3,3 V Display) und Supercap-Puffer für Netzausfall. **Sc
 | 32 | Backlight | 16 / 17 / 25 | Drehgeber A / B / Taster |
 | 39 | 12-V-Überwachung | 26 | Fußtaster |
 | 36 | Puffer-Spannung | 4 | Summer |
+| 19 | Taster grün (Start) | 15 | Taster rot (Stop) |
 
 **GPIO 12 frei lassen** (Boot-Pin).
 

@@ -1,5 +1,5 @@
 {
- "title": "Honigabfüller – Schaltplan Rev C",
+ "title": "Honigabfüller – Schaltplan Rev D",
  "subtitle": "ESP32 NodeMCU Dev Kit C (WROOM-32) · Waveshare 3,5\" Capacitive Touch LCD (ST7796S + FT6336U, IPS) · NAU7802 · DS3230 · 12 V",
  "modules": [
   {
@@ -269,6 +269,14 @@
     [
      "GPIO4",
      "BUZZER"
+    ],
+    [
+     "GPIO19",
+     "BTN_START"
+    ],
+    [
+     "GPIO15",
+     "BTN_STOP"
     ]
    ],
    "right": [
@@ -347,12 +355,20 @@
    "x": 720,
    "y": 630,
    "w": 260,
-   "title": "Fußtaster (GX12-2)",
-   "sub": "1k Serie · 10k Pull-up · 100 nF · ESD",
+   "title": "Fußtaster + Taster",
+   "sub": "je 10k Pull-up · 100 nF · Fuß: 1k + ESD",
    "left": [
     [
-     "Signal",
+     "Fuß (GX12)",
      "FOOT_SW"
+    ],
+    [
+     "grün Start",
+     "BTN_START"
+    ],
+    [
+     "rot Stop",
+     "BTN_STOP"
     ],
     [
      "GND",
@@ -362,7 +378,7 @@
   },
   {
    "x": 720,
-   "y": 740,
+   "y": 780,
    "w": 260,
    "title": "Summer 5 V aktiv",
    "sub": "Q2 BC337 Low-Side · 1k an Basis",
@@ -545,7 +561,7 @@
  "notes": [
   {
    "x": 720,
-   "y": 890,
+   "y": 910,
    "lines": [
     "Wägezelle 5 kg (4-Draht):",
     "rot E+ · schwarz E− · weiß A− · grün A+",
@@ -555,7 +571,7 @@
   },
   {
    "x": 720,
-   "y": 980,
+   "y": 995,
    "lines": [
     "I²C:",
     "alles 3,3 V – Display-VCC = Logikpegel.",
@@ -584,7 +600,7 @@
    "x": 20,
    "y": 1080,
    "lines": [
-    "Frei: GPIO0, 2, 15 (Strapping), 19. GPIO12 FREI LASSEN (Boot!). GPIO6–11 = Flash, tabu.",
+    "Frei: GPIO0, 2 (Strapping). GPIO12 FREI LASSEN (Boot!). GPIO6–11 = Flash, tabu. GPIO15 nur Taster gegen GND.",
     "Firmware: Servo beim Boot sofort ZU · Öffnen erst bei Puffer ≥ 5,8 V · PF_SENSE < 9 V → sofort ZU · ZU kurz vor Anschlag · Watchdog · Max-Füllzeit."
    ]
   }
@@ -686,14 +702,24 @@
    "100k/22k, 100 nF, BAT54S; < 9 V → ZU"
   ],
   [
+   "19",
+   "Taster grün (Start/Weiter)",
+   "interner Pull-up + 10k extern"
+  ],
+  [
+   "15",
+   "Taster rot (Stop)",
+   "Strapping-Pin – nur Schließer gegen GND; schließt den Hahn sofort"
+  ],
+  [
    "12",
    "FREI LASSEN",
    "High beim Boot → Flash 1,8 V, Boot scheitert"
   ],
   [
-   "0, 2, 15, 19",
+   "0, 2",
    "frei",
-   "0/2/15 Strapping, nur bedingt"
+   "Strapping, nur bedingt nutzbar"
   ]
  ],
  "review": [
