@@ -35,7 +35,10 @@ def esp_footprint():
     box = [(x0, yf), (x1, yf), (x1, yb), (x0, yb), (x0, yf)]
     line(pcbnew.F_Fab, box, 0.1)
     line(pcbnew.F_SilkS, [(x0 - 0.2, yf + 0.2), (x1 + 0.2, yf + 0.2), (x1 + 0.2, yb - 0.2), (x0 - 0.2, yb - 0.2), (x0 - 0.2, yf + 0.2)])
-    line(pcbnew.F_CrtYd, [(x0 - 0.5, yf + 0.5), (x1 + 0.5, yf + 0.5), (x1 + 0.5, yb - 0.5), (x0 - 0.5, yb - 0.5), (x0 - 0.5, yf + 0.5)], 0.05)
+    # Courtyard nur um die Buchsenleisten: darunter (11 mm Luft unter dem Board) dürfen flache SMD-Teile sitzen
+    ya, yb2 = 1.6, -(18 * 2.54 + 1.6)
+    for xa, xb in ((-1.6, 1.6), (21.2, 27.1)):
+        line(pcbnew.F_CrtYd, [(xa, ya), (xb, ya), (xb, yb2), (xa, yb2), (xa, ya)], 0.05)
     # USB-Markierung hinten
     line(pcbnew.F_SilkS, [(9.7, yb - 0.2), (9.7, yb + 3), (17.7, yb + 3), (17.7, yb - 0.2)])
     for txt, x, y in [("USB", 13.7, yb + 5), ("J3", -0.5, 3.0), ("22,86", 22.86, 3.0), ("25,4", 25.4, 3.0)]:

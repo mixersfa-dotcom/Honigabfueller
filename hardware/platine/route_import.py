@@ -85,12 +85,44 @@ def stitch(board, pitch=6.0):
         y += MM(pitch)
     return n
 
+def repair_gnd(board):
+    """GND-Pads ohne Verbindung zur Fläche: kurze Bahn + Via in freie Richtung."""
+    import math, route_prep as RP
+    board.BuildConnectivity()
+    conn = board.GetConnectivity()
+    gnd = board.FindNet("GND")
+    fixed = 0
+    for fp in board.GetFootprints():
+        for p in fp.Pads():
+            if p.GetNetname() != "GND": continue
+            if conn.GetConnectedItems(p, [pcbnew.PCB_ZONE_T]).__len__() if False else None: pass
+            # verbunden, wenn das Pad mit irgendeiner GND-Zone verbunden ist
+            ok = any(z.GetNetname() == "GND" and z.HitTestFilledArea(lay, p.GetPosition(), 0)
+                     for z in board.Zones() for lay in (pcbnew.F_Cu, pcbnew.B_Cu) if p.IsOnLayer(lay))
+            if ok: continue
+            pc = p.GetPosition()
+            sz = max(pcbnew.ToMM(p.GetSize().x), pcbnew.ToMM(p.GetSize().y))
+            for lay in ((pcbnew.F_Cu, pcbnew.B_Cu) if p.HasHole() else (pcbnew.F_Cu,)):
+                done = False
+                for k in range(16):
+                    ang = k * math.pi / 8
+                    for dist in (sz / 2 + 0.8, sz / 2 + 1.3, sz / 2 + 2.0):
+                        pos = pcbnew.VECTOR2I(int(pc.x + MM(dist) * math.cos(ang)), int(pc.y + MM(dist) * math.sin(ang)))
+                        if RP.free(board, pos, 0.55, gnd, skip=p) and RP.seg_free(board, pc, pos, p):
+                            RP.track(board, gnd, pc, pos, 0.4, lay); RP.via(board, gnd, pos)
+                            fixed += 1; done = True; break
+                    if done: break
+                if done: break
+    return fixed
+
 if __name__ == "__main__":
     pcb, ses = sys.argv[1], sys.argv[2]
     board = pcbnew.LoadBoard(pcb)
     print("importiert (Netze, Bahnen, Vias):", import_ses(board, ses))
     fill(board)
     print("Stitching-Vias:", stitch(board))
+    fill(board)
+    print("Masse nachverbunden:", repair_gnd(board))
     fill(board)
     board.Save(pcb)
     pcbnew.WriteDRCReport(board, pcb.replace(".kicad_pcb", "_drc.txt"), pcbnew.EDA_UNITS_MILLIMETRES, True)

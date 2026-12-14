@@ -75,6 +75,11 @@ def build():
         fp.Reference().SetTextSize(pcbnew.VECTOR2I(MM(0.8), MM(0.8))); fp.Reference().SetTextThickness(MM(0.12))
     return board, netinfo
 
+POWER_ZONES = {
+    "SW1": [("U1", "8"), ("D3", "1"), ("L1", "1"), ("C5", "2")],
+    "+6V5": [("L1", "2"), ("C8", "1"), ("C9", "1"), ("D4", "2")],
+}
+
 def add_zones(board, netinfo):
     pts = outline()
     for layer, prio in ((pcbnew.B_Cu, 0), (pcbnew.F_Cu, 0)):
@@ -84,6 +89,22 @@ def add_zones(board, netinfo):
         z.SetLocalClearance(MM(0.3)); z.SetMinThickness(MM(0.25))
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
         z.SetThermalReliefGap(MM(0.4)); z.SetThermalReliefSpokeWidth(MM(0.5))
+        board.Add(z)
+    # Leistungsflächen (Strompfad des Servo-Wandlers) über der Massefläche
+    for net, refs_pads in POWER_ZONES.items():
+        pts = []
+        for ref, pad in refs_pads:
+            fp = board.FindFootprintByReference(ref)
+            for p in fp.Pads():
+                if p.GetNumber() == pad:
+                    bb = p.GetBoundingBox(); pts += [(bb.GetLeft(), bb.GetTop()), (bb.GetRight(), bb.GetBottom())]
+        x0 = min(x for x, y in pts) - MM(0.6); x1 = max(x for x, y in pts) + MM(0.6)
+        y0 = min(y for x, y in pts) - MM(0.6); y1 = max(y for x, y in pts) + MM(0.6)
+        z = pcbnew.ZONE(board); z.SetLayer(pcbnew.F_Cu); z.SetNet(netinfo[net]); z.SetAssignedPriority(5)
+        poly = z.Outline(); poly.NewOutline()
+        for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)): poly.Append(int(x), int(y))
+        z.SetLocalClearance(MM(0.3)); z.SetMinThickness(MM(0.3))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
         board.Add(z)
     # Keine Kupferfläche unter der ESP32-Antenne (vorderes Ende des Boards)
     ko = pcbnew.ZONE(board); ko.SetIsRuleArea(True); ko.SetDoNotAllowCopperPour(True)

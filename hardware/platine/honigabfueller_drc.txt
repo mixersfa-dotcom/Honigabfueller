@@ -1,58 +1,38 @@
 ** Drc report for honigabfueller.kicad_pcb **
-** Created on 2026-12-14 12:14:21 **
+** Created on 2026-12-14 12:18:27 **
 
-** Found 32 DRC violations **
+** Found 24 DRC violations **
 [starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
-    Local override; Severity: error
+    Local override; Severity: warning
+    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
+    @(137.3150 mm, 98.5000 mm): PTH pad 2 [GND] of J4
+[starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
+    Local override; Severity: warning
+    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
+    @(176.2750 mm, 81.2000 mm): Pad 2 [GND] of C6 on F.Cu
+[starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
+    Local override; Severity: warning
     @(103.5000 mm, 146.5000 mm): Zone [GND] on B.Cu
-    @(116.0000 mm, 128.5000 mm): PTH pad 1 [GND] of H1
+    @(105.8000 mm, 73.4600 mm): PTH pad 26 [GND] of U7
 [starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
-    Local override; Severity: error
+    Local override; Severity: warning
     @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
-    @(207.0750 mm, 104.5000 mm): PTH pad 2 [GND] of J3
-[starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
-    Local override; Severity: error
-    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
-    @(207.0750 mm, 97.0000 mm): PTH pad 5 [GND] of J3
-[hole_near_hole]: Drilled holes too close together (board setup constraints min 0.4995 mm; actual 0.2025 mm)
-    Rule: board setup constraints; Severity: error
-    @(136.4500 mm, 53.4500 mm): Via [GND] on F.Cu - B.Cu
-    @(136.5000 mm, 52.9500 mm): Via [GND] on F.Cu - B.Cu
-[hole_near_hole]: Drilled holes too close together (board setup constraints min 0.4995 mm; actual 0.4778 mm)
-    Rule: board setup constraints; Severity: error
-    @(112.4500 mm, 53.4500 mm): Via [GND] on F.Cu - B.Cu
-    @(113.0000 mm, 54.0000 mm): Via [GND] on F.Cu - B.Cu
-[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.4000 mm; actual 0.2160 mm)
-    Rule: board setup constraints edge; Severity: error
-    @(111.8000 mm, 111.5000 mm): Line on Edge.Cuts
-    @(104.1636 mm, 92.3813 mm): Track [BTN_STOP] on B.Cu, length 13.3650 mm
-[copper_edge_clearance]: Board edge clearance violation (board setup constraints edge clearance 0.4000 mm; actual 0.3165 mm)
-    Rule: board setup constraints edge; Severity: error
-    @(211.5000 mm, 68.5000 mm): Line on Edge.Cuts
-    @(206.0913 mm, 63.7469 mm): Track [+SERVO] on B.Cu, length 10.0000 mm
+    @(168.6323 mm, 73.0000 mm): PTH pad 2 [GND] of C1
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
-    @(113.0000 mm, 56.0000 mm): Footprint C18
+    @(122.8000 mm, 66.9775 mm): Footprint D8
     @(105.8000 mm, 88.7000 mm): Footprint U7
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
-    @(125.0000 mm, 42.0000 mm): Footprint R10
+    @(112.0000 mm, 81.0000 mm): Footprint C22
     @(105.8000 mm, 88.7000 mm): Footprint U7
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
-    @(116.0000 mm, 74.5375 mm): Footprint U4
+    @(120.5000 mm, 87.0000 mm): Footprint C24
     @(105.8000 mm, 88.7000 mm): Footprint U7
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
-    @(117.0000 mm, 61.4000 mm): Footprint L2
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(117.0225 mm, 47.0000 mm): Footprint D6
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(121.0000 mm, 42.0000 mm): Footprint C14
+    @(117.0000 mm, 56.5875 mm): Footprint U3
     @(105.8000 mm, 88.7000 mm): Footprint U7
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
@@ -60,36 +40,16 @@
     @(105.8000 mm, 88.7000 mm): Footprint U7
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
+    @(114.0000 mm, 66.5000 mm): Footprint C21
     @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(124.5000 mm, 87.0000 mm): Footprint R14
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
     @(122.5000 mm, 87.0000 mm): Footprint R15
+    @(105.8000 mm, 88.7000 mm): Footprint U7
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
+    @(124.5000 mm, 87.0000 mm): Footprint R14
     @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(123.0000 mm, 42.0000 mm): Footprint R11
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(121.5000 mm, 56.5000 mm): Footprint C19
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(112.0000 mm, 81.0000 mm): Footprint C22
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(122.8000 mm, 66.9775 mm): Footprint D8
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(116.0000 mm, 87.0875 mm): Footprint D9
-[courtyards_overlap]: Courtyards overlap
-    Rule: board setup constraints courtyard; Severity: warning
-    @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(117.0225 mm, 51.5000 mm): Footprint D7
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
     @(105.8000 mm, 88.7000 mm): Footprint U7
@@ -97,11 +57,23 @@
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
     @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(120.5000 mm, 87.0000 mm): Footprint C24
+    @(113.0000 mm, 56.0000 mm): Footprint C18
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
     @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(114.0000 mm, 66.5000 mm): Footprint C21
+    @(121.5000 mm, 56.5000 mm): Footprint C19
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; Severity: warning
+    @(105.8000 mm, 88.7000 mm): Footprint U7
+    @(117.0000 mm, 61.4000 mm): Footprint L2
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; Severity: warning
+    @(105.8000 mm, 88.7000 mm): Footprint U7
+    @(125.0000 mm, 42.0000 mm): Footprint R10
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; Severity: warning
+    @(105.8000 mm, 88.7000 mm): Footprint U7
+    @(121.0000 mm, 42.0000 mm): Footprint C14
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
     @(105.8000 mm, 88.7000 mm): Footprint U7
@@ -109,55 +81,33 @@
 [courtyards_overlap]: Courtyards overlap
     Rule: board setup constraints courtyard; Severity: warning
     @(105.8000 mm, 88.7000 mm): Footprint U7
-    @(117.0000 mm, 56.5875 mm): Footprint U3
-[clearance]: Clearance violation (netclass 'GNDPLANE' clearance 0.2000 mm; actual 0.1851 mm)
-    Rule: netclass 'GNDPLANE'; Severity: error
-    @(187.0725 mm, 66.7000 mm): Track [GND] on F.Cu, length 1.8000 mm
-    @(188.3750 mm, 66.7000 mm): Pad 1 [FOOT_IN] of R24 on F.Cu
-[clearance]: Clearance violation (netclass 'P150' clearance 0.2500 mm; actual 0.2000 mm)
-    Rule: netclass 'P150'; Severity: error
-    @(178.4300 mm, 75.5625 mm): Pad 2 [+12V] of U1 on F.Cu
-    @(179.0650 mm, 73.0000 mm): Pad 9 [GND] of U1 on F.Cu
-[clearance]: Clearance violation (netclass 'P200' clearance 0.2500 mm; actual 0.2000 mm)
-    Rule: netclass 'P200'; Severity: error
-    @(177.1600 mm, 70.4375 mm): Pad 8 [SW1] of U1 on F.Cu
-    @(179.0650 mm, 73.0000 mm): Pad 9 [GND] of U1 on F.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; Severity: warning
-    @(117.5000 mm, 96.0000 mm): Via [GND] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; Severity: warning
-    @(119.5000 mm, 96.0000 mm): Via [GND] on F.Cu - B.Cu
+    @(117.0225 mm, 47.0000 mm): Footprint D6
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; Severity: warning
+    @(105.8000 mm, 88.7000 mm): Footprint U7
+    @(116.0000 mm, 74.5375 mm): Footprint U4
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; Severity: warning
+    @(105.8000 mm, 88.7000 mm): Footprint U7
+    @(116.0000 mm, 87.0875 mm): Footprint D9
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; Severity: warning
+    @(105.8000 mm, 88.7000 mm): Footprint U7
+    @(123.0000 mm, 42.0000 mm): Footprint R11
+[courtyards_overlap]: Courtyards overlap
+    Rule: board setup constraints courtyard; Severity: warning
+    @(105.8000 mm, 88.7000 mm): Footprint U7
+    @(117.0225 mm, 51.5000 mm): Footprint D7
 
-** Found 7 unconnected pads **
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(173.1264 mm, 75.6014 mm): Track [+12V] on F.Cu, length 1.9426 mm
-    @(178.4300 mm, 75.5625 mm): Pad 2 [+12V] of U1 on F.Cu
+** Found 2 unconnected pads **
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
     @(177.6750 mm, 81.2000 mm): Pad 1 [+6V5] of R3 on F.Cu
-    @(192.6500 mm, 88.0000 mm): Track [+6V5] on F.Cu, length 2.7019 mm
+    @(192.6500 mm, 88.0000 mm): Track [+6V5] on F.Cu, length 2.1519 mm
 [unconnected_items]: Missing connection between items
     Local override; Severity: error
-    @(118.1375 mm, 55.6375 mm): Pad 6 [BST2] of U3 on F.Cu
-    @(121.5000 mm, 57.2750 mm): Pad 1 [BST2] of C19 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(117.5000 mm, 97.2250 mm): Track [GND] on F.Cu, length 1.2250 mm
-    @(119.5000 mm, 97.2250 mm): Pad 2 [GND] of C36 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(119.5000 mm, 97.2250 mm): Track [GND] on F.Cu, length 1.2250 mm
-    @(120.5000 mm, 86.2250 mm): Track [GND] on F.Cu, length 1.2250 mm
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(183.1750 mm, 67.4000 mm): Pad 2 [SW1] of C5 on F.Cu
-    @(177.1600 mm, 70.4375 mm): Pad 8 [SW1] of U1 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(185.4519 mm, 77.9256 mm): Track [SW1] on F.Cu, length 0.7751 mm
-    @(183.1750 mm, 67.4000 mm): Pad 2 [SW1] of C5 on F.Cu
+    @(172.5000 mm, 100.4750 mm): PTH pad 2 [GND] of J5
+    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
 
 ** Found 0 Footprint errors **
 
