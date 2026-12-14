@@ -44,7 +44,7 @@ Stand: Rev B (Display MSP3526, Netzausfall-Puffer fest). Auch als `stueckliste.c
 | 20 | Netzteil | 12 V / 5 A (60 W), Hohlstecker 5,5/2,1 | 1 |  |
 | 21 | DC-Buchse | Hohlbuchse 5,5/2,1 Einbau | 1 |  |
 | 22 | Sicherung | 5×20 mm 3,15 A träge + Halter | 1 |  |
-| 23 | Schalter | Kippschalter 12 V / 6 A | 1 | oben hinten auf der Steuerbox |
+| 23 | Hauptschalter | Flacher Wippschalter KCD1 (21 × 15 mm, Ausschnitt 19,2 × 12,9 mm), für 12 V DC ≥ 5 A | 1 | Rückseite Steuerbox; Ausschalten = Hahn schließt über Puffer |
 | 24 | Verpolschutz | IRF4905 + 10 kΩ + Zener 12 V | 1 | Drain → Buchse, Source → Last |
 | 25 | Eingangselko | 1000 µF / 25 V | 1 |  |
 | 26 | Step-down Servo | XL4016-Modul, auf 6,5 V + Kühlkörper | 1 | Poti nach Einstellen sichern |

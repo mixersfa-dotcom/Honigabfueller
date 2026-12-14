@@ -21,7 +21,7 @@
 20;Stromversorgung;Netzteil;12 V / 5 A (60 W), Hohlstecker 5,5/2,1;1;bestellen;
 21;Stromversorgung;DC-Buchse;Hohlbuchse 5,5/2,1 Einbau;1;bestellen;
 22;Stromversorgung;Sicherung;5×20 mm 3,15 A träge + Halter;1;bestellen;
-23;Stromversorgung;Schalter;Kippschalter 12 V / 6 A;1;bestellen;oben hinten auf der Steuerbox
+23;Stromversorgung;Hauptschalter;Flacher Wippschalter KCD1 (21 × 15 mm, Ausschnitt 19,2 × 12,9 mm), für 12 V DC ≥ 5 A;1;bestellen;"Rückseite Steuerbox; Ausschalten = Hahn schließt über Puffer"
 24;Stromversorgung;Verpolschutz;IRF4905 + 10 kΩ + Zener 12 V;1;bestellen;Drain → Buchse, Source → Last
 25;Stromversorgung;Eingangselko;1000 µF / 25 V;1;bestellen;
 26;Stromversorgung;Step-down Servo;XL4016-Modul, auf 6,5 V + Kühlkörper;1;bestellen;Poti nach Einstellen sichern

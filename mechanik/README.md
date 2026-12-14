@@ -1,11 +1,11 @@
-# Mechanik – Gehäuse-Entwurf Rev C (ohne Servohalter)
+# Mechanik – Gehäuse-Entwurf Rev D (ohne Servohalter)
 
 ![Entwurf](export/ansicht_iso.png)
 
 Flach wie das Original, gespiegelt für Rechtshänder: zwei Quadrate auf einer **Edelstahl-Bodenplatte**
 (234 × 115 mm). **Links die Steuerbox** – Display oben, davor Taster **grün (Start)**, **rot (Stop)**
-und Drehknopf, Kippschalter oben hinten. **Rechts die Waage** mit abnehmbarer **Edelstahl-Wägefläche**.
-**Alle Anschlüsse hinten** (DC, Fußtaster, Servo, USB).
+und Drehknopf. **Rechts die Waage** mit abnehmbarer **Edelstahl-Wägefläche**.
+**Alle Anschlüsse hinten** (v. l.: USB, Servo, Fußtaster, Hauptschalter als flacher Wippschalter, DC).
 
 | Datei | Inhalt |
 |---|---|

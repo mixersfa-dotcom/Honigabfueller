@@ -1,9 +1,9 @@
 """
 Honigabfüller – Gehäuse-Entwurf Rev C (ohne Servohalter)
 Flach wie das Original: zwei Quadrate nebeneinander auf einer Bodenplatte.
-  links:  Steuerbox – Display oben, davor Taster grün/rot + Drehknopf, Kippschalter oben hinten
+  links:  Steuerbox – Display oben, davor Taster grün/rot + Drehknopf
   rechts: Waage mit Edelstahl-Wägefläche (Glas rechts -> Rechtshänder)
-  hinten: alle Anschlüsse (DC, Fußtaster, Servo, USB)
+  hinten: alle Anschlüsse (DC, Hauptschalter als flacher Wippschalter, Fußtaster, Servo, USB)
 
 Koordinaten: X nach rechts, Y nach hinten (weg vom Bediener), Z nach oben, mm.
   python3 geraet.py   -> STEP + STL (Druckteile) + GLB in ./export
@@ -40,6 +40,7 @@ VIEW_W, VIEW_H = 73.4, 49.0
 DISP_C = (BOX / 2, 70.0)      # Mitte Display (eher hinten)
 BTN_Y = 24.0                  # Reihe Taster/Drehknopf vorn
 BTN_X = (28.0, 57.0, 88.0)    # grün, rot, Drehknopf
+CONN_X = (14.0, 37.0, 61.0, 84.0, 104.0)   # hinten: DC, Wippschalter, Fußtaster, Servo, USB
 
 
 def base_plate():
@@ -65,14 +66,16 @@ def control_box():
                   .rect(VIEW_W + 1, VIEW_H + 1).extrude(WALL + 2))
     screen = (cq.Workplane("XY").workplane(offset=top - WALL - 1.2).center(*DISP_C)
               .rect(VIEW_W, VIEW_H).extrude(1.0))
-    # Taster Ø 12, Drehgeber Ø 7, Kippschalter Ø 6 (oben hinten rechts wie Original)
-    for x, y, r in [(BTN_X[0], BTN_Y, 6.1), (BTN_X[1], BTN_Y, 6.1), (BTN_X[2], BTN_Y, 3.6), (BOX - 16, D - 14, 3.1)]:
+    # Taster Ø 12, Drehgeber Ø 7
+    for x, y, r in [(BTN_X[0], BTN_Y, 6.1), (BTN_X[1], BTN_Y, 6.1), (BTN_X[2], BTN_Y, 3.6)]:
         box = box.cut(cq.Workplane("XY").workplane(offset=top - WALL - 1).center(x, y).circle(r).extrude(WALL + 2))
-    # Anschlüsse hinten: DC, Fußtaster (GX12-2), Servo (GX12-3), USB
+    # Anschlüsse hinten (v. l.): DC, Hauptschalter (Wippe KCD1, Ausschnitt 19,2 × 12,9),
+    # Fußtaster (GX12-2), Servo (GX12-3), USB
     back = cq.Workplane("XZ").workplane(offset=-(D + 1))         # Normale -Y: Ebene bei Y = D+1
-    for x, z, r in [(18, BASE_T + 16, 6.0), (44, BASE_T + 18, 6.1), (72, BASE_T + 18, 6.1)]:
+    for x, z, r in [(CONN_X[0], BASE_T + 16, 6.0), (CONN_X[2], BASE_T + 18, 6.1), (CONN_X[3], BASE_T + 18, 6.1)]:
         box = box.cut(back.center(x, z).circle(r).extrude(WALL + 3))
-    box = box.cut(back.center(98, BASE_T + 12).rect(12, 7).extrude(WALL + 3))
+    box = box.cut(back.center(CONN_X[1], BASE_T + 20).rect(19.2, 12.9).extrude(WALL + 3))
+    box = box.cut(back.center(CONN_X[4], BASE_T + 12).rect(11, 7).extrude(WALL + 3))
     # Schraubdome M3 in den Ecken (Befestigung auf der Bodenplatte)
     for x, y in [(8, 8), (BOX - 8, 8), (8, D - 8), (BOX - 8, D - 8)]:
         box = box.union(cq.Workplane("XY").workplane(offset=BASE_T).center(x, y)
@@ -86,13 +89,14 @@ def controls():
     red = cq.Workplane("XY").workplane(offset=top).center(BTN_X[1], BTN_Y).circle(7).extrude(9).faces(">Z").edges().fillet(1.5)
     knob = (cq.Workplane("XY").workplane(offset=top).center(BTN_X[2], BTN_Y).circle(9).extrude(16)
             .faces(">Z").edges().fillet(1.5))
-    lever = (cq.Workplane("XY").workplane(offset=top).center(BOX - 16, D - 14).circle(5).extrude(3)
-             .union(cq.Workplane("XY").workplane(offset=top + 3).center(BOX - 16, D - 14).circle(1.6).extrude(12)))
+    # flacher Wippschalter hinten: Rahmen 21 × 15, steht 3 mm vor
+    rocker = (cq.Workplane("XZ").workplane(offset=-D).center(CONN_X[1], BASE_T + 20).rect(21, 15)
+              .extrude(-3).edges("|Y").fillet(1.5))
     plugs = None
-    for x, z, r, l in [(18, BASE_T + 16, 5.5, 14), (44, BASE_T + 18, 7, 18), (72, BASE_T + 18, 7, 18)]:
+    for x, z, r, l in [(CONN_X[0], BASE_T + 16, 5.5, 14), (CONN_X[2], BASE_T + 18, 7, 18), (CONN_X[3], BASE_T + 18, 7, 18)]:
         p = cq.Workplane("XZ").workplane(offset=-D).center(x, z).circle(r).extrude(-l)
         plugs = p if plugs is None else plugs.union(p)
-    return green, red, knob, lever, plugs
+    return green, red, knob, rocker, plugs
 
 
 def scale_base():
@@ -154,7 +158,7 @@ def glass(z):
 
 # ------------------------------------------------------------- Aufbau ------
 box, screen = control_box()
-green, red, knob, lever, plugs = controls()
+green, red, knob, rocker, plugs = controls()
 sock, cell = cell_parts()
 hood, pad_top = pad()
 parts = {
@@ -165,7 +169,7 @@ parts = {
     "taster_gruen": (green, (0.10, 0.55, 0.22)),
     "taster_rot": (red, (0.80, 0.10, 0.10)),
     "drehknopf": (knob, (0.10, 0.10, 0.11)),
-    "kippschalter": (lever, (0.75, 0.76, 0.78)),
+    "hauptschalter": (rocker, (0.10, 0.10, 0.11)),
     "stecker": (plugs, (0.12, 0.12, 0.12)),
     "waagen_unterteil": (scale_base(), (0.96, 0.78, 0.08)),
     "zellensockel": (sock, (0.30, 0.27, 0.24)),

@@ -23,7 +23,7 @@ for name, (wp, col) in items.items():
     a = vtk.vtkActor(); a.SetMapper(m)
     pr = a.GetProperty(); pr.SetColor(*col)
     pr.SetAmbient(0.18); pr.SetDiffuse(0.75)
-    metal = "edelstahl" in name or name in ("waegezelle", "kippschalter")
+    metal = "edelstahl" in name or name in ("waegezelle",)
     pr.SetSpecular(0.6 if metal else (0.5 if name == "display" else 0.15))
     pr.SetSpecularPower(40 if metal else 20)
     if name == "glas_500g":
@@ -55,7 +55,7 @@ shot("ansicht_iso.png", (-230, -420, 380), (117, 57, 55))
 shot("ansicht_vorn.png", (117, -620, 60), (117, 57, 40))
 shot("ansicht_seite.png", (-560, 57, 70), (117, 57, 40))
 shot("ansicht_oben.png", (117, 57, 760), (117, 57, 0), view_up=(0, 1, 0), hide=("waage_offen", "glas_500g"))
-shot("ansicht_hinten.png", (420, 520, 300), F)
+shot("ansicht_hinten.png", (300, 470, 210), (80, 100, 25))
 shot("ansicht_waage_innen.png", (330, -170, 230), (176, 57, 10),
      hide=("waegeflaeche_edelstahl", "glas_500g", "waagen_unterteil"))
 print("ok")
