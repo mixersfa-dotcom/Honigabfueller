@@ -87,7 +87,7 @@ GROUPS = [
     ("12-V-Eingang + Verpolschutz", ["J1", "F1", "D1", "Q1", "R1", "D2", "C1"]),
     ("Servo-Spannung 6,5 V (TPS54560B)", ["U1", "C2", "C3", "C4", "C5", "R2", "R3", "R4", "R5", "C6", "C7", "L1", "D3", "C8", "C9", "D4"]),
     ("Netzausfall-Puffer (3 × 10 F)", ["R6", "D5", "C11", "C12", "C13", "R7", "R8", "R9", "R10", "R11", "C14"]),
-    ("Servo-Ausgang", ["J2", "C15", "U2", "C16", "R12", "R13"]),
+    ("Servo-Ausgang", ["J2", "C15", "D12", "U2", "C16", "R12", "R13"]),
     ("Logik 5 V / 3,3 V", ["D6", "D7", "C17", "C18", "U3", "C19", "L2", "C20", "C21", "D8", "U4", "C22", "C23", "R14", "R15", "C24", "D9"]),
     ("Waage NAU7802", ["U5", "C25", "C26", "C27", "C28", "C29", "C30", "R16", "R17", "C31", "J3"]),
     ("Uhr DS3231M", ["U6", "C32", "BT1", "R18", "R19"]),
@@ -99,6 +99,9 @@ GROUPS = [
 def snap(v, g=1.27): return round(v / g) * g
 
 def build():
+    allg = {r for g in GROUPS for r in g[1]}
+    miss = [p['ref'] for p in D.P if p['ref'] not in allg]
+    if miss: raise SystemExit('Nicht im Schaltplan: ' + ', '.join(miss))
     parts = {p["ref"]: p for p in D.P}
     used = sorted({p["sym"] for p in D.P} | {"power:PWR_FLAG"})
     syms = {lid: flat_symbol(lid) for lid in used}

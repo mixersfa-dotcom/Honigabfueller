@@ -76,8 +76,8 @@ namespace Scale {
     if (!(v & 0x08)) { scaleOk = false; return false; }
     // AVDD intern (AVDDS) + PUA
     nauWrite(PU_CTRL, 0x02 | 0x04 | 0x80);
-    // CTRL1: Gain 128 (0b111), LDO 3,0 V (0b101 << 3)
-    nauWrite(CTRL1, 0x07 | (0x05 << 3));
+    // CTRL1: Gain 128 (0b111), LDO 2,7 V (0b110 << 3) – DVDD (3,3 V) muss ≥ LDO + 0,3 V sein
+    nauWrite(CTRL1, 0x07 | (0x06 << 3));
     // CTRL2: 80 SPS (0b011 << 4)
     nauWrite(CTRL2, (0x03 << 4));
     nauWrite(ADC_REG, 0x30);                  // Clock-Chopper aus (Datenblatt-Empfehlung)

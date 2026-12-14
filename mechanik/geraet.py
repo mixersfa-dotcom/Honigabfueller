@@ -51,7 +51,7 @@ CONN_X = (40.0, 62.0, 84.0, 103.0, 18.5)
 ESP = (4.55, D - WALL - 1.0 - 54.4, 27.9, 54.4)  # x, y, Breite, Länge – steckt in Buchsenleisten auf der Steuerplatine
 PCB_Z = BASE_T + 5.0                          # Unterkante Steuerplatine (Abstandsbolzen 5 mm)
 ESP_Z = PCB_Z + 1.6 + 8.5 + 2.5               # Unterkante ESP32-Board
-CABLE_Y = 52.0                                # Kabeldurchführung Wägezelle (Box rechts / Waage links)
+CABLE_Y = 44.0                                # Kabeldurchführung Wägezelle (Box rechts / Waage links)
 DISP_MOD = (92.4, 61.0, 6.0)                  # Display-Modul unter dem Deckel
 BOSS_H = 20.0                                 # Schraubnasen: nur bis unter das Display
 
