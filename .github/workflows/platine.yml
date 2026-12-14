@@ -2,10 +2,8 @@ name: Platine routen
 
 # Baut die Steuerplatine aus hardware/platine/design.py: Platzierung -> Freerouting ->
 # Masseflächen -> DRC -> Gerber/BOM/CPL. Ergebnis als Artefakt "platine".
+# Nur von Hand starten – geroutet wird in KiCad (Freerouting-Plugin), siehe hardware/platine/README.md
 on:
-  push:
-    branches: [main]
-    paths: ['hardware/platine/**', '.github/workflows/platine.yml']
   workflow_dispatch:
 
 jobs:

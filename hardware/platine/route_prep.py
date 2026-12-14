@@ -5,7 +5,7 @@ MM = pcbnew.FromMM
 
 def via(board, net, pos, d=0.6, drill=0.3):
     v = pcbnew.PCB_VIA(board); v.SetPosition(pos); v.SetWidth(MM(d)); v.SetDrill(MM(drill))
-    v.SetNet(net); v.SetViaType(pcbnew.VIATYPE_THROUGH); board.Add(v); return v
+    v.SetNet(net); v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLocked(True); board.Add(v); return v
 
 def track(board, net, a, b, w=0.5, layer=pcbnew.F_Cu):
     t = pcbnew.PCB_TRACK(board); t.SetStart(a); t.SetEnd(b); t.SetWidth(MM(w)); t.SetLayer(layer); t.SetNet(net)
