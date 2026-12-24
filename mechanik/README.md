@@ -11,11 +11,13 @@ linke Seite **Fußtaster** (GX12 2-pol) und **Hauptschalter** (Wippe).
 **Rev H:** Bodenplatte als Druckteil statt Edelstahl (5 mm statt 3 mm, Box und Waage dadurch 2 mm höher).
 Vorn auf der Steuerbox Logo und Schriftzug **HONIGWERK – PRÄZISE ABGEFÜLLT** (0,6 mm tief graviert, als
 Farbwechsel oder mit Wachsfarbe ausgelegt). Alle Anschlüsse sind beschriftet. Rundstecker GX12 (Gewinde 12,56 mm gemessen, Einbauloch 12,8 mm) – Maße oben in `geraet.py` (`GX_HOLE_R` usw.). Die Schraubnasen sind nur noch 12 mm hoch, darüber sitzen links Fußbuchse und Schalter.
+Alle Befestigungsmuttern haben innen Platz, auch zum Anziehen mit Schlüssel (geprüft mit `muttern_check.py`). 12-V-Buchse: M12, Mutter SW 14.
 Abstandsbolzen der Platine werden direkt aus `hardware/platine/design.py` übernommen.
 
 | Datei | Inhalt |
 |---|---|
 | `geraet.py` | Parametrisches CadQuery-Modell – alle Maße oben in der Datei |
+| `muttern_check.py` | Prüft alle Befestigungsmuttern innen (Rundbuchsen, 12-V-Buchse, Taster, Drehgeber) samt Platz für den Schlüssel |
 | `render.py` | Erzeugt die Ansichten (`export/ansicht_*.png`) |
 | `entwurf_3d.html` | Drehbare 3D-Ansicht (im Browser öffnen) |
 | `export/honigabfueller.step` | Gesamtmodell für CAD (Fusion, FreeCAD …) |

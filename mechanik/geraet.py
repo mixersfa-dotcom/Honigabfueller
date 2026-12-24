@@ -54,8 +54,9 @@ CONN_X = (None, None, 37.0, 58.0, 18.5)       # nur noch USB [4] und GX12 – si
 GX_HOLE_R, GX_BODY_R, GX_BODY_L, GX_PLUG_R, GX_PLUG_L = 6.4, 8.0, 18.0, 7.5, 40.0
 GX_Z = BASE_T + 20.0                          # Mitte: unter dem Display, über den flachen Teilen der Platine
 # hinten (v. l.): USB, dann 4 × GX12 – jede Leitung zum Hahnkopf eigen
-BACK = [("HAHN", 50.0, 3), ("SCHALE", 72.0, 3), ("TEMP", 94.0, 3)]   # Name, x, Pole (hinten, zum Hahnkopf)
-BACK_DC = (30.5, BASE_T + 30.0)               # Netzteilbuchse 12 V hinten: x, z – oben, über dem ESP32-Board
+BACK = [("HAHN", 61.0, 3), ("SCHALE", 80.0, 3), ("TEMP", 99.0, 3)]   # Name, x, Pole (hinten, zum Hahnkopf)
+BACK_DC = (42.5, BASE_T + 25.0)               # Netzteilbuchse 12 V hinten (M12, Mutter SW14): rechts neben dem ESP32-Board, Platz für Schlüssel
+DC_NUT_R = 8.5                                # Mutter + Scheibe (Hüllkreis)
 # linke Seitenwand (y, z): Fußtaster-Buchse (GX12, 2-pol) und Hauptschalter (Wippe KCD1, 19,2 × 12,9)
 SIDE_FOOT = (16.0, BASE_T + 27.0)
 SIDE_SW = (42.0, BASE_T + 25.0)
@@ -227,6 +228,7 @@ def inner_parts():
     lin = cq.Workplane("YZ").workplane(offset=WALL)
     bodies = bodies.union(lin.center(*SIDE_FOOT).circle(GX_BODY_R).extrude(GX_BODY_L))
     bodies = bodies.union(inner.center(*BACK_DC).circle(5.5).extrude(15))
+    bodies = bodies.union(inner.center(*BACK_DC).circle(DC_NUT_R).extrude(3))      # Mutter innen
     bodies = bodies.union(lin.center(*SIDE_SW).rect(19, 13).extrude(18))
     return esp, disp, bodies
 
