@@ -2,11 +2,11 @@
 1;Steuerung;Mikrocontroller;AZDelivery ESP32 NodeMCU Dev Kit C (WROOM-32, CP2102);1;vorhanden;Pin 12 frei lassen (Boot)
 2;Steuerung;Display;"Waveshare 3,5"" Capacitive Touch LCD (SKU 29318): IPS 320×480, ST7796S + FT6336U, Deckglas 61 × 92,44";1;bestellen;an 3,3 V betreiben (Versorgung = Logikpegel), ca. 63 mA
 3;Steuerung;Drehgeber;KY-040 mit Taster + Drehknopf;1;bestellen;10 nF an CLK/DT
-4;Steuerung;Fußtaster;Fußschalter Schließer, spritzwassergeschützt;1;bestellen;GX16 statt Klinke
-5;Steuerung;Steckverbinder Fußtaster;GX16 2-pol Einbaubuchse + Stecker;1;vorhanden;linke Seite
-5a;Steuerung;Steckverbinder Hahn-Servo;GX16 3-pol Einbaubuchse + Stecker;1;vorhanden;hinten HAHN
-5b;Steuerung;Steckverbinder Tropfschale;GX16 3-pol Einbaubuchse + Stecker;1;vorhanden;hinten SCHALE (Rev F)
-5c;Steuerung;Steckverbinder Temperaturfühler;GX16 3-pol Einbaubuchse + Stecker;1;vorhanden;hinten TEMP (Rev F)
+4;Steuerung;Fußtaster;Fußschalter Schließer, spritzwassergeschützt;1;bestellen;GX12 statt Klinke
+5;Steuerung;Steckverbinder Fußtaster;GX12 2-pol Einbaubuchse + Stecker;1;vorhanden;linke Seite
+5a;Steuerung;Steckverbinder Hahn-Servo;GX12 3-pol Einbaubuchse + Stecker;1;vorhanden;hinten HAHN
+5b;Steuerung;Steckverbinder Tropfschale;GX12 3-pol Einbaubuchse + Stecker;1;vorhanden;hinten SCHALE (Rev F)
+5c;Steuerung;Steckverbinder Temperaturfühler;GX12 3-pol Einbaubuchse + Stecker;1;vorhanden;hinten TEMP (Rev F)
 5d;Antrieb;Servo Tropfschale;MG996R o. ä.;1;bestellen;Rev F, GPIO2
 5e;Steuerung;Temperaturfühler;DS18B20 im Edelstahlrohr;1;bestellen;Rev F, über DS2482-100
 6;Steuerung;ESD-Schutz Fußtaster;PESD3V3S1BL oder SMF3.3A;1;bestellen;direkt an der Buchse

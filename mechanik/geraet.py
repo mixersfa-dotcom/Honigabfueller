@@ -1,6 +1,6 @@
 """
 HONIGWERK Honigabfüller – Gehäuse-Entwurf Rev H (ohne Servohalter)
-Rev H: Bodenplatte gedruckt (5 mm), hinten 3 × GX16 (Hahn, Schale, Temp) + 12 V, links Fußbuchse + Schalter, Name und Logo vorn eingraviert, Beschriftung der Anschlüsse hinten, Bolzenpositionen aus design.py,
+Rev H: Bodenplatte gedruckt (5 mm), hinten 3 × GX12 (Hahn, Schale, Temp) + 12 V, links Fußbuchse + Schalter, Name und Logo vorn eingraviert, Beschriftung der Anschlüsse hinten, Bolzenpositionen aus design.py,
 
 Flach wie das Original: zwei Quadrate nebeneinander auf einer Bodenplatte.
   links:  Steuerbox – Display oben, davor Taster grün/rot + Drehknopf
@@ -49,14 +49,14 @@ DISP_C = (BOX / 2, 70.0)      # Mitte Display (eher hinten)
 BTN_Y = 24.0                  # Reihe Taster/Drehknopf vorn
 BTN_X = (28.0, 57.0, 88.0)    # grün, rot, Drehknopf
 # hinten (X-Position): DC, Wippschalter, Fußtaster, Servo, USB – USB ganz links, direkt am ESP32-Board
-CONN_X = (None, None, 37.0, 58.0, 18.5)       # nur noch USB [4] und GX16 – siehe BACK/SIDE
-# Rundstecker GX16 (Einbaubuchse M16, Loch 16,2; Mutter SW19; innen ~16 mm inkl. Lötkelche)
-GX_HOLE_R, GX_BODY_R, GX_BODY_L, GX_PLUG_R, GX_PLUG_L = 8.1, 9.6, 16.0, 9.6, 34.0
+CONN_X = (None, None, 37.0, 58.0, 18.5)       # nur noch USB [4] und GX12 – siehe BACK/SIDE
+# Rundstecker GX12 (gemessen: Gewinde 12,56 mm; Loch 12,8; Mutter ~SW14; innen ~18 mm inkl. Lötkelche)
+GX_HOLE_R, GX_BODY_R, GX_BODY_L, GX_PLUG_R, GX_PLUG_L = 6.4, 8.0, 18.0, 7.5, 40.0
 GX_Z = BASE_T + 20.0                          # Mitte: unter dem Display, über den flachen Teilen der Platine
-# hinten (v. l.): USB, dann 4 × GX16 – jede Leitung zum Hahnkopf eigen
+# hinten (v. l.): USB, dann 4 × GX12 – jede Leitung zum Hahnkopf eigen
 BACK = [("HAHN", 50.0, 3), ("SCHALE", 72.0, 3), ("TEMP", 94.0, 3)]   # Name, x, Pole (hinten, zum Hahnkopf)
 BACK_DC = (30.5, BASE_T + 30.0)               # Netzteilbuchse 12 V hinten: x, z – oben, über dem ESP32-Board
-# linke Seitenwand (y, z): Fußtaster-Buchse (GX16, 2-pol) und Hauptschalter (Wippe KCD1, 19,2 × 12,9)
+# linke Seitenwand (y, z): Fußtaster-Buchse (GX12, 2-pol) und Hauptschalter (Wippe KCD1, 19,2 × 12,9)
 SIDE_FOOT = (16.0, BASE_T + 27.0)
 SIDE_SW = (42.0, BASE_T + 25.0)
 # ESP32 Dev Kit C (55 × 28) längs Y an der linken Wand, USB zeigt nach hinten
@@ -108,7 +108,7 @@ def control_box():
     for x, y, r in [(BTN_X[0], BTN_Y, 6.1), (BTN_X[1], BTN_Y, 6.1), (BTN_X[2], BTN_Y, 3.6)]:
         box = box.cut(cq.Workplane("XY").workplane(offset=top - WALL - 1).center(x, y).circle(r).extrude(WALL + 2))
     # Anschlüsse hinten (v. l.): DC, Hauptschalter (Wippe KCD1, Ausschnitt 19,2 × 12,9),
-    # Fußtaster, Hahn-Servo, Tropfschalen-Servo, Temperaturfühler (je GX16), USB
+    # Fußtaster, Hahn-Servo, Tropfschalen-Servo, Temperaturfühler (je GX12), USB
     back = cq.Workplane("XZ").workplane(offset=-(D + 1))         # Normale -Y: Ebene bei Y = D+1
     for _n, x, _p in BACK:
         box = box.cut(back.center(x, GX_Z).circle(GX_HOLE_R).extrude(WALL + 3))

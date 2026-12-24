@@ -20,24 +20,8 @@ run("kicad-cli", "pcb", "export", "drill", "--format", "excellon", "--excellon-s
 with zipfile.ZipFile(os.path.join(OUT, "honigabfueller_gerber.zip"), "w", zipfile.ZIP_DEFLATED) as z:
     for f in sorted(os.listdir(gdir)): z.write(os.path.join(gdir, f), f)
 
-# BOM (JLCPCB-Format): nur Teile, die JLCPCB bestücken soll = SMD; THT lötest du selbst
-smd = [p for p in D.P if not p["tht"] and not p["ref"].startswith("H")]
-groups = collections.OrderedDict()
-for p in smd:
-    key = (p["value"], p["fp"].split(":")[1], p["mpn"], p["lcsc"])
-    groups.setdefault(key, []).append(p["ref"])
-with open(os.path.join(OUT, "bom_jlcpcb.csv"), "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f); w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #", "Hersteller-Nr."])
-    for (val, fp, mpn, lcsc), refs in groups.items():
-        w.writerow([val, ",".join(refs), fp, lcsc, mpn])
-# Vollständige Stückliste (auch Handlöt-Teile)
-with open(os.path.join(OUT, "stueckliste_platine.csv"), "w", newline="", encoding="utf-8-sig") as f:
-    w = csv.writer(f, delimiter=";")
-    w.writerow(["Bauteil", "Wert", "Bauform", "Hersteller-Nr. / Hinweis", "LCSC", "Bestückung", "Anmerkung"])
-    for p in D.P:
-        if p["ref"].startswith("H"): continue
-        w.writerow([p["ref"], p["value"], p["fp"].split(":")[1], p["mpn"], p["lcsc"],
-                    "selbst löten" if p["tht"] else "JLCPCB", p["note"]])
+# Stücklisten (BOM, Einzel- und Sammelliste)
+import bom; bom.write()
 
 # Bestückungsplan (CPL)
 board = pcbnew.LoadBoard(PCB)
