@@ -54,8 +54,8 @@ CONN_X = (None, None, 37.0, 58.0, 18.5)       # nur noch USB [4] und GX12 – si
 GX_HOLE_R, GX_BODY_R, GX_BODY_L, GX_PLUG_R, GX_PLUG_L = 6.4, 8.0, 18.0, 7.5, 40.0
 GX_Z = BASE_T + 20.0                          # Mitte: unter dem Display, über den flachen Teilen der Platine
 # hinten (v. l.): USB, dann 4 × GX12 – jede Leitung zum Hahnkopf eigen
-BACK = [("HAHN", 61.0, 3), ("SCHALE", 80.0, 3), ("TEMP", 99.0, 3)]   # Name, x, Pole (hinten, zum Hahnkopf)
-BACK_DC = (42.5, BASE_T + 25.0)               # Netzteilbuchse 12 V hinten (M12, Mutter SW14): rechts neben dem ESP32-Board, Platz für Schlüssel
+BACK = [("HAHN", 42.5, 3), ("SCHALE", 61.0, 3), ("TEMP", 79.5, 3)]   # Name, x, Pole (hinten, zum Hahnkopf)
+BACK_DC = (98.0, BASE_T + 25.0)              # Netzteilbuchse 12 V hinten rechts (M12, Mutter SW14), weg von der Gehäuserundung
 DC_NUT_R = 8.5                                # Mutter + Scheibe (Hüllkreis)
 # linke Seitenwand (y, z): Fußtaster-Buchse (GX12, 2-pol) und Hauptschalter (Wippe KCD1, 19,2 × 12,9)
 SIDE_FOOT = (16.0, BASE_T + 27.0)

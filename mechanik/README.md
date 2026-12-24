@@ -5,7 +5,7 @@
 Flach wie das Original, gespiegelt für Rechtshänder: zwei Quadrate auf einer **gedruckten Bodenplatte**
 (234 × 115 × 5 mm, PETG). **Links die Steuerbox** – Display oben, davor Taster **grün (Start)**, **rot (Stop)**
 und Drehknopf. **Rechts die Waage** mit abnehmbarer **Edelstahl-Wägefläche**.
-**Anschlüsse:** hinten (von vorn gesehen v. l.) USB, 12 V, **HAHN**, **SCHALE**, **TEMP** (je GX12 3-pol, jede Leitung einzeln zum Hahnkopf);
+**Anschlüsse:** hinten (von vorn gesehen v. l.) USB, **HAHN**, **SCHALE**, **TEMP**, 12 V (je GX12 3-pol, jede Leitung einzeln zum Hahnkopf);
 linke Seite **Fußtaster** (GX12 2-pol) und **Hauptschalter** (Wippe).
 
 **Rev H:** Bodenplatte als Druckteil statt Edelstahl (5 mm statt 3 mm, Box und Waage dadurch 2 mm höher).
