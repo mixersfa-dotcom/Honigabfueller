@@ -88,7 +88,7 @@ C("C14", "100n", "CAP_SENSE", "GND", (31, 36, 90))
 part("J2", "Connector:Screw_Terminal_01x03", "Servo",
      "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
      {"1": "+SERVO", "2": "GND", "3": "SERVO_SIG"}, (101, 88, 180), 10, "Schraubklemme 3-pol 5,08 mm", tht=True,
-     note="zur GX12-Servobuchse: + rot, − braun, Signal orange")
+     note="zur GX16-Buchse HAHN (3-pol): + rot, − braun, Signal orange")
 part("D12", "Diode:SMAJ7.0A", "SMAJ7.0A", "Diode_SMD:D_SMA", {"1": "+SERVO", "2": "GND"}, (106, 52, 90), 2.5,
      "SMAJ7.0A", "", "Überspannungsschutz Servoschiene (Wandler-Kurzschluss)")
 part("C15", "Device:C_Polarized", "1000µ/10V", "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
@@ -196,7 +196,7 @@ C("C35", "10n", "BTN_START", "GND", (19, 38.5, 90))
 C("C36", "10n", "BTN_STOP", "GND", (21.5, 38.5, 90))
 part("J7", "Connector_Generic:Conn_01x02", "Fußtaster",
      "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical",
-     {"1": "FOOT_IN", "2": "GND"}, (82, 88, 0), 9.8, "JST XH 2-pol stehend", tht=True, note="zur GX12-Buchse Fußtaster")
+     {"1": "FOOT_IN", "2": "GND"}, (82, 88, 0), 9.8, "JST XH 2-pol stehend", tht=True, note="zur GX16-Buchse FUSS (2-pol, linke Seite)")
 R("R24", "1k", "FOOT_IN", "FOOT_SW", (76, 88, 90))
 R("R25", "10k", "FOOT_SW", "+3V3", (73.5, 88, 90))
 C("C37", "100n", "FOOT_SW", "GND", (71, 88, 90))
@@ -217,7 +217,7 @@ part("D11", "Device:D_Schottky", "1N4148W", "Diode_SMD:D_SOD-123", {"1": "+5V", 
 part("J10", "Connector:Screw_Terminal_01x03", "Servo 2 Tropfschale",
      "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
      {"1": "+SERVO", "2": "GND", "3": "SERVO2_SIG"}, (92, 47.2, 90), 10, "Schraubklemme 3-pol 5,08 mm", tht=True,
-     note="zur GX12-Buchse Tropfschale: + rot, − braun, Signal orange")
+     note="zur GX16-Buchse SCHALE (3-pol): + rot, − braun, Signal orange")
 part("U8", "74xGxx:74AHCT1G125", "74AHCT1G125", "Package_TO_SOT_SMD:SOT-23-5",
      {"1": "GND", "2": "SERVO2_PWM", "3": "GND", "4": "SERVO2_Y", "5": "+5V"}, (48.5, 95, 0), 1.2,
      "74AHCT1G125GW / SN74AHCT1G125DBVR", "", "3,3 V → 5 V für Servo 2")

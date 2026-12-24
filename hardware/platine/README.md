@@ -45,6 +45,10 @@ oder **25,4 mm** für Espressif-Boards – vorher am eigenen Board nachmessen, n
    Zementwiderstand, Summer, Knopfzellenhalter.
 
 ## Hinweise
+- **ESP32-Board:** AZDelivery ESP32 NodeMCU Dev Kit C (CP2102, Micro-USB, 2 × 19 Pins). Pinbelegung mit dem
+  Sockel abgeglichen (J2: 3V3 … 5V, J3: GND … CLK). Bei diesem Board liegen die Reihen im Abstand **25,4 mm** –
+  bitte kurz nachmessen und die rechte Buchsenleiste in die 25,4-mm-Reihe setzen.
+- **Gehäuse-Anschlüsse:** hinten GX16 HAHN (J2), SCHALE (J10), TEMP (J9) und 12 V (J1); links GX16 FUSS (J7) und Hauptschalter.
 - Nicht gleichzeitig USB am ESP32 und 12 V anschließen, solange nicht geprüft ist, ob dein ESP32-Board eine
   Diode zwischen USB und 5-V-Pin hat (sonst speist die Platine über den 5-V-Pin in den PC zurück).
 - Wägezellenkabel: Buchse J3 liegt vorn links; Kabel durch die Durchführung in der rechten Boxwand.

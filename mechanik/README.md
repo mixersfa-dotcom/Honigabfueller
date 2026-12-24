@@ -5,12 +5,13 @@
 Flach wie das Original, gespiegelt für Rechtshänder: zwei Quadrate auf einer **gedruckten Bodenplatte**
 (234 × 115 × 5 mm, PETG). **Links die Steuerbox** – Display oben, davor Taster **grün (Start)**, **rot (Stop)**
 und Drehknopf. **Rechts die Waage** mit abnehmbarer **Edelstahl-Wägefläche**.
-**Alle Anschlüsse hinten** (von vorn gesehen v. l.: USB, DC, Hauptschalter als flacher Wippschalter, Fußtaster, Hahnkopf).
+**Anschlüsse:** hinten (von vorn gesehen v. l.) USB, 12 V, **HAHN**, **SCHALE**, **TEMP** (je GX16 3-pol, jede Leitung einzeln zum Hahnkopf);
+linke Seite **Fußtaster** (GX16 2-pol) und **Hauptschalter** (Wippe).
 
 **Rev H:** Bodenplatte als Druckteil statt Edelstahl (5 mm statt 3 mm, Box und Waage dadurch 2 mm höher).
 Vorn auf der Steuerbox Logo und Schriftzug **HONIGWERK – PRÄZISE ABGEFÜLLT** (0,6 mm tief graviert, als
-Farbwechsel oder mit Wachsfarbe ausgelegt). Hinten sind die Anschlüsse beschriftet (USB, 12 V, EIN, FUSS, HAHN).
-Die Buchse **HAHN** (GX12, 7-polig) führt Hahn-Servo, Tropfschalen-Servo und Temperaturfühler zum Hahnkopf.
+Farbwechsel oder mit Wachsfarbe ausgelegt). Alle Anschlüsse sind beschriftet. Rundstecker GX16 (Einbauloch 16,2 mm, Mutter SW 19) – falls deine Buchsen
+GX12 sind: `GX_HOLE_R` usw. oben in `geraet.py` ändern. Die Schraubnasen sind nur noch 12 mm hoch, darüber sitzen links Fußbuchse und Schalter.
 Abstandsbolzen der Platine werden direkt aus `hardware/platine/design.py` übernommen.
 
 | Datei | Inhalt |

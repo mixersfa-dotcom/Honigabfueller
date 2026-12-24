@@ -1,7 +1,7 @@
 """
 HONIGWERK Honigabfüller – Gehäuse-Entwurf Rev H (ohne Servohalter)
-Rev H: Bodenplatte gedruckt (5 mm), Name und Logo vorn eingraviert, Beschriftung der Anschlüsse hinten, Bolzenpositionen aus design.py,
-       Servo-Buchse wird „HAHN“ (GX12-7: Hahn-Servo, Tropfschalen-Servo, Temperaturfühler)
+Rev H: Bodenplatte gedruckt (5 mm), hinten 3 × GX16 (Hahn, Schale, Temp) + 12 V, links Fußbuchse + Schalter, Name und Logo vorn eingraviert, Beschriftung der Anschlüsse hinten, Bolzenpositionen aus design.py,
+
 Flach wie das Original: zwei Quadrate nebeneinander auf einer Bodenplatte.
   links:  Steuerbox – Display oben, davor Taster grün/rot + Drehknopf
   rechts: Waage mit Edelstahl-Wägefläche (Glas rechts -> Rechtshänder)
@@ -49,14 +49,23 @@ DISP_C = (BOX / 2, 70.0)      # Mitte Display (eher hinten)
 BTN_Y = 24.0                  # Reihe Taster/Drehknopf vorn
 BTN_X = (28.0, 57.0, 88.0)    # grün, rot, Drehknopf
 # hinten (X-Position): DC, Wippschalter, Fußtaster, Servo, USB – USB ganz links, direkt am ESP32-Board
-CONN_X = (40.0, 62.0, 84.0, 103.0, 18.5)
+CONN_X = (None, None, 37.0, 58.0, 18.5)       # nur noch USB [4] und GX16 – siehe BACK/SIDE
+# Rundstecker GX16 (Einbaubuchse M16, Loch 16,2; Mutter SW19; innen ~16 mm inkl. Lötkelche)
+GX_HOLE_R, GX_BODY_R, GX_BODY_L, GX_PLUG_R, GX_PLUG_L = 8.1, 9.6, 16.0, 9.6, 34.0
+GX_Z = BASE_T + 20.0                          # Mitte: unter dem Display, über den flachen Teilen der Platine
+# hinten (v. l.): USB, dann 4 × GX16 – jede Leitung zum Hahnkopf eigen
+BACK = [("HAHN", 50.0, 3), ("SCHALE", 72.0, 3), ("TEMP", 94.0, 3)]   # Name, x, Pole (hinten, zum Hahnkopf)
+BACK_DC = (30.5, BASE_T + 30.0)               # Netzteilbuchse 12 V hinten: x, z – oben, über dem ESP32-Board
+# linke Seitenwand (y, z): Fußtaster-Buchse (GX16, 2-pol) und Hauptschalter (Wippe KCD1, 19,2 × 12,9)
+SIDE_FOOT = (16.0, BASE_T + 27.0)
+SIDE_SW = (42.0, BASE_T + 25.0)
 # ESP32 Dev Kit C (55 × 28) längs Y an der linken Wand, USB zeigt nach hinten
 ESP = (4.55, D - WALL - 1.0 - 54.4, 27.9, 54.4)  # x, y, Breite, Länge – steckt in Buchsenleisten auf der Steuerplatine
 PCB_Z = BASE_T + 5.0                          # Unterkante Steuerplatine (Abstandsbolzen 5 mm)
 ESP_Z = PCB_Z + 1.6 + 8.5 + 2.5               # Unterkante ESP32-Board
 CABLE_Y = 44.0                                # Kabeldurchführung Wägezelle (Box rechts / Waage links)
 DISP_MOD = (92.4, 61.0, 6.0)                  # Display-Modul unter dem Deckel
-BOSS_H = 20.0                                 # Schraubnasen: nur bis unter das Display
+BOSS_H = 12.0                                 # Schraubnasen: niedrig, darüber sitzen links Fußbuchse und Schalter
 
 
 def base_plate():
@@ -99,12 +108,15 @@ def control_box():
     for x, y, r in [(BTN_X[0], BTN_Y, 6.1), (BTN_X[1], BTN_Y, 6.1), (BTN_X[2], BTN_Y, 3.6)]:
         box = box.cut(cq.Workplane("XY").workplane(offset=top - WALL - 1).center(x, y).circle(r).extrude(WALL + 2))
     # Anschlüsse hinten (v. l.): DC, Hauptschalter (Wippe KCD1, Ausschnitt 19,2 × 12,9),
-    # Fußtaster (GX12-2), Hahnkopf (GX12-7: Servo 1, Servo 2, Temperatur), USB
+    # Fußtaster, Hahn-Servo, Tropfschalen-Servo, Temperaturfühler (je GX16), USB
     back = cq.Workplane("XZ").workplane(offset=-(D + 1))         # Normale -Y: Ebene bei Y = D+1
-    for x, z, r in [(CONN_X[0], BASE_T + 16, 6.0), (CONN_X[2], BASE_T + 18, 6.1), (CONN_X[3], BASE_T + 18, 6.1)]:
-        box = box.cut(back.center(x, z).circle(r).extrude(WALL + 3))
-    box = box.cut(back.center(CONN_X[1], BASE_T + 20).rect(19.2, 12.9).extrude(WALL + 3))
+    for _n, x, _p in BACK:
+        box = box.cut(back.center(x, GX_Z).circle(GX_HOLE_R).extrude(WALL + 3))
     box = box.cut(back.center(CONN_X[4], ESP_Z + 3.1).rect(11, 7).extrude(WALL + 3))
+    left = cq.Workplane("YZ").workplane(offset=-1)                # linke Wand, Normale +X
+    box = box.cut(left.center(*SIDE_FOOT).circle(GX_HOLE_R).extrude(WALL + 2))
+    box = box.cut(back.center(*BACK_DC).circle(6.0).extrude(WALL + 3))
+    box = box.cut(left.center(*SIDE_SW).rect(19.2, 12.9).extrude(WALL + 2))
     # Kabel der Wägezelle durch die rechte Wand (gegenüber der Durchführung in der Waage)
     box = box.cut(cq.Workplane("YZ").workplane(offset=BOX - WALL - 1).center(CABLE_Y, BASE_T + 14).circle(4).extrude(WALL + 2))
     # Schraubnasen M3 an den Seitenwänden, 20 mm hoch (unter dem Display-Modul),
@@ -157,9 +169,13 @@ def engraving(depth=0.6):
     add(front.center(68, BASE_T + 23.5).text("HONIGWERK", 9.0, depth + 0.2, kind="bold", halign="center", valign="center"))
     add(front.center(68, BASE_T + 13.0).text("PRÄZISE ABGEFÜLLT", 3.6, depth + 0.2, halign="center", valign="center"))
     back = cq.Workplane(cq.Plane(origin=(0, D - depth, 0), xDir=(-1, 0, 0), normal=(0, 1, 0)))
-    for x, z, t in [(CONN_X[0], BASE_T + 31, "12 V"), (CONN_X[1], BASE_T + 31, "EIN"), (CONN_X[2], BASE_T + 31, "FUSS"),
-                    (CONN_X[3], BASE_T + 31, "HAHN"), (CONN_X[4], ESP_Z + 10.5, "USB")]:
-        add(back.center(-x, z).text(t, 4.0, depth + 0.2, kind="bold", halign="center", valign="center"))
+    for t, x, _p in BACK:
+        add(back.center(-x, GX_Z + 13.5).text(t, 3.6, depth + 0.2, kind="bold", halign="center", valign="center"))
+    add(back.center(-CONN_X[4], ESP_Z + 10.5).text("USB", 3.6, depth + 0.2, kind="bold", halign="center", valign="center"))
+    side = cq.Workplane(cq.Plane(origin=(depth, 0, 0), xDir=(0, -1, 0), normal=(-1, 0, 0)))   # linke Wand, Schrift von außen lesbar
+    add(back.center(-BACK_DC[0], BACK_DC[1] - 9.5).text("12 V", 3.6, depth + 0.2, kind="bold", halign="center", valign="center"))
+    add(side.center(-SIDE_FOOT[0], SIDE_FOOT[1] - 13.5).text("FUSS", 3.6, depth + 0.2, kind="bold", halign="center", valign="center"))
+    add(side.center(-SIDE_SW[0], SIDE_SW[1] - 10.5).text("EIN", 3.6, depth + 0.2, kind="bold", halign="center", valign="center"))
     return cuts
 
 
@@ -205,11 +221,13 @@ def inner_parts():
                       .center(DISP_C[0] + LCD_BODY[0] / 2 - 6, DISP_C[1]).rect(6, 30).extrude(8))
     inner = cq.Workplane("XZ").workplane(offset=-(D - WALL))
     bodies = None
-    for x, z, rr, l in [(CONN_X[0], BASE_T + 16, 5.5, 15), (CONN_X[2], BASE_T + 18, 7, 20),
-                        (CONN_X[3], BASE_T + 18, 7, 20)]:
-        b = inner.center(x, z).circle(rr).extrude(l)
+    for _n, x, _p in BACK:
+        b = inner.center(x, GX_Z).circle(GX_BODY_R).extrude(GX_BODY_L)
         bodies = b if bodies is None else bodies.union(b)
-    bodies = bodies.union(inner.center(CONN_X[1], BASE_T + 20).rect(19, 13).extrude(18))
+    lin = cq.Workplane("YZ").workplane(offset=WALL)
+    bodies = bodies.union(lin.center(*SIDE_FOOT).circle(GX_BODY_R).extrude(GX_BODY_L))
+    bodies = bodies.union(inner.center(*BACK_DC).circle(5.5).extrude(15))
+    bodies = bodies.union(lin.center(*SIDE_SW).rect(19, 13).extrude(18))
     return esp, disp, bodies
 
 
@@ -253,12 +271,14 @@ def controls():
     knob = (cq.Workplane("XY").workplane(offset=top).center(BTN_X[2], BTN_Y).circle(9).extrude(16)
             .faces(">Z").edges().fillet(1.5))
     # flacher Wippschalter hinten: Rahmen 21 × 15, steht 3 mm vor
-    rocker = (cq.Workplane("XZ").workplane(offset=-D).center(CONN_X[1], BASE_T + 20).rect(21, 15)
-              .extrude(-3).edges("|Y").fillet(1.5))
+    rocker = (cq.Workplane("YZ").workplane(offset=-3).center(*SIDE_SW).rect(21, 15)
+              .extrude(3).edges("|X").fillet(1.5))
     plugs = None
-    for x, z, r, l in [(CONN_X[0], BASE_T + 16, 5.5, 14), (CONN_X[2], BASE_T + 18, 7, 18), (CONN_X[3], BASE_T + 18, 7, 18)]:
-        p = cq.Workplane("XZ").workplane(offset=-D).center(x, z).circle(r).extrude(-l)
+    for _n, x, _p in BACK:
+        p = cq.Workplane("XZ").workplane(offset=-D).center(x, GX_Z).circle(GX_PLUG_R).extrude(-GX_PLUG_L)
         plugs = p if plugs is None else plugs.union(p)
+    plugs = plugs.union(cq.Workplane("YZ").workplane(offset=-GX_PLUG_L).center(*SIDE_FOOT).circle(GX_PLUG_R).extrude(GX_PLUG_L))
+    plugs = plugs.union(cq.Workplane("XZ").workplane(offset=-D).center(*BACK_DC).circle(5.5).extrude(-14))
     return green, red, knob, rocker, plugs
 
 

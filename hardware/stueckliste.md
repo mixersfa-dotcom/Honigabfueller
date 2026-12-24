@@ -13,8 +13,13 @@ Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Or
 | 1 | Mikrocontroller | AZDelivery ESP32 NodeMCU Dev Kit C (WROOM-32, CP2102) | 1 | Pin 12 frei lassen (Boot) |
 | 2 | Display | Waveshare 3,5" Capacitive Touch LCD (SKU 29318): IPS 320×480, ST7796S + FT6336U, Deckglas 61 × 92,44 | 1 | an 3,3 V betreiben (Versorgung = Logikpegel), ca. 63 mA |
 | 3 | Drehgeber | KY-040 mit Taster + Drehknopf | 1 | 10 nF an CLK/DT |
-| 4 | Fußtaster | Fußschalter Schließer, spritzwassergeschützt | 1 | GX12 statt Klinke |
-| 5 | Steckverbinder Fußtaster | GX12-2pol Buchse + Stecker | 1 |  |
+| 4 | Fußtaster | Fußschalter Schließer, spritzwassergeschützt | 1 | GX16 statt Klinke |
+| 5 | Steckverbinder Fußtaster | GX16 2-pol Einbaubuchse + Stecker | 1 | linke Seite der Steuerbox |
+| 5a | Steckverbinder Hahn-Servo | GX16 3-pol Einbaubuchse + Stecker | 1 | hinten „HAHN“ |
+| 5b | Steckverbinder Tropfschale | GX16 3-pol Einbaubuchse + Stecker | 1 | hinten „SCHALE“ (Rev F) |
+| 5c | Steckverbinder Temperaturfühler | GX16 3-pol Einbaubuchse + Stecker | 1 | hinten „TEMP“ (Rev F) |
+| 5d | Servo Tropfschale | wie Hahn-Servo oder kleiner (MG996R) | 1 | Rev F, GPIO2 |
+| 5e | Temperaturfühler | DS18B20 im Edelstahlrohr, 3 Adern | 1 | Rev F, über DS2482-100 |
 | 6 | ESD-Schutz Fußtaster | PESD3V3S1BL oder SMF3.3A | 1 | direkt an der Buchse |
 | 7 | Taster Start (grün) | Drucktaster Schließer Ø 12 mm, grüne Kappe | 1 | GPIO19, gegen GND |
 | 8 | Taster Stop (rot) | Drucktaster Schließer Ø 12 mm, rote Kappe | 1 | GPIO15, gegen GND – schließt den Hahn sofort |

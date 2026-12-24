@@ -94,9 +94,10 @@ Bz = geraet.BASE_T
 cx = geraet.CONN_X
 shot("ansicht_steuerbox_hinten.png", (57, 900, 30), (57, Y, 25), angle=9,
      hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "display_hoch", "screen_hoch", "blende_hoch", "glas_500g"),
-     labels=[("USB", (cx[4], Y, Bz + 12)), ("Netzteil 12 V", (cx[0], Y, Bz + 16)),
-             ("Hauptschalter", (cx[1], Y, Bz + 20)), ("Fußtaster", (cx[2], Y, Bz + 18)),
-             ("Hahnkopf", (cx[3], Y, Bz + 18))])
+     labels=[("USB", (cx[4], Y, Bz + 12)), ("12 V", (geraet.BACK_DC[0], Y, geraet.BACK_DC[1]))] + [({"HAHN": "Hahn-Servo", "SCHALE": "Tropfschale", "TEMP": "Temperatur"}[n], (x, Y, geraet.GX_Z)) for n, x, _p in geraet.BACK])
+shot("ansicht_steuerbox_links.png", (-520, 45, 40), (0, 45, 25), angle=12,
+     hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "display_hoch", "screen_hoch", "blende_hoch", "glas_500g"),
+     labels=[("Fußtaster", (0, geraet.SIDE_FOOT[0], geraet.SIDE_FOOT[1])), ("Hauptschalter", (0, geraet.SIDE_SW[0], geraet.SIDE_SW[1]))])
 shot("ansicht_steuerbox_innen.png", (-110, -150, 260), (57, 70, 10),
      hide=("steuerbox", "display", "display_glas", "taster_gruen", "taster_rot", "drehknopf", "waage_offen", "glas_500g", "display_modul", "display_hoch", "screen_hoch", "blende_hoch"))
 print("ok")
