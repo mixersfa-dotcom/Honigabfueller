@@ -1,8 +1,11 @@
 """
-Honigabfüller – Gehäuse-Entwurf Rev C (ohne Servohalter)
+HONIGWERK Honigabfüller – Gehäuse-Entwurf Rev H (ohne Servohalter)
+Rev H: Bodenplatte gedruckt (5 mm), Name und Logo vorn eingraviert, Beschriftung der Anschlüsse hinten, Bolzenpositionen aus design.py,
+       Servo-Buchse wird „HAHN“ (GX12-7: Hahn-Servo, Tropfschalen-Servo, Temperaturfühler)
 Flach wie das Original: zwei Quadrate nebeneinander auf einer Bodenplatte.
   links:  Steuerbox – Display oben, davor Taster grün/rot + Drehknopf
   rechts: Waage mit Edelstahl-Wägefläche (Glas rechts -> Rechtshänder)
+  Bodenplatte gedruckt (PETG, 5 mm, flach auf dem Bett, unter der Wägezelle 100 % Füllung)
   hinten: alle Anschlüsse (DC, Hauptschalter als flacher Wippschalter, Fußtaster, Servo, USB)
 
 Koordinaten: X nach rechts, Y nach hinten (weg vom Bediener), Z nach oben, mm.
@@ -21,7 +24,7 @@ SC_W = 115.0                  # Waage 115 × 115
 GAP_X = 4.0                   # Fuge zwischen Box und Waage
 W = BOX + GAP_X + SC_W        # 234
 D = 115.0
-BASE_T = 3.0                  # Bodenplatte (Edelstahl, unten Gummi)
+BASE_T = 5.0                  # Bodenplatte (3D-Druck PETG 234 × 115, unten Gummi)
 WALL = 2.5
 X_SC = BOX + GAP_X            # Beginn Waage
 SC_H = 22.0                   # Waagen-Unterteil
@@ -96,7 +99,7 @@ def control_box():
     for x, y, r in [(BTN_X[0], BTN_Y, 6.1), (BTN_X[1], BTN_Y, 6.1), (BTN_X[2], BTN_Y, 3.6)]:
         box = box.cut(cq.Workplane("XY").workplane(offset=top - WALL - 1).center(x, y).circle(r).extrude(WALL + 2))
     # Anschlüsse hinten (v. l.): DC, Hauptschalter (Wippe KCD1, Ausschnitt 19,2 × 12,9),
-    # Fußtaster (GX12-2), Servo (GX12-3), USB
+    # Fußtaster (GX12-2), Hahnkopf (GX12-7: Servo 1, Servo 2, Temperatur), USB
     back = cq.Workplane("XZ").workplane(offset=-(D + 1))         # Normale -Y: Ebene bei Y = D+1
     for x, z, r in [(CONN_X[0], BASE_T + 16, 6.0), (CONN_X[2], BASE_T + 18, 6.1), (CONN_X[3], BASE_T + 18, 6.1)]:
         box = box.cut(back.center(x, z).circle(r).extrude(WALL + 3))
@@ -113,11 +116,58 @@ def control_box():
                        .rect(abs(x - (WALL if x < BOX / 2 else BOX - WALL)) + 0.5, 8.4).extrude(BOSS_H)))
         nose = nose.cut(cq.Workplane("XY").workplane(offset=BASE_T - 1).center(x, y).circle(1.35).extrude(BOSS_H + 2))
         box = box.union(nose)
+    box = box.cut(engraving())
     return box, screen
 
 
+def _logo_polys(cx, cz, scale):
+    """Logo HONIGWERK (Zahnrad, Wabe, Tropfen) als 2D-Polygone in der XZ-Ebene, Maßstab: 120 Einheiten -> 120*scale mm."""
+    import math
+    def P(u, v): return (cx + (u - 60) * scale, cz - (v - 60) * scale)
+    gear = []
+    n = 12
+    for i in range(n * 2):
+        a0 = math.pi * 2 * i / (n * 2); r = 54 if i % 2 == 0 else 47
+        for da in (-0.32, 0.32):
+            a = a0 + da * math.pi / (n * 2) * 1.6
+            gear.append(P(60 + r * math.cos(a), 60 + r * math.sin(a)))
+    hexo = [P(60 + 44 * math.cos(math.radians(30 + 60 * i)), 60 + 44 * math.sin(math.radians(30 + 60 * i))) for i in range(6)]
+    hexi = [P(60 + 40 * math.cos(math.radians(30 + 60 * i)), 60 + 40 * math.sin(math.radians(30 + 60 * i))) for i in range(6)]
+    def bez(p0, p1, p2, p3, k=12):
+        return [tuple((1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d
+                      for a, b, c, d in zip(p0, p1, p2, p3)) for t in [i / k for i in range(k)]]
+    top, r = (60, 36), 17
+    drop = bez(top, (64, 48), (77, 58), (77, 70))
+    drop += [(60 + r * math.cos(a), 70 + r * math.sin(a)) for a in [math.pi * i / 16 for i in range(16)]]
+    drop += bez((43, 70), (43, 58), (56, 48), top)
+    return gear, hexo, hexi, [P(u, v) for u, v in drop]
+
+
+def engraving(depth=0.6):
+    """Vorn: Logo + HONIGWERK, hinten: Anschlussnamen – 0,6 mm tief eingraviert."""
+    cuts = None
+    def add(w):
+        nonlocal cuts
+        cuts = w if cuts is None else cuts.union(w)
+    front = cq.Workplane("XZ").workplane(offset=-depth)              # Ebene bei y = depth, Normale -Y (nach vorn)
+    gear, hexo, hexi, drop = _logo_polys(17.0, BASE_T + 21.0, 0.2)
+    ring = front.polyline(gear).close().extrude(depth + 0.2).cut(front.polyline(hexo).close().extrude(depth + 0.2))
+    add(ring)
+    add(front.polyline(hexi).close().extrude(depth + 0.2).cut(front.polyline(drop).close().extrude(depth + 0.2)))
+    add(front.center(68, BASE_T + 23.5).text("HONIGWERK", 9.0, depth + 0.2, kind="bold", halign="center", valign="center"))
+    add(front.center(68, BASE_T + 13.0).text("PRÄZISE ABGEFÜLLT", 3.6, depth + 0.2, halign="center", valign="center"))
+    back = cq.Workplane(cq.Plane(origin=(0, D - depth, 0), xDir=(-1, 0, 0), normal=(0, 1, 0)))
+    for x, z, t in [(CONN_X[0], BASE_T + 31, "12 V"), (CONN_X[1], BASE_T + 31, "EIN"), (CONN_X[2], BASE_T + 31, "FUSS"),
+                    (CONN_X[3], BASE_T + 31, "HAHN"), (CONN_X[4], ESP_Z + 10.5, "USB")]:
+        add(back.center(-x, z).text(t, 4.0, depth + 0.2, kind="bold", halign="center", valign="center"))
+    return cuts
+
+
 BOSSES = [(6.7, 20.0), (BOX - 6.7, 20.0), (6.7, 44.0), (BOX - 6.7, 76.0)]
-PCB_HOLES = [(16, 21.5), (97, 8), (38, 107.5), (107.5, 107.5)]   # = H1…H4 in hardware/platine/design.py
+import sys as _sys
+_sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hardware", "platine"))
+import design as _DS
+PCB_HOLES = [tuple(_DS.PLACE[h][:2]) for h in ("H1", "H2", "H3", "H4")]   # immer = H1…H4 der Platine
 def display_glass():
     """Deckglas mit schwarzem Rand (Darstellung)."""
     top = BASE_T + BOX_H
@@ -277,7 +327,7 @@ green, red, knob, rocker, plugs = controls()
 sock, cell = cell_parts()
 hood, pad_top = pad()
 parts = {
-    "bodenplatte_edelstahl": (base_plate(), (0.78, 0.80, 0.82)),
+    "bodenplatte": (base_plate(), (0.33, 0.24, 0.10)),
     "gummi": (rubber(), (0.08, 0.08, 0.08)),
     "steuerbox": (box, (0.96, 0.78, 0.08)),
     "display": (screen, (0.75, 0.86, 0.95)),
@@ -300,7 +350,7 @@ parts = {
     "waegeflaeche_edelstahl": (hood, (0.82, 0.84, 0.86)),
     "glas_500g": (glass(pad_top), (0.95, 0.70, 0.15)),
 }
-PRINT = {"steuerbox", "waagen_unterteil", "lasttraeger", "zellensockel"}
+PRINT = {"bodenplatte", "steuerbox", "waagen_unterteil", "lasttraeger", "zellensockel"}
 SCALE_H = SC_H        # für render.py
 CON_W = X_SC          # für render.py
 

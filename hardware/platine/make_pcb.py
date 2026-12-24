@@ -102,5 +102,7 @@ def add_zones(board, netinfo):
 if __name__ == "__main__":
     board, ni = build()
     add_zones(board, ni)
+    import silk
+    for n in silk.apply(board): print("Bestückungsdruck:", n)
     board.Save(OUT)
     print("gespeichert", OUT)

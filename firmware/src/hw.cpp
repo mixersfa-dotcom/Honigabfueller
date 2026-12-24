@@ -1,4 +1,5 @@
 #include "hw.h"
+#include "extras.h"
 #include "storage.h"
 #include <math.h>
 
@@ -201,6 +202,8 @@ namespace Valve {
   void update() {
     if (!valveStarted || rawMode) return;
     uint32_t now = millis();
+    // Strombudget: solange die Tropfschale fährt, bleibt der Hahn zu (öffnet danach mit Rampe)
+    if (curPct <= 0.05f && targetPct > 0.05f && Drip::moving()) { lastValveMs = now; writeUs(pctToUs(0)); return; }
     float dt = (float)(now - lastValveMs); lastValveMs = now;
     if (targetPct < curPct) curPct = targetPct;                 // schließen ohne Verzögerung
     else curPct = fminf(targetPct, curPct + SLEW_PCT_PER_MS * dt);

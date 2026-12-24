@@ -1,4 +1,6 @@
-# Honigabfüller
+# HONIGWERK – Honigabfüller
+
+<img src="logo/honigwerk_logo.png" width="360" alt="HONIGWERK">
 
 Halbautomatischer Honigabfüller mit ESP32: Ein 30-kg-Servo öffnet den Quetschhahn am Hobbock,
 eine Wägezelle misst das Glas, eine PID-Regelung führt die Fließrate bis kurz vors Ziel und
@@ -28,6 +30,7 @@ MP1584 (5 V), AMS1117 (3,3 V Display) und Supercap-Puffer für Netzausfall. **Sc
 | 5 | TFT CS | 14 | Touch RESET |
 | 27 | TFT DC | 35 | NAU7802 DRDY |
 | 33 | TFT RESET | 13 | Servo PWM |
+| 2 | Servo 2 Tropfschale (Rev F) | I²C 0x18 | DS2482 → DS18B20 Temperatur (Rev F) |
 | 32 | Backlight | 16 / 17 / 25 | Drehgeber A / B / Taster |
 | 39 | 12-V-Überwachung | 26 | Fußtaster |
 | 36 | Puffer-Spannung | 4 | Summer |

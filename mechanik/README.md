@@ -1,11 +1,17 @@
-# Mechanik – Gehäuse-Entwurf Rev G (ohne Servohalter)
+# Mechanik – HONIGWERK Gehäuse-Entwurf Rev H (ohne Servohalter)
 
 ![Entwurf](export/ansicht_iso.png)
 
-Flach wie das Original, gespiegelt für Rechtshänder: zwei Quadrate auf einer **Edelstahl-Bodenplatte**
-(234 × 115 mm). **Links die Steuerbox** – Display oben, davor Taster **grün (Start)**, **rot (Stop)**
+Flach wie das Original, gespiegelt für Rechtshänder: zwei Quadrate auf einer **gedruckten Bodenplatte**
+(234 × 115 × 5 mm, PETG). **Links die Steuerbox** – Display oben, davor Taster **grün (Start)**, **rot (Stop)**
 und Drehknopf. **Rechts die Waage** mit abnehmbarer **Edelstahl-Wägefläche**.
-**Alle Anschlüsse hinten** (von vorn gesehen v. l.: USB, DC, Hauptschalter als flacher Wippschalter, Fußtaster, Servo).
+**Alle Anschlüsse hinten** (von vorn gesehen v. l.: USB, DC, Hauptschalter als flacher Wippschalter, Fußtaster, Hahnkopf).
+
+**Rev H:** Bodenplatte als Druckteil statt Edelstahl (5 mm statt 3 mm, Box und Waage dadurch 2 mm höher).
+Vorn auf der Steuerbox Logo und Schriftzug **HONIGWERK – PRÄZISE ABGEFÜLLT** (0,6 mm tief graviert, als
+Farbwechsel oder mit Wachsfarbe ausgelegt). Hinten sind die Anschlüsse beschriftet (USB, 12 V, EIN, FUSS, HAHN).
+Die Buchse **HAHN** (GX12, 7-polig) führt Hahn-Servo, Tropfschalen-Servo und Temperaturfühler zum Hahnkopf.
+Abstandsbolzen der Platine werden direkt aus `hardware/platine/design.py` übernommen.
 
 | Datei | Inhalt |
 |---|---|
@@ -13,15 +19,15 @@ und Drehknopf. **Rechts die Waage** mit abnehmbarer **Edelstahl-Wägefläche**.
 | `render.py` | Erzeugt die Ansichten (`export/ansicht_*.png`) |
 | `entwurf_3d.html` | Drehbare 3D-Ansicht (im Browser öffnen) |
 | `export/honigabfueller.step` | Gesamtmodell für CAD (Fusion, FreeCAD …) |
-| `export/*.stl` | Druckteile: `steuerbox`, `waagen_unterteil`, `lasttraeger`, `zellensockel` |
+| `export/*.stl` | Druckteile: `bodenplatte`, `steuerbox`, `waagen_unterteil`, `lasttraeger`, `zellensockel` |
 
 | Teil | Ausführung |
 |---|---|
-| Bodenplatte | Edelstahl 234 × 115 × 3, Gummi unten |
+| Bodenplatte | PETG-Druck 234 × 115 × 5 (passt auf 256er-Bett), flach drucken, unter der Wägezelle 100 % Füllung, Senkungen M3 von unten, Gummi unten |
 | Display | Waveshare 3,5" Capacitive Touch LCD (SKU 29318) **von oben**: das Deckglas mit schwarzem Rand (61,00 × 92,44) liegt **bündig** in einer Vertiefung (`GLASS_T` 1,8 mm), auf dem Rand mit doppelseitigem VHB-Band geklebt. LCD und Platine gehen durch den Durchbruch darunter (`OPEN_W × OPEN_H` = 85,4 × 56). Zum Tauschen von innen herausdrücken. **Glasdicke und Größe von LCD/Platine am echten Modul nachmessen.** |
 | Steuerbox | PETG 115 × 115 × 40, 4 Schraubnasen M3 an den Seitenwänden (20 mm hoch, unter dem Display), Schrauben von unten durch die Bodenplatte |
 | Waagen-Unterteil | PETG 115 × 115 × 22, Spritzring um den Lastbolzen |
-| Wägefläche | Edelstahl-Haube 112 × 112, 10 mm umgekantet, Oberkante 33 mm |
+| Wägefläche | Edelstahl-Haube 112 × 112, 10 mm umgekantet, Oberkante 35 mm |
 | Wägezelle | 5 kg Biegebalken mittig, Überlastanschlag 1,5 mm |
 
 Neu erzeugen: `pip install cadquery trimesh vtk` → `python3 geraet.py` → `python3 render.py`

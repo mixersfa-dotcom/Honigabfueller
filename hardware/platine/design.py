@@ -161,7 +161,7 @@ R("R19", "4k7", "I2C_SCL", "+3V3", (16, 52, 90))
 ESP_J2 = ["+3V3", None, "CAP_SENSE", "PF_SENSE", "CTP_INT", "NAU_DRDY", "TFT_BL", "TFT_RST", "ENC_SW",
           "FOOT_SW", "TFT_DC", "CTP_RST", None, "GND", "SERVO_PWM", None, None, None, "+5V_ESP"]
 ESP_J3 = ["GND", "TFT_MOSI", "I2C_SCL", None, None, "I2C_SDA", "GND", "BTN_START", "TFT_SCK", "TFT_CS",
-          "ENC_B", "ENC_A", "BUZZER", None, None, "BTN_STOP", None, None, None]
+          "ENC_B", "ENC_A", "BUZZER", None, "SERVO2_PWM", "BTN_STOP", None, None, None]
 esp_pins = {str(i + 1): n for i, n in enumerate(ESP_J2)}
 esp_pins.update({str(i + 20): n for i, n in enumerate(ESP_J3)})
 ESP_X, ESP_Y = 5.8, 61.3     # J3-Reihe (links), Pin 1 vorn
@@ -212,6 +212,45 @@ R("R26", "1k", "BUZZER", "BUZ_B", (30, 14, 0))
 R("R27", "10k", "BUZ_B", "GND", (30, 6.5, 0))
 part("D11", "Device:D_Schottky", "1N4148W", "Diode_SMD:D_SOD-123", {"1": "+5V", "2": "BUZ_C"}, (25, 6, 0), 1.2, "1N4148W")
 
+
+# ------------------------------------------- Rev F: Servo 2 (Tropfschale) ---
+part("J10", "Connector:Screw_Terminal_01x03", "Servo 2 Tropfschale",
+     "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
+     {"1": "+SERVO", "2": "GND", "3": "SERVO2_SIG"}, (92, 47.2, 90), 10, "Schraubklemme 3-pol 5,08 mm", tht=True,
+     note="zur GX12-Buchse Tropfschale: + rot, − braun, Signal orange")
+part("U8", "74xGxx:74AHCT1G125", "74AHCT1G125", "Package_TO_SOT_SMD:SOT-23-5",
+     {"1": "GND", "2": "SERVO2_PWM", "3": "GND", "4": "SERVO2_Y", "5": "+5V"}, (48.5, 95, 0), 1.2,
+     "74AHCT1G125GW / SN74AHCT1G125DBVR", "", "3,3 V → 5 V für Servo 2")
+C("C38", "100n", "+5V", "GND", (48.5, 98.5, 0))
+R("R28", "10k", "SERVO2_PWM", "GND", (52, 95, 90))
+R("R29", "220", "SERVO2_Y", "SERVO2_SIG", (54.5, 95, 90))
+C("C39", "22µ/25V", "+SERVO", "GND", (100, 45, 90), C1206, 1.6)
+
+# ------------------------------- Rev F: Temperaturfühler 1-Wire über I²C ----
+part("U9", "honig:DS2482-100", "DS2482-100", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+     {"1": "+3V3", "2": "OW_DQ", "3": "GND", "4": "I2C_SCL", "5": "I2C_SDA", "6": None, "7": "GND", "8": "GND"},
+     (97, 103, 0), 1.7, "DS2482S-100+", "", "I²C → 1-Wire, Adresse 0x18")
+C("C40", "100n", "+3V3", "GND", (97, 98.5, 0))
+part("D13", "Device:D_TVS", "PESD3V3S1BL", "Diode_SMD:D_SOD-323", {"1": "OW_DQ", "2": "GND"}, (36.5, 45.5, 0), 1.0,
+     "PESD3V3S1BL", "", "ESD-Schutz Fühlerleitung")
+R("R30", "33", "+3V3", "TEMP_VCC", (34, 44.5, 90))   # Kurzschluss im Fühlerkabel setzt den ESP nicht zurück
+part("J9", "Connector_Generic:Conn_01x03", "Temperaturfühler",
+     "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
+     {"1": "TEMP_VCC", "2": "OW_DQ", "3": "GND"}, (38.5, 39, 90), 9.8, "JST XH 3-pol stehend", tht=True,
+     note="DS18B20 im Edelstahlrohr: 1 VDD rot · 2 DQ gelb · 3 GND schwarz")
+
+# --------------------------------------------- Rev F: I²C-Erweiterung -------
+part("J8", "Connector_Generic:Conn_01x04", "I²C (Qwiic)",
+     "Connector_JST:JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical",
+     {"1": "GND", "2": "+3V3", "3": "I2C_SDA", "4": "I2C_SCL"}, (62.5, 57, 0), 4.3,
+     "JST SH BM04B-SRSS-TB (Qwiic/STEMMA QT)", "", "Erweiterung für weitere Sensoren")
+
+# ------------------------------------------------- Rev F: Messpunkte --------
+for i, (net, lab) in enumerate([("+12V", "12V"), ("+6V5", "6V5"), ("+SERVO", "SRV"), ("+VCAP", "CAP"),
+                                ("+5V", "5V"), ("+3V3", "3V3"), ("+3V3_LCD", "LCD"), ("GND", "GND")]):
+    part("TP%d" % (i + 1), "Connector:TestPoint", lab, "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+         {"1": net}, (46 + 6 * i, 11, 0), 0, "Messpunkt (Lötauge)", tht=True)
+
 # -------------------------------------------------------- Befestigung -------
 for ref, x, y in [("H1", 16, 22.5), ("H2", 97, 8), ("H3", 38, 107.5), ("H4", 107.5, 107.5)]:
     part(ref, "Mechanical:MountingHole_Pad", "M3", "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
@@ -221,6 +260,20 @@ for ref, x, y in [("H1", 16, 22.5), ("H2", 97, 8), ("H3", 38, 107.5), ("H4", 107
 POWER_NETS = {"+12V_IN": 1.5, "+12V_F": 1.5, "+12V": 1.0, "+6V5": 0.6, "SW1": 1.0, "+SERVO": 1.5,
               "+VCAP": 1.2, "VC1": 1.2, "VC2": 1.2, "GND": 1.0, "+5V_IN": 0.6, "+5V": 0.6, "SW2": 0.6,
               "+5V_ESP": 0.5, "+3V3_LCD": 0.4, "+3V3": 0.4, "AVDD": 0.3}
+
+# Pinbeschriftung der Stecker auf dem Bestückungsdruck: Seite (n/s/e/w in Gehäusekoordinaten) und Texte je Pin
+PIN_LABELS = {
+    "J1": ("s", ["+", "GND"], "12 V EIN"),
+    "J2": ("s", ["+", "-", "SIG"], "SERVO 1 (HAHN)"),
+    "J10": ("e", ["+", "-", "SIG"], "SERVO 2"),
+    "J3": ("s", ["E+", "E-", "A-", "A+", "SCH"], "WÄGEZELLE"),
+    "J4": ("s", ["VCC", "GND", "MISO", "MOSI", "SCK", "CS", "DC", "RST", "BL", "SDA", "SCL", "INT", "TRST"], ""),
+    "J5": ("n", ["+", "GND", "CLK", "DT", "SW"], "DREHGEBER"),
+    "J6": ("e", ["GRÜN", "ROT", "GND"], "TASTER"),
+    "J7": ("n", ["FUSS", "GND"], ""),
+    "J8": ("s", ["GND", "3V3", "SDA", "SCL"], "I2C QWIIC"),
+    "J9": ("w", ["3V3", "DQ", "GND"], ""),
+}
 
 def nets():
     s = set()
@@ -242,12 +295,12 @@ if __name__ == "__main__":
 PLACE = {
     # vorn links: Summer, Taster, Befestigung
     "BZ1": (17.5, 9.7, 0), "Q2": (28.5, 11.5, 0), "R26": (28.5, 15, 0), "R27": (28.5, 8, 0), "D11": (26.5, 4.8, 0),
-    "J6": (15.8, 24, 90), "R22": (20.5, 22, 90), "R23": (22.3, 22, 90), "C35": (24.1, 22, 90), "C36": (25.9, 22, 90),
+    "J6": (15.8, 24, 90), "R22": (29.5, 26, 90), "R23": (31.3, 26, 90), "C35": (33.1, 26, 90), "C36": (34.9, 26, 90),
     "H1": (31, 20, 0), "H2": (97, 8, 0), "H3": (38, 107.5, 0), "H4": (107.5, 107.5, 0),
     # vorn: Supercaps zwischen Tastern und Drehgeber, Ladewiderstand dahinter
     "C11": (42.5, 26, 90), "C12": (71.5, 26, 90), "C13": (104.5, 32.3, 90),
     "R7": (42.5, 16.5, 0), "R8": (71.5, 16.5, 0), "R9": (98, 27, 90),
-    "R6": (58, 39.5, 0), "D5": (81, 40, 90),
+    "R6": (58, 39.5, 0), "D5": (81, 38.2, 90),
     # Waage rechts
     "J3": (22.5, 35.8, 0), "U5": (27.5, 47.0, 90),
     "C25": (20.6, 48.6, 90), "C26": (18.8, 48.6, 90), "C27": (20.6, 45.2, 90), "C28": (18.8, 45.2, 90),
@@ -259,7 +312,7 @@ PLACE = {
     # Knopfzelle + Uhr
     "BT1": (47, 70.5, 0), "U6": (41, 56.5, 0), "C32": (46.6, 56.5, 90), "R18": (33.8, 56.5, 90), "R19": (35.5, 56.5, 90),
     # 12-V-Eingang hinten
-    "J1": (40, 87, 180), "F1": (60, 88, 0), "D1": (62, 93.6, 0),
+    "J1": (40, 89.2, 180), "F1": (60, 88, 0), "D1": (62, 93.6, 0),
     "Q1": (76.5, 89.5, 0), "R1": (74.0, 85.3, 0), "D2": (84.4, 83.6, 0),
     "J7": (87.3, 89, 0), "R24": (81.8, 94.2, 0), "R25": (84.8, 94.2, 0), "C37": (87.8, 94.2, 0), "D10": (78.5, 94.2, 0),
     "J2": (100.2, 86.95, 180), "C15": (106, 61.5, 0),
@@ -270,7 +323,7 @@ PLACE = {
     "D3": (87.5, 76, 90), "L1": (87.7, 62, 0), "C8": (97, 66.5, 0), "C9": (97, 70, 0),
     "D4": (97.5, 77.6, 0),
     # Servosignal hinten links
-    "U2": (40, 95, 0), "C16": (40, 98.5, 0), "R12": (36.5, 95, 90), "R13": (44, 95, 90),
+    "U2": (40, 97.5, 0), "C16": (40, 101, 0), "R12": (36.5, 97.5, 90), "R13": (44, 97.5, 90),
     # Logik-Versorgung + Messteiler unter dem ESP32-Board (zwischen den Buchsenleisten)
     "D6": (17, 103, 0), "D7": (17, 98.5, 0), "C17": (11, 94, 90), "C18": (17, 90.9, 0),
     "U3": (17, 93.5, 0), "C19": (21.5, 93.5, 90), "L2": (17, 87.4, 0), "C20": (11.5, 82.6, 90), "C21": (14, 82.6, 90),

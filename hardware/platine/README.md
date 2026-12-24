@@ -1,4 +1,17 @@
-# Steuerplatine Honigabfüller
+# Steuerplatine HONIGWERK – Rev F
+
+> **Stand Rev F (Hardware-Freeze, 24.12.2026): platziert, noch nicht geroutet.**
+> `kicad10/` und `fertigung/` sind noch **Rev E** – erst nach dem Routen von Rev F bestellen.
+
+## Neu in Rev F
+| Was | Teile | Hinweis |
+|---|---|---|
+| Servo 2 (Tropfschale) | U8 74AHCT1G125, R28 10k, R29 220 Ω, C38, C39 22 µ/25 V, **J10** | GPIO2, 10k nach GND (Strapping-Pin), Firmware fährt nie beide Servos gleichzeitig |
+| Temperaturfühler DS18B20 | U9 DS2482-100 (I²C 0x18), C40, D13 ESD, R30 33 Ω, **J9** (JST-XH) | 1 VDD · 2 DQ · 3 GND; R30 schützt den ESP bei Kurzschluss im Fühlerkabel |
+| I²C-Erweiterung | **J8** JST-SH 4-pol (Qwiic/STEMMA QT) | Bus bleibt auf 100 kHz |
+| Messpunkte | TP1–TP8: 12V, 6V5, SRV, CAP, 5V, 3V3, LCD, GND | Lötaugen vorn an der Kante |
+| Diode ESP-5V | – | D8 war schon vorhanden (schützt die Platine). Hinweis im Bestückungsdruck: USB nur ohne 12 V |
+| Bestückungsdruck | `silk.py` | Pin-Namen an allen Steckern, Steckernamen, K-Marke an Dioden, + an Elkos, Punkt an Pin 1 der ICs, Schrift ≥ 0,9 mm / 0,15 mm Strich, nichts über Pads. Wo kein Platz ist, steht die Referenz nur im Bestückungsplan (F.Fab). Rückseite: HONIGWERK, Revision, Repo |
 
 Zweilagige Platine 108 × 108 mm, passt auf 5-mm-Abstandsbolzen in die Steuerbox (Aussparungen für die Schraubnasen).
 Der ESP32-DevKitC steckt in zwei Buchsenleisten (rechte Leiste wahlweise im Raster **22,86 mm** für Nachbauten
@@ -11,6 +24,7 @@ oder **25,4 mm** für Espressif-Boards – vorher am eigenen Board nachmessen, n
 | `fertigung/bom_jlcpcb.csv`, `cpl_jlcpcb.csv` | Stückliste und Bestückungsplan für JLCPCB-SMD-Bestückung (nur Oberseite) |
 | `fertigung/stueckliste_platine.csv` | alle Bauteile inkl. der THT-Teile, die du selbst lötest |
 | `schaltplan_platine.pdf` | Schaltplan |
+| `silk.py` | Bestückungsdruck automatisch setzen und prüfen (wird von `make_pcb.py` aufgerufen) |
 | `design.py` | Quelle: Bauteile, Netze, Platzierung – daraus erzeugen `make_*.py` Schaltplan und Platine (KiCad 7) |
 
 ## Stand der Prüfung

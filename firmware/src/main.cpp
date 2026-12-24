@@ -1,5 +1,5 @@
 // ============================================================================
-//  Honigabfüller – Firmware
+//  HONIGWERK Honigabfüller – Firmware
 //  ESP32 (WROOM-32) · LVGL 8 · PID-Regelung der Fließrate · OTA per Windows-App
 // ============================================================================
 #include <Arduino.h>
@@ -14,11 +14,14 @@
 #include "ota.h"
 #include "rtc.h"
 #include "charges.h"
+#include "extras.h"
 
 void setup() {
   // Hahn so früh wie möglich in Stellung ZU bringen
   pinMode(PIN_SERVO, OUTPUT);
   digitalWrite(PIN_SERVO, LOW);
+  pinMode(PIN_SERVO2, OUTPUT);         // Tropfschale: keine Pulse bis zur ersten Bewegung
+  digitalWrite(PIN_SERVO2, LOW);
 
   Serial.begin(115200);
   WiFi.mode(WIFI_OFF);                 // WLAN nur im Update-Modus
@@ -37,6 +40,8 @@ void setup() {
   Buzzer::begin();
   Input::begin();
   Power::begin();
+  Drip::begin();
+  if (!Temp::begin()) Serial.println("DS2482 (Temperatur) nicht gefunden");
   for (int i = 0; i < 3 && !Scale::begin(); i++) delay(100);
 
   Ctl::begin();                        // Regel-Task auf Kern 0 (Netzausfall, Waage, Hahn)
@@ -45,11 +50,12 @@ void setup() {
   Ui::begin();
   Display::setBrightness(gSet.brightness);
   Buzzer::beep(40, 1);
-  Serial.printf("Honigabfueller %s bereit\n", FW_VERSION);
+  Serial.printf("HONIGWERK %s bereit\n", FW_VERSION);
 }
 
 void loop() {
   Display::loop();
+  Temp::poll();
   Ota::loop();
   delay(5);
 }

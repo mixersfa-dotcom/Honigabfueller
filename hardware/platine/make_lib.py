@@ -41,7 +41,7 @@ def esp_footprint():
         line(pcbnew.F_CrtYd, [(xa, ya), (xb, ya), (xb, yb2), (xa, yb2), (xa, ya)], 0.05)
     # USB-Markierung hinten
     line(pcbnew.F_SilkS, [(9.7, yb - 0.2), (9.7, yb + 3), (17.7, yb + 3), (17.7, yb - 0.2)])
-    for txt, x, y in [("USB", 13.7, yb + 5), ("J3", -0.5, 3.0), ("22,86", 22.86, 3.0), ("25,4", 25.4, 3.0)]:
+    for txt, x, y in [("USB", 13.7, yb + 5), ("J3", -0.5, 3.0), ("22,86 | 25,4", 23.9, 3.0)]:
         t = pcbnew.FP_TEXT(fp); t.SetText(txt); t.SetLayer(pcbnew.F_SilkS)
         t.SetPos0(pcbnew.VECTOR2I(MM(x), MM(y))); t.SetTextSize(pcbnew.VECTOR2I(MM(1.0), MM(1.0)))
         t.SetTextThickness(MM(0.15)); fp.Add(t)
@@ -80,6 +80,10 @@ def symbols():
         [(14, "SDIO", "bidirectional"), (13, "SCLK", "input"), (12, "DRDY", "output"), (10, "XIN", "input"),
          (11, "XOUT", "output"), (8, "AVSS", "power_in"), (9, "DVSS", "power_in")],
         fp="Package_SO:SOIC-16_3.9x9.9mm_P1.27mm", desc="Nuvoton 24-bit ADC für Wägezellen")
+    ds = ic_symbol("DS2482-100",
+        [(1, "VCC", "power_in"), (8, "AD0", "input"), (7, "AD1", "input"), (3, "GND", "power_in")],
+        [(5, "SDA", "bidirectional"), (4, "SCL", "input"), (2, "IO", "bidirectional"), (6, "PCTLZ", "output")],
+        fp="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", desc="Analog Devices I2C-1-Wire-Brücke")
     left = [(i + 1, n, "passive") for i, n in enumerate(
         ["3V3", "EN", "IO36/VP", "IO39/VN", "IO34", "IO35", "IO32", "IO33", "IO25", "IO26", "IO27", "IO14",
          "IO12", "GND", "IO13", "SD2", "SD3", "CMD", "5V"])]
@@ -89,7 +93,7 @@ def symbols():
     esp = ic_symbol("ESP32-DevKitC", left, right, fp="honig:ESP32_DevKitC_Sockel",
                     desc="ESP32-DevKitC 38 Pins auf Buchsenleisten", width=20.32)
     open(os.path.join(HERE, "honig.kicad_sym"), "w").write(
-        "(kicad_symbol_lib (version 20220914) (generator honig)\n" + nau + "\n" + esp + "\n)\n")
+        "(kicad_symbol_lib (version 20220914) (generator honig)\n" + nau + "\n" + ds + "\n" + esp + "\n)\n")
 
 if __name__ == "__main__":
     esp_footprint(); symbols(); print("Bibliothek geschrieben")

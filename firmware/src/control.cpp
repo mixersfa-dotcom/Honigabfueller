@@ -1,5 +1,6 @@
 #include "control.h"
 #include "hw.h"
+#include "extras.h"
 #include "storage.h"
 #include "charges.h"
 #include <freertos/queue.h>
@@ -82,6 +83,13 @@ namespace {
 
       Input::poll();
       Buzzer::poll();
+#if DRIP_ENABLED
+      {   // Tropfschale: unter dem Hahn, solange kein Glas gefüllt wird
+        const fill::State ds = core.state();
+        Drip::request(ds == fill::State::Idle || ds == fill::State::Done || ds == fill::State::Error);
+        Drip::poll();
+      }
+#endif
       // Roter Taster: Hahn sofort zu – in jedem Modus, ohne auf den nächsten Messwert zu warten
       const bool stopEvt = Input::stopEvent();
       const bool startEvt = Input::startEvent();

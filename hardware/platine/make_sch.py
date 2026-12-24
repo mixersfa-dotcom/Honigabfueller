@@ -93,6 +93,9 @@ GROUPS = [
     ("Uhr DS3231M", ["U6", "C32", "BT1", "R18", "R19"]),
     ("ESP32-DevKitC", ["U7"]),
     ("Display, Bedienung, Summer", ["J4", "R20", "J5", "C33", "C34", "R21", "J6", "R22", "R23", "C35", "C36", "J7", "R24", "R25", "C37", "D10", "BZ1", "Q2", "R26", "R27", "D11"]),
+    ("Servo 2 Tropfschale (Rev F)", ["J10", "U8", "C38", "R28", "R29", "C39"]),
+    ("Temperaturfühler + I²C-Erweiterung (Rev F)", ["U9", "C40", "D13", "R30", "J9", "J8"]),
+    ("Messpunkte (Rev F)", ["TP%d" % i for i in range(1, 9)]),
     ("Befestigung", ["H1", "H2", "H3", "H4"]),
 ]
 

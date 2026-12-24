@@ -96,7 +96,9 @@ shot("ansicht_steuerbox_hinten.png", (57, 900, 30), (57, Y, 25), angle=9,
      hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "display_hoch", "screen_hoch", "blende_hoch", "glas_500g"),
      labels=[("USB", (cx[4], Y, Bz + 12)), ("Netzteil 12 V", (cx[0], Y, Bz + 16)),
              ("Hauptschalter", (cx[1], Y, Bz + 20)), ("Fußtaster", (cx[2], Y, Bz + 18)),
-             ("Servo", (cx[3], Y, Bz + 18))])
+             ("Hahnkopf", (cx[3], Y, Bz + 18))])
 shot("ansicht_steuerbox_innen.png", (-110, -150, 260), (57, 70, 10),
      hide=("steuerbox", "display", "display_glas", "taster_gruen", "taster_rot", "drehknopf", "waage_offen", "glas_500g", "display_modul", "display_hoch", "screen_hoch", "blende_hoch"))
 print("ok")
+shot("ansicht_steuerbox_vorn.png", (57, -520, 40), (57, 0, 25), angle=9,
+     hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "display_hoch", "screen_hoch", "blende_hoch", "glas_500g"))
