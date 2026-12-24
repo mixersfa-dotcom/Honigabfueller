@@ -1,7 +1,8 @@
 # Steuerplatine HONIGWERK – Rev F
 
-> **Stand Rev F (Hardware-Freeze, 24.12.2026): platziert, noch nicht geroutet.**
-> `kicad10/` und `fertigung/` sind noch **Rev E** – erst nach dem Routen von Rev F bestellen.
+> **Stand Rev F (Hardware-Freeze, 24.12.2026): geroutet, DRC ohne Fehler (2 harmlose Wärmefallen-Warnungen), zweimal extern geprüft – bestellbereit.**
+> Bestückung **von Hand** mit Teilen von reichelt (Liste `fertigung/reichelt_bestellung.csv`); U3 AP63205, U5 NAU7802,
+> L2, BT1 Keystone 3034 und J8 JST-SH gibt es dort nicht → LCSC oder Mouser. `kicad10/` ist der alte Stand **Rev E**.
 
 ## Neu in Rev F
 | Was | Teile | Hinweis |
@@ -11,16 +12,20 @@
 | I²C-Erweiterung | **J8** JST-SH 4-pol (Qwiic/STEMMA QT) | Bus bleibt auf 100 kHz |
 | Messpunkte | TP1–TP8: 12V, 6V5, SRV, CAP, 5V, 3V3, LCD, GND | Lötaugen vorn an der Kante |
 | Diode ESP-5V | – | D8 war schon vorhanden (schützt die Platine). Hinweis im Bestückungsdruck: USB nur ohne 12 V |
+| Bauformen fürs Selbstlöten (reichelt) | U2/U8 74AHCT1G125GW SOT-353, D2 BZX84-B10 SOT-23, U6 DS3231SN SO-16 (Pins 5–12 an GND), D10/D13/D14 PESD3V3S2UT, D15 PESD5V2S2UT, L1 Bourns SRP1265A-100 (10 µH, eigener Footprint mit verlängerten Pads) | |
+| ESD-Schutz | D14 an Qwiic SDA/SCL, D15 am Servo-2-Signal | I²C-Pull-ups R18/R19 deshalb 2,2 k |
+| Messpunkte | TP9–TP11: SDA, SCL, DQ; TP8 GND als Drahtöse für die Messklemme | |
 | Bestückungsdruck | `silk.py` | Pin-Namen an allen Steckern, Steckernamen, K-Marke an Dioden, + an Elkos, Punkt an Pin 1 der ICs, Schrift ≥ 0,9 mm / 0,15 mm Strich, nichts über Pads. Wo kein Platz ist, steht die Referenz nur im Bestückungsplan (F.Fab). Rückseite: HONIGWERK, Revision, Repo |
 
 Zweilagige Platine 108 × 108 mm, passt auf 5-mm-Abstandsbolzen in die Steuerbox (Aussparungen für die Schraubnasen).
-Der ESP32-DevKitC steckt in zwei Buchsenleisten (rechte Leiste wahlweise im Raster **22,86 mm** für Nachbauten
-oder **25,4 mm** für Espressif-Boards – vorher am eigenen Board nachmessen, nur eine Reihe bestücken).
+Der ESP32-DevKitC (AZDelivery Dev Kit C, CP2102) steckt in zwei Buchsenleisten 1×19 im Abstand **25,4 mm** (nachgemessen).
 
 | Ordner / Datei | Inhalt |
 |---|---|
-| `kicad10/` | **Fertig geroutetes KiCad-10-Projekt** (Platine, Schaltplan, Bibliothek) – hier weiterarbeiten |
-| `fertigung/honigabfueller_gerber.zip` | Gerber + Bohrdaten für JLCPCB (aus KiCad 10) |
+| `honigabfueller.kicad_pcb` / `.kicad_sch` / `.kicad_pro` | **Rev F, fertig geroutet** (KiCad 7, öffnet in KiCad 10) |
+| `kicad10/` | alter Stand Rev E (nur noch zum Vergleich) |
+| `fertigung/honigabfueller_gerber.zip` | Gerber + Bohrdaten Rev F für JLCPCB (nur Leiterplatte) |
+| `fertigung/reichelt_bestellung.csv` | Bestellliste reichelt (Artikel-Nr., Menge mit Reserve) |
 | `fertigung/bom_jlcpcb.csv`, `cpl_jlcpcb.csv` | Stückliste und Bestückungsplan für JLCPCB-SMD-Bestückung (nur Oberseite) |
 | `fertigung/stueckliste_platine.md` | **Sammelliste** Rev F: Bauteilnummern (R1, C1, D1 …), Menge, Wert, Bauform |
 | `fertigung/stueckliste_platine.csv` | jedes Bauteil einzeln (R1, R2 …) inkl. der THT-Teile, die du selbst lötest – für Excel |
@@ -28,27 +33,26 @@ oder **25,4 mm** für Espressif-Boards – vorher am eigenen Board nachmessen, n
 | `silk.py` | Bestückungsdruck automatisch setzen und prüfen (wird von `make_pcb.py` aufgerufen) |
 | `design.py` | Quelle: Bauteile, Netze, Platzierung – daraus erzeugen `make_*.py` Schaltplan und Platine (KiCad 7) |
 
-## Stand der Prüfung
-- Netzliste Schaltplan ↔ Platine: 276 Pins, keine Abweichung (`check_netlist.py`).
-- DRC in KiCad 10: **0 Fehler, 0 unverbundene Elemente**, 4 Warnungen (3 × nur ein Steg einer Wärmefalle an
-  einem Massepad, 1 × winziges Leiterbahnende) – unkritisch.
-- Unabhängige Schaltungsprüfung: keine kritischen Fehler; Hinweise eingearbeitet (Waage weit weg vom
-  Servo-Wandler, stärkerer Verpolschutz AO4407A, TVS auf der Servoschiene, Tantal-Elko am AMS1117,
-  NAU7802-LDO auf 2,7 V).
-- Platzbedarf im Gehäuse mit Bauhöhen geprüft (`housing.py`, `mechanik/geraet.py`).
+## Stand der Prüfung (Rev F)
+- Netzliste Schaltplan ↔ Platine ohne Abweichung (`check_netlist.py`), Gehäusezonen ohne Konflikt (`preview.py`).
+- Geroutet mit Freerouting 2.6 (keine Vias in SMD-Pads, Leiterbahnen ≥ 0,5 mm von der Fräskante), GND-Flächen beidseitig,
+  Leistungs-GND-Pads voll angebunden. DRC: siehe `fertigung/drc_zusammenfassung.txt`.
+- Externe Prüfung Rev F: Pinbelegungen (SOT-353, SOT-23-Zener, DS3231SN, PESD) und TPS54560 mit 10 µH geprüft;
+  Befunde eingearbeitet (L1-Lötbild, Vias aus den Pads, 12-V-Zuleitung zu C2 auf F.Cu, AP63205-Masse, Kantenabstand,
+  D2-Marke, I²C-Pull-ups 2,2 k, C32 an den DS3231).
+- **Beim Bestücken:** R6 (2,2 Ω / 5 W) mit 5–10 mm Abstand zur Platine einlöten (wird beim Laden der Supercaps warm).
+  Das PowerPAD von U1 (TPS54560) braucht Heißluft oder eine Heizplatte.
 
-## Bestellen bei JLCPCB
-1. Gerber-ZIP hochladen (2 Lagen, 1,6 mm, HASL bleifrei oder ENIG).
-2. „PCB Assembly“, Oberseite: `bom_jlcpcb.csv` und `cpl_jlcpcb.csv` hochladen.
-   Die LCSC-Nummern im Tool zuordnen (nur wenige sind vorgegeben) und die Drehung der Bauteile in der
-   Vorschau kontrollieren – bei SOT-23/SOIC korrigiert JLCPCB manchmal um 90°/180°.
-3. Selbst löten: Schraubklemmen, JST-Stecker, Buchsenleisten, Elkos, Supercaps, Sicherungshalter,
-   Zementwiderstand, Summer, Knopfzellenhalter.
+## Leiterplatte bei JLCPCB bestellen (Bestückung von Hand)
+1. Gerber-ZIP hochladen (2 Lagen, 1,6 mm, HASL bleifrei oder ENIG), **ohne** „PCB Assembly“.
+2. Bestückung von Hand: SMD-Teile nach `fertigung/stueckliste_platine.md` (Bauteilnummern, Mengen) und dem
+   Bestückungsdruck; Polaritäten: „K“ = Kathode, „+“ = Pluspol, Punkt = Pin 1.
+   Reihenfolge: kleine SMD-Teile → ICs → U1 (PowerPAD, Heißluft) → große SMD (L1, Dioden, Elkos) → THT-Teile.
+3. `bom_jlcpcb.csv` / `cpl_jlcpcb.csv` bleiben für den Fall, dass doch JLCPCB bestücken soll.
 
 ## Hinweise
 - **ESP32-Board:** AZDelivery ESP32 NodeMCU Dev Kit C (CP2102, Micro-USB, 2 × 19 Pins). Pinbelegung mit dem
-  Sockel abgeglichen (J2: 3V3 … 5V, J3: GND … CLK). Bei diesem Board liegen die Reihen im Abstand **25,4 mm** –
-  bitte kurz nachmessen und die rechte Buchsenleiste in die 25,4-mm-Reihe setzen.
+  Sockel abgeglichen (J2: 3V3 … 5V, J3: GND … CLK). Reihenabstand **25,4 mm** (nachgemessen).
 - **Gehäuse-Anschlüsse:** hinten GX12 HAHN (J2), SCHALE (J10), TEMP (J9) und 12 V (J1); links GX12 FUSS (J7) und Hauptschalter.
 - Nicht gleichzeitig USB am ESP32 und 12 V anschließen, solange nicht geprüft ist, ob dein ESP32-Board eine
   Diode zwischen USB und 5-V-Pin hat (sonst speist die Platine über den 5-V-Pin in den PC zurück).

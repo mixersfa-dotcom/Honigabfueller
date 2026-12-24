@@ -1,71 +1,17 @@
 ** Drc report for honigabfueller.kicad_pcb **
-** Created on 2026-12-14 13:09:50 **
+** Created on 2026-12-24 17:12:02 **
 
-** Found 7 DRC violations **
+** Found 2 DRC violations **
 [starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
     Local override; Severity: warning
     @(103.5000 mm, 146.5000 mm): Zone [GND] on B.Cu
     @(172.5000 mm, 100.4750 mm): PTH pad 2 [GND] of J5
-[via_dangling]: Via is not connected or connected on only one layer
+[starved_thermal]: Thermal relief connection to zone incomplete (zone min spoke count 2; actual 1)
     Local override; Severity: warning
-    @(126.7223 mm, 103.6167 mm): Via [I2C_SCL] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; Severity: warning
-    @(119.8918 mm, 95.0628 mm): Via [ENC_A] on F.Cu - B.Cu
-[track_dangling]: Track has unconnected end
-    Local override; Severity: warning
-    @(106.3465 mm, 74.7933 mm): Track [BTN_STOP] on F.Cu, length 1.7502 mm
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; Severity: warning
-    @(116.3563 mm, 80.0694 mm): Via [+5V] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; Severity: warning
-    @(115.5459 mm, 121.8277 mm): Via [+5V] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; Severity: warning
-    @(133.4634 mm, 91.5139 mm): Via [+12V] on F.Cu - B.Cu
+    @(103.5000 mm, 146.5000 mm): Zone [GND] on F.Cu
+    @(105.8000 mm, 73.4600 mm): PTH pad 26 [GND] of U7
 
-** Found 10 unconnected pads **
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(133.4634 mm, 91.5139 mm): Track [+12V] on B.Cu, length 4.7781 mm
-    @(163.2323 mm, 73.0000 mm): Track [+12V] on F.Cu, length 1.7317 mm
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(122.0000 mm, 82.5150 mm): Track [+3V3_LCD] on F.Cu, length 4.0305 mm
-    @(134.7750 mm, 98.5000 mm): PTH pad 1 [+3V3_LCD] of J4
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(112.9872 mm, 76.7003 mm): Track [+5V] on F.Cu, length 4.7646 mm
-    @(112.0000 mm, 81.9500 mm): Pad 1 [+5V] of C22 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(139.7782 mm, 51.5134 mm): Track [+5V] on B.Cu, length 1.5910 mm
-    @(122.8000 mm, 64.9775 mm): Track [+5V] on F.Cu, length 4.2792 mm
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(122.9104 mm, 121.8277 mm): Track [+5V] on B.Cu, length 7.3645 mm
-    @(112.0000 mm, 81.9500 mm): Pad 1 [+5V] of C22 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(177.6750 mm, 81.2000 mm): Pad 1 [+6V5] of R3 on F.Cu
-    @(192.6500 mm, 88.0000 mm): Track [+6V5] on F.Cu, length 5.3400 mm
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(107.5636 mm, 76.0104 mm): Track [BTN_STOP] on F.Cu, length 1.7212 mm
-    @(105.8000 mm, 50.6000 mm): PTH pad 35 [BTN_STOP] of U7
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(172.1784 mm, 98.9534 mm): Track [ENC_A] on F.Cu, length 4.1767 mm
-    @(119.8918 mm, 95.0628 mm): Via [ENC_A] on F.Cu - B.Cu
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(105.8000 mm, 83.6200 mm): PTH pad 22 [I2C_SCL] of U7
-    @(126.9500 mm, 101.8675 mm): Track [I2C_SCL] on F.Cu, length 1.3425 mm
-[unconnected_items]: Missing connection between items
-    Local override; Severity: error
-    @(105.8000 mm, 68.3800 mm): PTH pad 28 [TFT_SCK] of U7
-    @(144.9350 mm, 98.5000 mm): PTH pad 5 [TFT_SCK] of J4
+** Found 0 unconnected pads **
 
 ** Found 0 Footprint errors **
 

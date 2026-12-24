@@ -22,6 +22,7 @@ with zipfile.ZipFile(os.path.join(OUT, "honigabfueller_gerber.zip"), "w", zipfil
 
 # Stücklisten (BOM, Einzel- und Sammelliste)
 import bom; bom.write()
+smd = [p for p in D.P if not p["tht"] and not p["ref"].startswith("H")]
 
 # Bestückungsplan (CPL)
 board = pcbnew.LoadBoard(PCB)

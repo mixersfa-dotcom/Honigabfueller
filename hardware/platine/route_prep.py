@@ -92,6 +92,25 @@ def export_dsn(board, path):
     # Router mit etwas mehr Abstand arbeiten lassen als die DRC verlangt (Rundungsreserve)
     s = re.sub(r"\(clearance 200(\.\d+)?\)", "(clearance 230)", s)
     s = re.sub(r"\(clearance 200(\.\d+)? \(type default_smd\)\)", "(clearance 230 (type default_smd))", s)
+    # Rev F: keine Vias in SMD-Pads (Handlöten) und Leiterbahnen ≥ 0,5 mm von der Fräskante
+    # Leiterbahn-Sperrstreifen (0,3 mm) innen entlang der Fräskante; Pads bleiben unberührt
+    poly = pcbnew.SHAPE_POLY_SET(); board.GetBoardPolygonOutlines(poly)
+    o = poly.COutline(0); n = o.PointCount(); ko = []
+    pts = [(pcbnew.ToMM(o.CPoint(i).x), -pcbnew.ToMM(o.CPoint(i).y)) for i in range(n)]
+    cx = sum(p[0] for p in pts) / n; cy = sum(p[1] for p in pts) / n
+    for i in range(n):
+        (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
+        L = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+        if L < 1e-3: continue
+        nx, ny = -(y2 - y1) / L, (x2 - x1) / L
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        if (cx - mx) * nx + (cy - my) * ny < 0: nx, ny = -nx, -ny      # Normale nach innen
+        d = 0.3
+        quad = [(x1, y1), (x2, y2), (x2 + nx * d, y2 + ny * d), (x1 + nx * d, y1 + ny * d), (x1, y1)]
+        ko.append("    (wire_keepout \"\" (polygon signal 0  %s))\n" % "  ".join("%d %d" % (round(x * 1000), round(y * 1000)) for x, y in quad))
+    s = s.replace("    (via ", "".join(ko) + "    (via ", 1)
+    i = s.index("  (placement"); j = s.rfind("  )", 0, i)
+    s = s[:j] + "    (control (via_at_smd off))\n" + s[j:]
     open(path, "w").write(s)
 
 def chains(board):

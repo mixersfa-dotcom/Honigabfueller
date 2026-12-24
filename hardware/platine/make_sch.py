@@ -90,12 +90,12 @@ GROUPS = [
     ("Servo-Ausgang", ["J2", "C15", "D12", "U2", "C16", "R12", "R13"]),
     ("Logik 5 V / 3,3 V", ["D6", "D7", "C17", "C18", "U3", "C19", "L2", "C20", "C21", "D8", "U4", "C22", "C23", "R14", "R15", "C24", "D9"]),
     ("Waage NAU7802", ["U5", "C25", "C26", "C27", "C28", "C29", "C30", "R16", "R17", "C31", "J3"]),
-    ("Uhr DS3231M", ["U6", "C32", "BT1", "R18", "R19"]),
+    ("Uhr DS3231SN", ["U6", "C32", "BT1", "R18", "R19"]),
     ("ESP32-DevKitC", ["U7"]),
     ("Display, Bedienung, Summer", ["J4", "R20", "J5", "C33", "C34", "R21", "J6", "R22", "R23", "C35", "C36", "J7", "R24", "R25", "C37", "D10", "BZ1", "Q2", "R26", "R27", "D11"]),
-    ("Servo 2 Tropfschale (Rev F)", ["J10", "U8", "C38", "R28", "R29", "C39"]),
-    ("Temperaturfühler + I²C-Erweiterung (Rev F)", ["U9", "C40", "D13", "R30", "J9", "J8"]),
-    ("Messpunkte (Rev F)", ["TP%d" % i for i in range(1, 9)]),
+    ("Servo 2 Tropfschale (Rev F)", ["J10", "U8", "C38", "R28", "R29", "C39", "D15"]),
+    ("Temperaturfühler + I²C-Erweiterung (Rev F)", ["U9", "C40", "D13", "R30", "J9", "J8", "D14"]),
+    ("Messpunkte (Rev F)", ["TP%d" % i for i in range(1, 12)]),
     ("Befestigung", ["H1", "H2", "H3", "H4"]),
 ]
 

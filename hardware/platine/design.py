@@ -39,8 +39,8 @@ part("Q1", "Transistor_FET:FDS9435A", "AO4407A", "Package_SO:SOIC-8_3.9x4.9mm_P1
      {"1": "+12V", "2": "+12V", "3": "+12V", "4": "Q1G", "5": "+12V_F", "6": "+12V_F", "7": "+12V_F", "8": "+12V_F"},
      (78, 76, 0), 1.7, "AO4407A (oder FDS9435A)", "", "Verpolschutz, P-Kanal 30 V / 12 A")
 R("R1", "10k", "Q1G", "GND", (78, 72))
-part("D2", "Device:D_Zener", "10 V", "Diode_SMD:D_SOD-123", {"1": "+12V", "2": "Q1G"}, (83, 72, 90), 1.2,
-     "BZT52C10", "", "begrenzt U_GS")
+part("D2", "Diode:BZX84Cxx", "10 V", "Package_TO_SOT_SMD:SOT-23", {"1": "Q1G", "2": None, "3": "+12V"}, (83, 72, 90), 1.2,
+     "BZX84-B10 (reichelt: BZX 84-B10 NXP)", "", "begrenzt U_GS")
 part("C1", "Device:C_Polarized", "470µ/25V", "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
      {"1": "+12V", "2": "GND"}, (88, 64, 0), 16, "Elko 470 µF 25 V, Ø10", tht=True)
 
@@ -59,8 +59,8 @@ R("R4", "10k", "FB1", "GND", (94, 72.5, 0))
 R("R5", "15k", "COMP1", "COMPZ", (90, 69, 0))
 C("C6", "6n8", "COMPZ", "GND", (90, 66.5, 0))
 C("C7", "47p", "COMP1", "GND", (94, 67.5, 0))
-part("L1", "Device:L", "6,8µH", "Inductor_SMD:L_12x12mm_H6mm", {"1": "SW1", "2": "+6V5"}, (78, 62, 0), 6.5,
-     "Bourns SRP1265A-6R8M (≥ 8 A)")
+part("L1", "Device:L", "10µH", "honig:L_Bourns_SRP1265A_Hand", {"1": "SW1", "2": "+6V5"}, (78, 62, 0), 6.5,
+     "Bourns SRP1265A-100M, 10 µH (reichelt: BOU SRP1265A-100)")
 part("D3", "Device:D_Schottky", "B540C", "Diode_SMD:D_SMC", {"1": "SW1", "2": "GND"}, (90, 58, 90), 2.5,
      "B540C / SS54 (SMC)", "", "Freilaufdiode")
 C("C8", "47µ/16V", "+6V5", "GND", (66, 66, 90), C1210, 2.5)
@@ -93,9 +93,9 @@ part("D12", "Diode:SMAJ7.0A", "SMAJ7.0A", "Diode_SMD:D_SMA", {"1": "+SERVO", "2"
      "SMAJ7.0A", "", "Überspannungsschutz Servoschiene (Wandler-Kurzschluss)")
 part("C15", "Device:C_Polarized", "1000µ/10V", "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",
      {"1": "+SERVO", "2": "GND"}, (104, 66, 90), 16, "Elko 1000 µF 10 V Low-ESR, Ø10", tht=True)
-part("U2", "74xGxx:74AHCT1G125", "74AHCT1G125", "Package_TO_SOT_SMD:SOT-23-5",
+part("U2", "74xGxx:74AHCT1G125", "74AHCT1G125", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
      {"1": "GND", "2": "SERVO_PWM", "3": "GND", "4": "SERVO_Y", "5": "+5V"}, (40, 64, 0), 1.2,
-     "74AHCT1G125GW / SN74AHCT1G125DBVR", "", "3,3 V → 5 V für das Servosignal")
+     "74AHCT1G125GW (reichelt: 74AHC T1G125GW)", "", "3,3 V → 5 V für das Servosignal")
 C("C16", "100n", "+5V", "GND", (40, 60.5, 0))
 R("R12", "10k", "SERVO_PWM", "GND", (36.5, 64, 90))
 R("R13", "220", "SERVO_Y", "SERVO_SIG", (44, 64, 90))
@@ -148,14 +148,15 @@ part("J3", "Connector_Generic:Conn_01x05", "Wägezelle",
      "JST XH 5-pol stehend", tht=True, note="1 E+ rot · 2 E− schwarz · 3 A− weiß · 4 A+ grün · 5 Schirm")
 
 # ------------------------------------------------------------- Uhr ----------
-part("U6", "Timer_RTC:DS3231MZ", "DS3231MZ", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
-     {"1": None, "2": "+3V3", "3": None, "4": None, "5": "GND", "6": "RTC_VBAT", "7": "I2C_SDA", "8": "I2C_SCL"},
-     (18, 48, 0), 1.7, "DS3231MZ+", "", "Uhr ±5 ppm")
+part("U6", "honig:DS3231SN", "DS3231SN", "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
+     dict({"1": None, "2": "+3V3", "3": None, "4": None, "13": "GND", "14": "RTC_VBAT", "15": "I2C_SDA", "16": "I2C_SCL"},
+          **{str(n): "GND" for n in range(5, 13)}),
+     (18, 48, 0), 2.65, "DS3231SN# (reichelt: DS 3231 S)", "", "Uhr mit TCXO ±2 ppm, Pins 5–12 an GND")
 C("C32", "100n", "+3V3", "GND", (22.5, 48, 90))
 part("BT1", "Device:Battery_Cell", "CR2032", "Battery:BatteryHolder_Keystone_3034_1x20mm",
      {"1": "RTC_VBAT", "2": "GND"}, (22, 33, 0), 4.5, "Keystone 3034 + CR2032", "", "Knopfzelle für die Uhr")
-R("R18", "4k7", "I2C_SDA", "+3V3", (13.5, 52, 90))
-R("R19", "4k7", "I2C_SCL", "+3V3", (16, 52, 90))
+R("R18", "2k2", "I2C_SDA", "+3V3", (13.5, 52, 90))
+R("R19", "2k2", "I2C_SCL", "+3V3", (16, 52, 90))
 
 # ------------------------------------------------------------- ESP32 --------
 ESP_J2 = ["+3V3", None, "CAP_SENSE", "PF_SENSE", "CTP_INT", "NAU_DRDY", "TFT_BL", "TFT_RST", "ENC_SW",
@@ -167,7 +168,7 @@ esp_pins.update({str(i + 20): n for i, n in enumerate(ESP_J3)})
 ESP_X, ESP_Y = 5.8, 61.3     # J3-Reihe (links), Pin 1 vorn
 part("U7", "honig:ESP32-DevKitC", "ESP32 DevKitC (AZDelivery)", "honig:ESP32_DevKitC_Sockel",
      esp_pins, (ESP_X, ESP_Y, 0), 9.0, "2× Buchsenleiste 1×19, 2,54 mm, 8,5 mm hoch", tht=True,
-     note="vorhandenes Board; rechte Leiste in die passende Reihe (22,86 oder 25,4 mm) löten")
+     note="AZDelivery Dev Kit C, Reihenabstand 25,4 mm")
 
 # ------------------------------------------------------------- Display ------
 part("J4", "Connector_Generic:Conn_01x13", "Display",
@@ -200,8 +201,8 @@ part("J7", "Connector_Generic:Conn_01x02", "Fußtaster",
 R("R24", "1k", "FOOT_IN", "FOOT_SW", (76, 88, 90))
 R("R25", "10k", "FOOT_SW", "+3V3", (73.5, 88, 90))
 C("C37", "100n", "FOOT_SW", "GND", (71, 88, 90))
-part("D10", "Device:D_TVS", "PESD3V3S1BL", "Diode_SMD:D_SOD-323", {"1": "FOOT_IN", "2": "GND"}, (82, 83.5, 0), 1.0,
-     "PESD3V3S1BL", "", "ESD-Schutz Fußtaster")
+part("D10", "honig:PESD_x2_SOT23", "PESD3V3S2UT", "Package_TO_SOT_SMD:SOT-23", {"1": "FOOT_IN", "2": None, "3": "GND"}, (82, 83.5, 0), 1.0,
+     "PESD3V3S2UT (reichelt)", "", "ESD-Schutz Fußtaster")
 
 # ------------------------------------------------------------ Summer --------
 part("BZ1", "Device:Buzzer", "Summer 5 V", "Buzzer_Beeper:Buzzer_12x9.5RM7.6",
@@ -216,23 +217,23 @@ part("D11", "Device:D_Schottky", "1N4148W", "Diode_SMD:D_SOD-123", {"1": "+5V", 
 # ------------------------------------------- Rev F: Servo 2 (Tropfschale) ---
 part("J10", "Connector:Screw_Terminal_01x03", "Servo 2 Tropfschale",
      "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal",
-     {"1": "+SERVO", "2": "GND", "3": "SERVO2_SIG"}, (92, 47.2, 90), 10, "Schraubklemme 3-pol 5,08 mm", tht=True,
+     {"1": "+SERVO", "2": "GND", "3": "SERVO2_SIG"}, (92, 46.9, 90), 10, "Schraubklemme 3-pol 5,08 mm", tht=True,
      note="zur GX12-Buchse SCHALE (3-pol): + rot, − braun, Signal orange")
-part("U8", "74xGxx:74AHCT1G125", "74AHCT1G125", "Package_TO_SOT_SMD:SOT-23-5",
+part("U8", "74xGxx:74AHCT1G125", "74AHCT1G125", "Package_TO_SOT_SMD:SOT-353_SC-70-5",
      {"1": "GND", "2": "SERVO2_PWM", "3": "GND", "4": "SERVO2_Y", "5": "+5V"}, (48.5, 95, 0), 1.2,
-     "74AHCT1G125GW / SN74AHCT1G125DBVR", "", "3,3 V → 5 V für Servo 2")
+     "74AHCT1G125GW (reichelt: 74AHC T1G125GW)", "", "3,3 V → 5 V für Servo 2")
 C("C38", "100n", "+5V", "GND", (48.5, 98.5, 0))
 R("R28", "10k", "SERVO2_PWM", "GND", (52, 95, 90))
 R("R29", "220", "SERVO2_Y", "SERVO2_SIG", (54.5, 95, 90))
-C("C39", "22µ/25V", "+SERVO", "GND", (100, 45, 90), C1206, 1.6)
+C("C39", "22µ/25V", "+SERVO", "GND", (104.5, 42.5, 90), C1206, 1.6)
 
 # ------------------------------- Rev F: Temperaturfühler 1-Wire über I²C ----
 part("U9", "honig:DS2482-100", "DS2482-100", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
      {"1": "+3V3", "2": "OW_DQ", "3": "GND", "4": "I2C_SCL", "5": "I2C_SDA", "6": None, "7": "GND", "8": "GND"},
      (97, 103, 0), 1.7, "DS2482S-100+", "", "I²C → 1-Wire, Adresse 0x18")
 C("C40", "100n", "+3V3", "GND", (97, 98.5, 0))
-part("D13", "Device:D_TVS", "PESD3V3S1BL", "Diode_SMD:D_SOD-323", {"1": "OW_DQ", "2": "GND"}, (36.5, 45.5, 0), 1.0,
-     "PESD3V3S1BL", "", "ESD-Schutz Fühlerleitung")
+part("D13", "honig:PESD_x2_SOT23", "PESD3V3S2UT", "Package_TO_SOT_SMD:SOT-23", {"1": "OW_DQ", "2": None, "3": "GND"}, (33.2, 32.6, 0), 1.0,
+     "PESD3V3S2UT (reichelt)", "", "ESD-Schutz Fühlerleitung")
 R("R30", "33", "+3V3", "TEMP_VCC", (34, 44.5, 90))   # Kurzschluss im Fühlerkabel setzt den ESP nicht zurück
 part("J9", "Connector_Generic:Conn_01x03", "Temperaturfühler",
      "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",
@@ -242,14 +243,23 @@ part("J9", "Connector_Generic:Conn_01x03", "Temperaturfühler",
 # --------------------------------------------- Rev F: I²C-Erweiterung -------
 part("J8", "Connector_Generic:Conn_01x04", "I²C (Qwiic)",
      "Connector_JST:JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical",
-     {"1": "GND", "2": "+3V3", "3": "I2C_SDA", "4": "I2C_SCL"}, (62.5, 57, 0), 4.3,
+     {"1": "GND", "2": "+3V3", "3": "I2C_SDA", "4": "I2C_SCL"}, (63, 56.4, 0), 4.3,
      "JST SH BM04B-SRSS-TB (Qwiic/STEMMA QT)", "", "Erweiterung für weitere Sensoren")
 
 # ------------------------------------------------- Rev F: Messpunkte --------
 for i, (net, lab) in enumerate([("+12V", "12V"), ("+6V5", "6V5"), ("+SERVO", "SRV"), ("+VCAP", "CAP"),
                                 ("+5V", "5V"), ("+3V3", "3V3"), ("+3V3_LCD", "LCD"), ("GND", "GND")]):
-    part("TP%d" % (i + 1), "Connector:TestPoint", lab, "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
-         {"1": net}, (46 + 6 * i, 11, 0), 0, "Messpunkt (Lötauge)", tht=True)
+    big = net == "GND"
+    part("TP%d" % (i + 1), "Connector:TestPoint", lab,
+         "TestPoint:TestPoint_Loop_D2.50mm_Drill1.0mm" if big else "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+         {"1": net}, (46 + 6 * i, 11, 0), 0, "Drahtöse für die Messklemme" if big else "Messpunkt (Lötauge)", tht=True)
+for i, (net, lab) in enumerate([("I2C_SDA", "SDA"), ("I2C_SCL", "SCL"), ("OW_DQ", "DQ")]):
+    part("TP%d" % (i + 9), "Connector:TestPoint", lab, "TestPoint:TestPoint_THTPad_D1.5mm_Drill0.7mm",
+         {"1": net}, (82 + 6 * i, 16.5, 0), 0, "Messpunkt (Lötauge)", tht=True)
+part("D14", "honig:PESD_x2_SOT23", "PESD3V3S2UT", "Package_TO_SOT_SMD:SOT-23",
+     {"1": "I2C_SDA", "2": "I2C_SCL", "3": "GND"}, (56.2, 56.6, 90), 1.0, "PESD3V3S2UT (reichelt)", "", "ESD-Schutz Qwiic-Buchse")
+part("D15", "honig:PESD_x2_SOT23", "PESD5V2S2UT", "Package_TO_SOT_SMD:SOT-23",
+     {"1": "SERVO2_SIG", "2": None, "3": "GND"}, (99.6, 50.0, 90), 1.0, "PESD5V2S2UT (reichelt)", "", "ESD-Schutz Servo-2-Signal (5 V)")
 
 # -------------------------------------------------------- Befestigung -------
 for ref, x, y in [("H1", 16, 22.5), ("H2", 97, 8), ("H3", 38, 107.5), ("H4", 107.5, 107.5)]:
@@ -271,7 +281,6 @@ PIN_LABELS = {
     "J5": ("n", ["+", "GND", "CLK", "DT", "SW"], "DREHGEBER"),
     "J6": ("e", ["GRÜN", "ROT", "GND"], "TASTER"),
     "J7": ("n", ["FUSS", "GND"], ""),
-    "J8": ("s", ["GND", "3V3", "SDA", "SCL"], "I2C QWIIC"),
     "J9": ("w", ["3V3", "DQ", "GND"], ""),
 }
 
@@ -310,17 +319,17 @@ PLACE = {
     "J4": (50, 51.5, 90), "R20": (52, 56.5, 90),
     "J5": (75, 49, 0), "C33": (70, 54, 0), "C34": (73, 54, 0), "R21": (76, 54, 0),
     # Knopfzelle + Uhr
-    "BT1": (47, 70.5, 0), "U6": (41, 56.5, 0), "C32": (46.6, 56.5, 90), "R18": (33.8, 56.5, 90), "R19": (35.5, 56.5, 90),
+    "BT1": (47, 70.5, 0), "U6": (66.5, 65.3, 0), "C32": (59.75, 68.4, 90), "R18": (44.3, 56.6, 90), "R19": (46.0, 56.6, 90),
     # 12-V-Eingang hinten
     "J1": (40, 89.2, 180), "F1": (60, 88, 0), "D1": (62, 93.6, 0),
     "Q1": (76.5, 89.5, 0), "R1": (74.0, 85.3, 0), "D2": (84.4, 83.6, 0),
-    "J7": (87.3, 89, 0), "R24": (81.8, 94.2, 0), "R25": (84.8, 94.2, 0), "C37": (87.8, 94.2, 0), "D10": (78.5, 94.2, 0),
+    "J7": (87.3, 89, 0), "R24": (81.8, 94.2, 0), "R25": (84.8, 94.2, 0), "C37": (87.8, 94.2, 0), "D10": (78.2, 94.2, 90),
     "J2": (100.2, 86.95, 180), "C15": (106, 61.5, 0),
     # Servo-Wandler
     "C1": (65.6, 77, 0), "U1": (79, 77, 270), "C2": (79.4, 84.4, 0), "C3": (72.9, 80.6, 90), "C4": (79.5, 81.6, 0),
     "C5": (82.6, 77, 270), "R2": (75.9, 83.0, 90), "R3": (78.5, 68.8, 0), "R4": (78.5, 70.8, 0),
     "R5": (75.5, 66.8, 0), "C6": (75.5, 68.8, 0), "C7": (78.5, 66.8, 0),
-    "D3": (87.5, 76, 90), "L1": (87.7, 62, 0), "C8": (97, 66.5, 0), "C9": (97, 70, 0),
+    "D3": (87.5, 76, 90), "L1": (87.7, 62.85, 0), "C8": (97.8, 66.5, 0), "C9": (97.8, 70, 0),
     "D4": (97.5, 77.6, 0),
     # Servosignal hinten links
     "U2": (40, 97.5, 0), "C16": (40, 101, 0), "R12": (36.5, 97.5, 90), "R13": (44, 97.5, 90),
@@ -338,6 +347,8 @@ for p in P:
 
 # Feste Leistungsbahnen (vor dem Autorouter, F.Cu): Netz, Breite, Kette von Pads
 POWER_CHAINS = [
+    ("+12V", 1.2, [("Q1", "3"), ("pt", 76.5, 88.8), ("C2", "1")]),             # Rev F: 12 V direkt auf F.Cu zum Eingangskondensator
+    ("GND", 0.8, [("U3", "4"), ("C18", "2")]),             # Rev F: GND des AP63205 direkt an seinen Kondensator
     ("SW1", 1.0, [("U1", "8"), ("pt", 82.2, 73.4), ("D3", "1")]),
     ("SW1", 2.0, [("D3", "1"), ("L1", "1")]),
     ("SW1", 0.6, [("pt", 82.2, 73.4), ("C5", "2")]),

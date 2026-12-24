@@ -1,17 +1,17 @@
 ﻿Bauteil;Wert;Bauform;Hersteller-Nr. / Hinweis;LCSC;Bestückung;Anmerkung
 U1;TPS54560B;Texas_R-PDSO-G8_EP2.95x4.9mm_Mask2.4x3.1mm;TPS54560BDDAR;;JLCPCB;6,5 V für Servo, 400 kHz
-U2;74AHCT1G125;SOT-23-5;74AHCT1G125GW / SN74AHCT1G125DBVR;;JLCPCB;3,3 V → 5 V für das Servosignal
+U2;74AHCT1G125;SOT-353_SC-70-5;74AHCT1G125GW (reichelt: 74AHC T1G125GW);;JLCPCB;3,3 V → 5 V für das Servosignal
 U3;AP63205;TSOT-23-6;AP63205WU-7;;JLCPCB;5 V / 2 A
 U4;AMS1117-3.3;SOT-223-3_TabPin2;AMS1117-3.3;C6186;JLCPCB;nur Display
 U5;NAU7802SGI;SOIC-16_3.9x9.9mm_P1.27mm;NAU7802SGI;C2614351;JLCPCB;24-bit-ADC Wägezelle
-U6;DS3231MZ;SOIC-8_3.9x4.9mm_P1.27mm;DS3231MZ+;;JLCPCB;Uhr ±5 ppm
-U7;ESP32 DevKitC (AZDelivery);ESP32_DevKitC_Sockel;2× Buchsenleiste 1×19, 2,54 mm, 8,5 mm hoch;;selbst löten;"vorhandenes Board; rechte Leiste in die passende Reihe (22,86 oder 25,4 mm) löten"
-U8;74AHCT1G125;SOT-23-5;74AHCT1G125GW / SN74AHCT1G125DBVR;;JLCPCB;3,3 V → 5 V für Servo 2
+U6;DS3231SN;SOIC-16W_7.5x10.3mm_P1.27mm;DS3231SN# (reichelt: DS 3231 S);;JLCPCB;Uhr mit TCXO ±2 ppm, Pins 5–12 an GND
+U7;ESP32 DevKitC (AZDelivery);ESP32_DevKitC_Sockel;2× Buchsenleiste 1×19, 2,54 mm, 8,5 mm hoch;;selbst löten;AZDelivery Dev Kit C, Reihenabstand 25,4 mm
+U8;74AHCT1G125;SOT-353_SC-70-5;74AHCT1G125GW (reichelt: 74AHC T1G125GW);;JLCPCB;3,3 V → 5 V für Servo 2
 U9;DS2482-100;SOIC-8_3.9x4.9mm_P1.27mm;DS2482S-100+;;JLCPCB;I²C → 1-Wire, Adresse 0x18
 Q1;AO4407A;SOIC-8_3.9x4.9mm_P1.27mm;AO4407A (oder FDS9435A);;JLCPCB;Verpolschutz, P-Kanal 30 V / 12 A
 Q2;MMBT3904;SOT-23;MMBT3904;C20526;JLCPCB;
 D1;SMAJ15CA;D_SMA;SMAJ15CA;;JLCPCB;TVS gegen Spannungsspitzen
-D2;10 V;D_SOD-123;BZT52C10;;JLCPCB;begrenzt U_GS
+D2;10 V;SOT-23;BZX84-B10 (reichelt: BZX 84-B10 NXP);;JLCPCB;begrenzt U_GS
 D3;B540C;D_SMC;B540C / SS54 (SMC);;JLCPCB;Freilaufdiode
 D4;B540C;D_SMC;B540C / SS54 (SMC);;JLCPCB;trennt den Wandler vom Puffer
 D5;B540C;D_SMC;B540C / SS54 (SMC);;JLCPCB;Entladen in die Servoschiene
@@ -19,10 +19,12 @@ D6;SS34;D_SMA;SS34;C8678;JLCPCB;
 D7;SS34;D_SMA;SS34;C8678;JLCPCB;
 D8;SS34;D_SMA;SS34;C8678;JLCPCB;kein Rückspeisen vom USB
 D9;BAT54S;SOT-23;BAT54S;;JLCPCB;klemmt den ADC-Eingang
-D10;PESD3V3S1BL;D_SOD-323;PESD3V3S1BL;;JLCPCB;ESD-Schutz Fußtaster
+D10;PESD3V3S2UT;SOT-23;PESD3V3S2UT (reichelt);;JLCPCB;ESD-Schutz Fußtaster
 D11;1N4148W;D_SOD-123;1N4148W;;JLCPCB;
 D12;SMAJ7.0A;D_SMA;SMAJ7.0A;;JLCPCB;Überspannungsschutz Servoschiene (Wandler-Kurzschluss)
-D13;PESD3V3S1BL;D_SOD-323;PESD3V3S1BL;;JLCPCB;ESD-Schutz Fühlerleitung
+D13;PESD3V3S2UT;SOT-23;PESD3V3S2UT (reichelt);;JLCPCB;ESD-Schutz Fühlerleitung
+D14;PESD3V3S2UT;SOT-23;PESD3V3S2UT (reichelt);;JLCPCB;ESD-Schutz Qwiic-Buchse
+D15;PESD5V2S2UT;SOT-23;PESD5V2S2UT (reichelt);;JLCPCB;ESD-Schutz Servo-2-Signal (5 V)
 R1;10k;R_0603_1608Metric;;;JLCPCB;
 R2;243k;R_0603_1608Metric;;;JLCPCB;
 R3;71k5;R_0603_1608Metric;;;JLCPCB;
@@ -40,8 +42,8 @@ R14;100k;R_0603_1608Metric;;;JLCPCB;
 R15;22k;R_0603_1608Metric;;;JLCPCB;
 R16;47;R_0603_1608Metric;;;JLCPCB;
 R17;47;R_0603_1608Metric;;;JLCPCB;
-R18;4k7;R_0603_1608Metric;;;JLCPCB;
-R19;4k7;R_0603_1608Metric;;;JLCPCB;
+R18;2k2;R_0603_1608Metric;;;JLCPCB;
+R19;2k2;R_0603_1608Metric;;;JLCPCB;
 R20;10k;R_0603_1608Metric;;;JLCPCB;
 R21;10k;R_0603_1608Metric;;;JLCPCB;
 R22;10k;R_0603_1608Metric;;;JLCPCB;
@@ -92,7 +94,7 @@ C37;100n;C_0603_1608Metric;;;JLCPCB;
 C38;100n;C_0603_1608Metric;;;JLCPCB;
 C39;22µ/25V;C_1206_3216Metric;;;JLCPCB;
 C40;100n;C_0603_1608Metric;;;JLCPCB;
-L1;6,8µH;L_12x12mm_H6mm;Bourns SRP1265A-6R8M (≥ 8 A);;JLCPCB;
+L1;10µH;L_Bourns_SRP1265A_Hand;Bourns SRP1265A-100M, 10 µH (reichelt: BOU SRP1265A-100);;JLCPCB;
 L2;6,8µH;L_Vishay_IFSC-1515AH_4x4x1.8mm;4×4 mm, 6,8 µH, ≥ 2,5 A (z. B. Vishay IFSC1515AHER6R8M01);;JLCPCB;
 F1;3,15 A träge;Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal;Sicherungshalter 5×20 + Feinsicherung 3,15 A T;;selbst löten;
 BT1;CR2032;BatteryHolder_Keystone_3034_1x20mm;Keystone 3034 + CR2032;;JLCPCB;Knopfzelle für die Uhr
@@ -114,4 +116,7 @@ TP4;CAP;TestPoint_THTPad_D1.5mm_Drill0.7mm;Messpunkt (Lötauge);;selbst löten;
 TP5;5V;TestPoint_THTPad_D1.5mm_Drill0.7mm;Messpunkt (Lötauge);;selbst löten;
 TP6;3V3;TestPoint_THTPad_D1.5mm_Drill0.7mm;Messpunkt (Lötauge);;selbst löten;
 TP7;LCD;TestPoint_THTPad_D1.5mm_Drill0.7mm;Messpunkt (Lötauge);;selbst löten;
-TP8;GND;TestPoint_THTPad_D1.5mm_Drill0.7mm;Messpunkt (Lötauge);;selbst löten;
+TP8;GND;TestPoint_Loop_D2.50mm_Drill1.0mm;Drahtöse für die Messklemme;;selbst löten;
+TP9;SDA;TestPoint_THTPad_D1.5mm_Drill0.7mm;Messpunkt (Lötauge);;selbst löten;
+TP10;SCL;TestPoint_THTPad_D1.5mm_Drill0.7mm;Messpunkt (Lötauge);;selbst löten;
+TP11;DQ;TestPoint_THTPad_D1.5mm_Drill0.7mm;Messpunkt (Lötauge);;selbst löten;

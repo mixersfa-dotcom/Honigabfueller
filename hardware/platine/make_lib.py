@@ -9,7 +9,7 @@ def esp_footprint():
     fp.SetFPID(pcbnew.LIB_ID("honig", "ESP32_DevKitC_Sockel"))
     fp.SetReference("U**"); fp.SetValue("ESP32_DevKitC_Sockel")
     fp.SetDescription("Sockel für ESP32-DevKitC (38 Pins). Linke Reihe = J3 (GND…CLK), rechte Reihe = J2 (3V3…5V) "
-                      "doppelt: 22,86 mm (Nachbauten) und 25,4 mm (Espressif). Nur eine rechte Reihe bestücken. "
+                      "im Raster 25,4 mm (AZDelivery Dev Kit C / Espressif). "
                       "Pin 1 vorn, USB zeigt nach hinten (+Y im Gehäuse = -Y in KiCad).")
     def pad(num, x, y, shape=pcbnew.PAD_SHAPE_CIRCLE):
         p = pcbnew.PAD(fp)
@@ -22,7 +22,6 @@ def esp_footprint():
     for i in range(19):
         y = -i * 2.54                     # nach hinten = KiCad -Y
         pad(20 + i, 0, y, pcbnew.PAD_SHAPE_RECT if i == 0 else pcbnew.PAD_SHAPE_CIRCLE)   # J3
-        pad(1 + i, 22.86, y, pcbnew.PAD_SHAPE_RECT if i == 0 else pcbnew.PAD_SHAPE_CIRCLE)  # J2 Nachbau
         pad(1 + i, 25.40, y, pcbnew.PAD_SHAPE_RECT if i == 0 else pcbnew.PAD_SHAPE_CIRCLE)  # J2 Espressif
     def line(layer, pts, w=0.12):
         for a, b in zip(pts, pts[1:]):
@@ -41,13 +40,37 @@ def esp_footprint():
         line(pcbnew.F_CrtYd, [(xa, ya), (xb, ya), (xb, yb2), (xa, yb2), (xa, ya)], 0.05)
     # USB-Markierung hinten
     line(pcbnew.F_SilkS, [(9.7, yb - 0.2), (9.7, yb + 3), (17.7, yb + 3), (17.7, yb - 0.2)])
-    for txt, x, y in [("USB", 13.7, yb + 5), ("J3", -0.5, 3.0), ("22,86 | 25,4", 23.9, 3.0)]:
+    for txt, x, y in [("USB", 13.7, yb + 5), ("J3", -0.5, 3.0), ("J2", 26.9, 3.0)]:
         t = pcbnew.FP_TEXT(fp); t.SetText(txt); t.SetLayer(pcbnew.F_SilkS)
         t.SetPos0(pcbnew.VECTOR2I(MM(x), MM(y))); t.SetTextSize(pcbnew.VECTOR2I(MM(1.0), MM(1.0)))
         t.SetTextThickness(MM(0.15)); fp.Add(t)
     fp.Reference().SetPosition(pcbnew.VECTOR2I(MM(12.7), MM(yf - 6)))
     fp.Value().SetPosition(pcbnew.VECTOR2I(MM(12.7), MM(yf - 9))); fp.Value().SetLayer(pcbnew.F_Fab)
     os.makedirs(os.path.join(HERE, "honig.pretty"), exist_ok=True)
+    pcbnew.FootprintSave(os.path.join(HERE, "honig.pretty"), fp)
+
+def l_footprint():
+    """Bourns SRP1265A (13,5 × 12,5 mm) – Lötbild nach Datenblatt (Pads 3,1 × 5,0, Innenabstand 8,0 mm),
+    Pads für das Handlöten nach außen auf 3,5 mm verlängert (stehen ca. 0,75 mm über den Körper)."""
+    fp = pcbnew.FOOTPRINT(None)
+    fp.SetFPID(pcbnew.LIB_ID("honig", "L_Bourns_SRP1265A_Hand"))
+    fp.SetReference("L**"); fp.SetValue("SRP1265A")
+    fp.SetDescription("Bourns SRP1265A Power-Induktivität 13,5x12,5 mm, Pads für Handlöten verlängert")
+    for num, x in (("1", -5.75), ("2", 5.75)):
+        p = pcbnew.PAD(fp); p.SetNumber(num); p.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+        p.SetShape(pcbnew.PAD_SHAPE_ROUNDRECT); p.SetRoundRectRadiusRatio(0.1)
+        p.SetSize(pcbnew.VECTOR2I(MM(3.5), MM(5.0))); p.SetPos0(pcbnew.VECTOR2I(MM(x), 0)); p.SetPosition(pcbnew.VECTOR2I(MM(x), 0))
+        p.SetLayerSet(pcbnew.PAD.SMDMask()); fp.Add(p)
+    def rect(layer, w, h, width):
+        for a, b in (((-w, -h), (w, -h)), ((w, -h), (w, h)), ((w, h), (-w, h)), ((-w, h), (-w, -h))):
+            s = pcbnew.FP_SHAPE(fp); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetLayer(layer); s.SetWidth(MM(width))
+            s.SetStart0(pcbnew.VECTOR2I(MM(a[0]), MM(a[1]))); s.SetEnd0(pcbnew.VECTOR2I(MM(b[0]), MM(b[1]))); fp.Add(s)
+    rect(pcbnew.F_Fab, 6.75, 6.25, 0.1)
+    rect(pcbnew.F_CrtYd, 7.7, 6.5, 0.05)
+    for y in (-6.4, 6.4):   # Körperkante oben/unten im Druck (zwischen den Pads)
+        s = pcbnew.FP_SHAPE(fp); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetLayer(pcbnew.F_SilkS); s.SetWidth(MM(0.15))
+        s.SetStart0(pcbnew.VECTOR2I(MM(-3.6), MM(y))); s.SetEnd0(pcbnew.VECTOR2I(MM(3.6), MM(y))); fp.Add(s)
+    fp.Reference().SetPosition(pcbnew.VECTOR2I(0, MM(-7.6))); fp.Value().SetLayer(pcbnew.F_Fab)
     pcbnew.FootprintSave(os.path.join(HERE, "honig.pretty"), fp)
 
 def ic_symbol(name, left, right, ref="U", fp="", desc="", width=15.24):
@@ -84,6 +107,17 @@ def symbols():
         [(1, "VCC", "power_in"), (8, "AD0", "input"), (7, "AD1", "input"), (3, "GND", "power_in")],
         [(5, "SDA", "bidirectional"), (4, "SCL", "input"), (2, "IO", "bidirectional"), (6, "PCTLZ", "output")],
         fp="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", desc="Analog Devices I2C-1-Wire-Brücke")
+    rtc = ic_symbol("DS3231SN",
+        [(2, "VCC", "power_in"), (14, "VBAT", "power_in"), (4, "~{RST}", "bidirectional"),
+         (5, "NC/GND", "passive"), (6, "NC/GND", "passive"), (7, "NC/GND", "passive"), (8, "NC/GND", "passive")],
+        [(15, "SDA", "bidirectional"), (16, "SCL", "input"), (3, "~{INT}/SQW", "output"), (1, "32kHz", "output"),
+         (9, "NC/GND", "passive"), (10, "NC/GND", "passive"), (11, "NC/GND", "passive"), (12, "NC/GND", "passive"),
+         (13, "GND", "power_in")],
+        fp="Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm", desc="Echtzeituhr mit TCXO, SO-16 (Pins 5–12 an GND)")
+    esd = ic_symbol("PESD_x2_SOT23",
+        [(1, "IO1", "passive"), (2, "IO2", "passive")], [(3, "GND", "passive")], ref="D",
+        fp="Package_TO_SOT_SMD:SOT-23", desc="Doppel-ESD-Schutzdiode, gemeinsame Kathode an GND (PESD3V3S2UT / PESD5V2S2UT)",
+        width=10.16)
     left = [(i + 1, n, "passive") for i, n in enumerate(
         ["3V3", "EN", "IO36/VP", "IO39/VN", "IO34", "IO35", "IO32", "IO33", "IO25", "IO26", "IO27", "IO14",
          "IO12", "GND", "IO13", "SD2", "SD3", "CMD", "5V"])]
@@ -93,7 +127,7 @@ def symbols():
     esp = ic_symbol("ESP32-DevKitC", left, right, fp="honig:ESP32_DevKitC_Sockel",
                     desc="ESP32-DevKitC 38 Pins auf Buchsenleisten", width=20.32)
     open(os.path.join(HERE, "honig.kicad_sym"), "w").write(
-        "(kicad_symbol_lib (version 20220914) (generator honig)\n" + nau + "\n" + ds + "\n" + esp + "\n)\n")
+        "(kicad_symbol_lib (version 20220914) (generator honig)\n" + nau + "\n" + ds + "\n" + rtc + "\n" + esd + "\n" + esp + "\n)\n")
 
 if __name__ == "__main__":
-    esp_footprint(); symbols(); print("Bibliothek geschrieben")
+    esp_footprint(); l_footprint(); symbols(); print("Bibliothek geschrieben")

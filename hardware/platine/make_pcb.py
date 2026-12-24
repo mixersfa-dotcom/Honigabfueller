@@ -102,6 +102,16 @@ def add_zones(board, netinfo):
 if __name__ == "__main__":
     board, ni = build()
     add_zones(board, ni)
+    # Rev F: Leistungs-GND-Pads voll an die Masseflächen (keine Wärmefallen), Servo-GND mit breiten Stegen
+    SOLID = {("D3", "2"), ("C2", "2"), ("C3", "2"), ("C8", "2"), ("C9", "2"), ("U1", "7"), ("U1", "9"),
+             ("C39", "2"), ("D12", "2"), ("U3", "4"), ("C17", "2"), ("C18", "2"), ("D4", "1")}
+    for fp in board.GetFootprints():
+        for pad in fp.Pads():
+            key = (fp.GetReference(), pad.GetNumber())
+            if key in SOLID and pad.GetNetname() == "GND":
+                pad.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+            if key in {("J2", "2"), ("J10", "2"), ("J1", "2")} and pad.GetNetname() == "GND":
+                pad.SetThermalSpokeWidth(MM(1.0))
     import silk
     for n in silk.apply(board): print("Bestückungsdruck:", n)
     board.Save(OUT)

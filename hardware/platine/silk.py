@@ -6,7 +6,7 @@ from make_pcb import K, X0, Y0, MM
 
 NAME = "HONIGWERK"
 REV = "Steuerplatine Rev F  12/2026"
-UNIPOLAR_D = {"D2", "D3", "D4", "D5", "D6", "D7", "D8", "D11", "D12"}      # Kathode = Pad 1
+UNIPOLAR_D = {"D3", "D4", "D5", "D6", "D7", "D8", "D11", "D12"}      # Kathode = Pad 1
 POL_C = {"C1", "C11", "C12", "C13", "C15", "C23", "BT1", "BZ1"}           # Pad 1 = +
 THT = {p["ref"] for p in D.P if p["tht"]}
 IC = {"U1", "U2", "U3", "U4", "U5", "U6", "U8", "U9", "Q1", "Q2", "D9"}
@@ -186,7 +186,7 @@ def apply(board):
             x, y = hp(fp.GetPosition()); t = text(board, fp.GetValue(), x, y - 2.2, 1.0, bold=True); pl.take(tbox(t))
     # 4) Name und Hinweis vorn
     pl.take(tbox(text(board, NAME, 67, 5.2, 1.3, bold=True)))
-    pl.take(tbox(text(board, "MESSPUNKTE  ·  USB am ESP32 nur ohne 12 V anschließen", 67, 13.7, 0.9)))
+    pl.take(tbox(text(board, "MESSPUNKTE  ·  USB am ESP32 nur ohne 12 V", 62, 13.7, 0.9)))
     # Rückseite: großer Name, Revision, Repo
     text(board, NAME, 57, 60, 4.0, layer=pcbnew.B_SilkS, bold=True, mirror=True)
     text(board, REV, 57, 53, 1.5, layer=pcbnew.B_SilkS, mirror=True)
