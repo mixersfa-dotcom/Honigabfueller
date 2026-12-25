@@ -1,6 +1,6 @@
 """
 HONIGWERK Honigabfüller – Gehäuse-Entwurf Rev H (ohne Servohalter)
-Rev H: Bodenplatte gedruckt (5 mm), hinten 3 × GX12 (Hahn, Schale, Temp) + 12 V, links Fußbuchse + Schalter, Name und Logo vorn eingraviert, Beschriftung der Anschlüsse hinten, Bolzenpositionen aus design.py,
+Rev H: Bodenplatte gedruckt (5 mm, zweiteilig mit Schwalbenschwänzen), hinten 3 × GX12 (Hahn, Schale, Temp) + 12 V, links Fußbuchse + Schalter, Name und Logo vorn eingraviert, Beschriftung der Anschlüsse hinten, Bolzenpositionen aus design.py,
 
 Flach wie das Original: zwei Quadrate nebeneinander auf einer Bodenplatte.
   links:  Steuerbox – Display oben, davor Taster grün/rot + Drehknopf
@@ -76,6 +76,31 @@ def base_plate():
         p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(x, y).circle(1.7).extrude(BASE_T + 2))
         p = p.cut(cq.Workplane("XY").workplane(offset=-0.01).center(x, y).circle(3.2).workplane(offset=1.6).circle(1.7).loft())
     return p
+
+
+SPLIT_X = BOX + GAP_X / 2        # Teilung der Bodenplatte mitten in der Fuge (x = 117)
+TAILS_Y = (22.0, 57.5, 93.0)     # Schwalbenschwänze
+TAIL = (9.0, 15.0, 8.0)          # Halsbreite, Kopfbreite, Länge
+TAIL_GAP = 0.15                  # Spiel je Seite (Steckverbindung, zusätzlich verkleben)
+
+
+def _left_region(grow=0.0):
+    """Grundriss der linken Plattenhälfte inkl. Schwalbenschwänze (nach rechts), um grow vergrößert."""
+    neck, head, L = TAIL
+    pts = [(-10, -10), (SPLIT_X + grow, -10)]
+    for y in TAILS_Y:
+        n2, h2 = neck / 2 + grow, head / 2 + grow
+        pts += [(SPLIT_X + grow, y - n2), (SPLIT_X + L + grow, y - h2), (SPLIT_X + L + grow, y + h2), (SPLIT_X + grow, y + n2)]
+    pts += [(SPLIT_X + grow, D + 10), (-10, D + 10)]
+    return cq.Workplane("XY").workplane(offset=-5).polyline(pts).close().extrude(BASE_T + 10)
+
+
+def base_plate_parts():
+    """Bodenplatte in zwei Druckteilen (je ≤ 126 mm), mit Schwalbenschwänzen gesteckt und verklebt."""
+    p = base_plate()
+    left = p.intersect(_left_region())
+    right = p.cut(_left_region(TAIL_GAP))
+    return left, right
 
 
 def rubber():
@@ -349,7 +374,8 @@ green, red, knob, rocker, plugs = controls()
 sock, cell = cell_parts()
 hood, pad_top = pad()
 parts = {
-    "bodenplatte": (base_plate(), (0.33, 0.24, 0.10)),
+    "bodenplatte_links": (base_plate_parts()[0], (0.33, 0.24, 0.10)),
+    "bodenplatte_rechts": (base_plate_parts()[1], (0.38, 0.28, 0.12)),
     "gummi": (rubber(), (0.08, 0.08, 0.08)),
     "steuerbox": (box, (0.96, 0.78, 0.08)),
     "display": (screen, (0.75, 0.86, 0.95)),
@@ -372,7 +398,7 @@ parts = {
     "waegeflaeche_edelstahl": (hood, (0.82, 0.84, 0.86)),
     "glas_500g": (glass(pad_top), (0.95, 0.70, 0.15)),
 }
-PRINT = {"bodenplatte", "steuerbox", "waagen_unterteil", "lasttraeger", "zellensockel"}
+PRINT = {"bodenplatte_links", "bodenplatte_rechts", "steuerbox", "waagen_unterteil", "lasttraeger", "zellensockel"}
 SCALE_H = SC_H        # für render.py
 CON_W = X_SC          # für render.py
 

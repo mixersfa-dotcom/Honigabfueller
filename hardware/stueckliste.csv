@@ -54,7 +54,7 @@
 48;Mechanik;Servohalter;PETG-Druck mit Rohrschelle am Quetschhahn;1;drucken;Flanschmaß fehlt noch
 49;Mechanik;Lastträger;PETG-Druck: Brücke + Kreuz unter der Wägefläche;1;drucken;trägt die Edelstahl-Wägefläche
 50;Mechanik;Wägefläche;Edelstahl-Haube 112 × 112, 1,5 mm, Rand 10 mm umgekantet;1;bestellen;abnehmbar zum Spülen
-51;Mechanik;Bodenplatte;PETG-Druck 234 × 115 × 5 mm + Gummi unten;1;drucken;trägt Steuerbox und Waage
+51;Mechanik;Bodenplatte;PETG-Druck 2 Teile (125 + 117 × 115 × 5 mm) Schwalbenschwanz verklebt + Gummi unten;1;drucken;trägt Steuerbox und Waage
 52;Mechanik;Klebeband Display;Doppelseitiges VHB-Band (z. B. 3M), 0,5 mm, 3 mm breit;1;bestellen;Deckglas auf dem Rand der Vertiefung
 53;Mechanik;Schrauben;Edelstahl M3/M4/M5 + Einschmuttern;1;bestellen;
 54;Steuerung;Uhr (RTC);DS3231-Modul (ZS-042) + Knopfzelle CR2032;1;bestellen;I²C 0x68 an 3,3 V – Ladeschaltung (Diode/200 Ω am Batteriehalter) entfernen – für Datum im Chargenprotokoll
