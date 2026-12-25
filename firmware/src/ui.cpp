@@ -94,7 +94,7 @@ lv_obj_t* pageWithBody(lv_obj_t* scr, const char* title, lv_event_cb_t back) {
   lv_obj_set_style_border_width(bar, 0, 0);
   lv_obj_set_style_radius(bar, 0, 0);
   lv_obj_clear_flag(bar, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_t* b = button(bar, TX(LV_SYMBOL_LEFT " Zur\xC3\xBC" "ck", LV_SYMBOL_LEFT " Back"), 120, 38, back);
+  lv_obj_t* b = button(bar, TR(LV_SYMBOL_LEFT " Zur\xC3\xBC" "ck", LV_SYMBOL_LEFT " Back"), 120, 38, back);
   lv_obj_align(b, LV_ALIGN_LEFT_MID, -10, 0);
   lv_obj_t* t = label(bar, title, &font_ui_20, C_HONEY);
   lv_obj_align(t, LV_ALIGN_LEFT_MID, 124, 0);
@@ -306,10 +306,10 @@ void mainTick(lv_timer_t*) {
 
   // Zeile darunter
   if (s.state == fill::State::Idle) {
-    snprintf(b, sizeof b, TX("Ziel %u g", "Target %u g"), selNominal());
+    snprintf(b, sizeof b, TR("Ziel %u g", "Target %u g"), selNominal());
   } else {
     fmtNum(n1, sizeof n1, s.aim, 1); fmtNum(n2, sizeof n2, s.tare, 1); fmtNum(n3, sizeof n3, fmaxf(0, s.flow), 1);
-    snprintf(b, sizeof b, TX("Ziel %s g%sGlas %s g%s%s g/s", "Target %s g%sJar %s g%s%s g/s"), n1, MID, n2, MID, n3);
+    snprintf(b, sizeof b, TR("Ziel %s g%sGlas %s g%s%s g/s", "Target %s g%sJar %s g%s%s g/s"), n1, MID, n2, MID, n3);
   }
   lv_label_set_text(M.sub, b);
 
@@ -326,7 +326,7 @@ void mainTick(lv_timer_t*) {
   lv_label_set_text(M.rest, b);
 
   fmtNum(n1, sizeof n1, gSet.dayAmount_g / 1000.0f, 1);
-  snprintf(b, sizeof b, TX("Heute %lu Gl\xC3\xA4ser \xC2\xB7 %s kg%sGesamt %lu", "Today %lu jars \xC2\xB7 %s kg%sTotal %lu"),
+  snprintf(b, sizeof b, TR("Heute %lu Gl\xC3\xA4ser \xC2\xB7 %s kg%sGesamt %lu", "Today %lu jars \xC2\xB7 %s kg%sTotal %lu"),
            (unsigned long)gSet.dayCount, n1, MID, (unsigned long)gSet.totalCount);
   lv_label_set_text(M.counters, b);
 
@@ -335,8 +335,8 @@ void mainTick(lv_timer_t*) {
   bool active = true;
   switch (s.state) {
     case fill::State::Filling: case fill::State::Topup: st = "Pause"; break;
-    case fill::State::Paused:  st = TX("Weiter", "Resume"); break;
-    case fill::State::Error:   st = TX("Quittieren", "Acknowledge"); break;
+    case fill::State::Paused:  st = TR("Weiter", "Resume"); break;
+    case fill::State::Error:   st = TR("Quittieren", "Acknowledge"); break;
     case fill::State::Settling: st = "\xE2\x80\xA6"; active = false; break;
     case fill::State::Idle: case fill::State::Done: active = false; break;
     default: break;
@@ -347,29 +347,29 @@ void mainTick(lv_timer_t*) {
   // Hinweiszeile – wichtigste Meldung zuerst
   bool unlearned = selProfile().tare_g <= 0;
   if (!s.valveReady) {
-    setBanner(TX("! Hahn nicht eingerichtet \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Hahn einrichten", "! Valve not set up \xE2\x80\x93 Menu \xE2\x80\xBA Set up valve"), C_WARN, lv_color_hex(0x1A1408));
+    setBanner(TR("! Hahn nicht eingerichtet \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Hahn einrichten", "! Valve not set up \xE2\x80\x93 Menu \xE2\x80\xBA Set up valve"), C_WARN, lv_color_hex(0x1A1408));
   } else if (!s.mainOk) {
-    setBanner(TX("Netzausfall \xE2\x80\x93 Hahn geschlossen", "Power failure \xE2\x80\x93 valve closed"), C_ERR, C_TEXT);
+    setBanner(TR("Netzausfall \xE2\x80\x93 Hahn geschlossen", "Power failure \xE2\x80\x93 valve closed"), C_ERR, C_TEXT);
   } else if (s.err != fill::Err::None) {
-    snprintf(b, sizeof b, TX("%s \xE2\x80\x93 Quittieren", "%s \xE2\x80\x93 acknowledge"), fill::errText(s.err));
+    snprintf(b, sizeof b, TR("%s \xE2\x80\x93 Quittieren", "%s \xE2\x80\x93 acknowledge"), fill::errText(s.err));
     setBanner(b, C_ERR, C_TEXT);
   } else if (!s.scaleOk) {
-    setBanner(TX("Waage antwortet nicht", "Scale not responding"), C_ERR, C_TEXT);
+    setBanner(TR("Waage antwortet nicht", "Scale not responding"), C_ERR, C_TEXT);
   } else if (s.waitBuffer || (!s.bufferReady && (s.state == fill::State::Ready || s.state == fill::State::Idle))) {
     fmtNum(n1, sizeof n1, s.capV, 1);
-    snprintf(b, sizeof b, TX("Puffer l\xC3\xA4" "dt \xE2\x80\xA6 %s V \xE2\x80\x93 Start gesperrt", "Buffer charging \xE2\x80\xA6 %s V \xE2\x80\x93 start locked"), n1);
+    snprintf(b, sizeof b, TR("Puffer l\xC3\xA4" "dt \xE2\x80\xA6 %s V \xE2\x80\x93 Start gesperrt", "Buffer charging \xE2\x80\xA6 %s V \xE2\x80\x93 start locked"), n1);
     setBanner(b, C_WARN, lv_color_hex(0x1A1408));
   } else if (s.state == fill::State::GlassCheck) {
-    setBanner(TX("! Glas passt nicht oder ist nicht leer \xE2\x80\x93 Start = trotzdem", "! Jar does not match or is not empty \xE2\x80\x93 Start = anyway"), C_WARN, lv_color_hex(0x1A1408));
+    setBanner(TR("! Glas passt nicht oder ist nicht leer \xE2\x80\x93 Start = trotzdem", "! Jar does not match or is not empty \xE2\x80\x93 Start = anyway"), C_WARN, lv_color_hex(0x1A1408));
   } else if (unlearned && (s.state == fill::State::Idle || s.state == fill::State::Ready)) {
-    setBanner(TX("! Glas nicht eingelernt \xE2\x80\x93 einzeln tariert, Start von Hand", "! Jar not taught \xE2\x80\x93 tared individually, start by hand"), C_PANEL2, C_WARN);
+    setBanner(TR("! Glas nicht eingelernt \xE2\x80\x93 einzeln tariert, Start von Hand", "! Jar not taught \xE2\x80\x93 tared individually, start by hand"), C_PANEL2, C_WARN);
   } else if (!Rtc::valid() && (s.state == fill::State::Idle || s.state == fill::State::Ready)) {
-    setBanner(TX("! Uhr nicht gestellt \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Allgemein", "! Clock not set \xE2\x80\x93 Menu \xE2\x80\xBA Settings"), C_PANEL2, C_WARN);
+    setBanner(TR("! Uhr nicht gestellt \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Allgemein", "! Clock not set \xE2\x80\x93 Menu \xE2\x80\xBA Settings"), C_PANEL2, C_WARN);
   } else if (Charges::freeKB() < 96 && (s.state == fill::State::Idle || s.state == fill::State::Ready)) {
-    setBanner(TX("! Protokollspeicher fast voll \xE2\x80\x93 an PC \xC3\xBC" "bertragen", "! Record memory almost full \xE2\x80\x93 transfer to PC"), C_WARN, lv_color_hex(0x1A1408));
+    setBanner(TR("! Protokollspeicher fast voll \xE2\x80\x93 an PC \xC3\xBC" "bertragen", "! Record memory almost full \xE2\x80\x93 transfer to PC"), C_WARN, lv_color_hex(0x1A1408));
   } else if (s.state == fill::State::Done) {
     fmtNum(n1, sizeof n1, s.lastFinal, 1);
-    snprintf(b, sizeof b, TX("Fertig: %s g \xE2\x80\x93 Glas abnehmen", "Done: %s g \xE2\x80\x93 remove jar"), n1);
+    snprintf(b, sizeof b, TR("Fertig: %s g \xE2\x80\x93 Glas abnehmen", "Done: %s g \xE2\x80\x93 remove jar"), n1);
     setBanner(b, C_OK, lv_color_hex(0x0D1F16));
   } else {
     setBanner(fill::stateText(s.state), C_PANEL, C_TEXT);
@@ -421,9 +421,9 @@ void showMain() {
 
   M.startBtn = button(scr, "Start", 220, 52, mainStartEvt, nullptr, true, &font_ui_28);
   lv_obj_align(M.startBtn, LV_ALIGN_BOTTOM_LEFT, 8, -6);
-  lv_obj_t* z = button(scr, TX("Null", "Tare"), 110, 52, mainZeroEvt);
+  lv_obj_t* z = button(scr, TR("Null", "Tare"), 110, 52, mainZeroEvt);
   lv_obj_align(z, LV_ALIGN_BOTTOM_LEFT, 236, -6);
-  lv_obj_t* m = button(scr, TX("Men\xC3\xBC", "Menu"), 118, 52, mainMenuEvt);
+  lv_obj_t* m = button(scr, TR("Men\xC3\xBC", "Menu"), 118, 52, mainMenuEvt);
   lv_obj_align(m, LV_ALIGN_BOTTOM_RIGHT, -8, -6);
 
   show(scr);
@@ -463,8 +463,8 @@ void showSelect(PageFn back) {
   selectBack = back;
   selTmpClass = gSet.selClass;
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("Glas w\xC3\xA4hlen", "Select jar"), selBackEvt);
-  label(body, TX("F\xC3\xBCllmenge", "Fill quantity"), &font_ui_16, C_DIM);
+  lv_obj_t* body = pageWithBody(scr, TR("Glas w\xC3\xA4hlen", "Select jar"), selBackEvt);
+  label(body, TR("F\xC3\xBCllmenge", "Fill quantity"), &font_ui_16, C_DIM);
   lv_obj_t* r1 = lv_obj_create(body);
   lv_obj_set_size(r1, lv_pct(100), LV_SIZE_CONTENT);
   lv_obj_set_style_bg_opa(r1, LV_OPA_TRANSP, 0);
@@ -479,7 +479,7 @@ void showSelect(PageFn back) {
     snprintf(b, sizeof b, "%u g", gGlass.classes_g[c]);
     selClassBtns[c] = button(r1, b, 104, 56, selClassEvt, (void*)(intptr_t)c, false, &font_ui_28);
   }
-  label(body, TX("Glastyp  (! = noch nicht eingelernt)", "Jar type  (! = not taught yet)"), &font_ui_16, C_DIM);
+  label(body, TR("Glastyp  (! = noch nicht eingelernt)", "Jar type  (! = not taught yet)"), &font_ui_16, C_DIM);
   lv_obj_t* r2 = lv_obj_create(body);
   lv_obj_set_size(r2, lv_pct(100), LV_SIZE_CONTENT);
   lv_obj_set_style_bg_opa(r2, LV_OPA_TRANSP, 0);
@@ -503,15 +503,15 @@ void menuEvt(lv_event_t* e) { ((PageFn)lv_event_get_user_data(e))(); }
 void showMenu() {
   Ctl::send(Ctl::Cmd::EnterService);   // Menü offen = kein Autostart, Hahn zu
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("Men\xC3\xBC", "Menu"), toMain);
+  lv_obj_t* body = pageWithBody(scr, TR("Men\xC3\xBC", "Menu"), toMain);
   lv_obj_set_flex_flow(body, LV_FLEX_FLOW_ROW_WRAP);
   lv_obj_set_style_pad_gap(body, 8, 0);
   struct { const char* t; PageFn f; } items[] = {
-    {TX("Glas einlernen", "Teach jar"), showLearn}, {TX("Gl\xC3\xA4ser & Mengen", "Jars & quantities"), showGlasses},
-    {TX("Hobbock", "Bucket"), showHobbock},      {TX("Z\xC3\xA4hler", "Counters"), showCounters},
-    {TX("Waage kalibrieren", "Calibrate scale"), showScaleCal}, {TX("Hahn einrichten", "Set up valve"), showValve},
-    {TX("Regelung", "Control"), showControl},     {TX("Allgemein", "Settings"), showGeneral},
-    {TX("Chargenprotokoll", "Batch record"), showCharges}, {"PC / Update", showUpdate},
+    {TR("Glas einlernen", "Teach jar"), showLearn}, {TR("Gl\xC3\xA4ser & Mengen", "Jars & quantities"), showGlasses},
+    {TR("Hobbock", "Bucket"), showHobbock},      {TR("Z\xC3\xA4hler", "Counters"), showCounters},
+    {TR("Waage kalibrieren", "Calibrate scale"), showScaleCal}, {TR("Hahn einrichten", "Set up valve"), showValve},
+    {TR("Regelung", "Control"), showControl},     {TR("Allgemein", "Settings"), showGeneral},
+    {TR("Chargenprotokoll", "Batch record"), showCharges}, {"PC / Update", showUpdate},
     {"Info", showInfo},
   };
   for (auto& it : items) button(body, it.t, 221, 50, menuEvt, (void*)it.f);
@@ -531,8 +531,8 @@ void learnTick(lv_timer_t*) {
   lv_obj_set_style_text_color(L.weight, s.stable ? C_TEXT : C_DIM, 0);
   comboName(b, sizeof b, gSet.selClass, gSet.selType);
   btnText(L.combo, b);
-  if (s.learnN == 0) snprintf(b, sizeof b, TX("! Noch nicht eingelernt", "! Not taught yet"));
-  else { fmtNum(n1, sizeof n1, s.learnTare, 1); snprintf(b, sizeof b, TX("Eingelernt: %u Gl\xC3\xA4ser \xC2\xB7 \xC3\x98 %s g", "Taught: %u jars \xC2\xB7 avg %s g"), s.learnN, n1); }
+  if (s.learnN == 0) snprintf(b, sizeof b, TR("! Noch nicht eingelernt", "! Not taught yet"));
+  else { fmtNum(n1, sizeof n1, s.learnTare, 1); snprintf(b, sizeof b, TR("Eingelernt: %u Gl\xC3\xA4ser \xC2\xB7 \xC3\x98 %s g", "Taught: %u jars \xC2\xB7 avg %s g"), s.learnN, n1); }
   lv_label_set_text(L.info, b);
   lv_obj_set_style_text_color(L.info, s.learnN ? C_OK : C_WARN, 0);
 }
@@ -543,20 +543,20 @@ void learnResetEvt(lv_event_t*) { Ctl::send(Ctl::Cmd::ResetTare); }
 void showLearn() {
   Ctl::send(Ctl::Cmd::EnterService);
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("Glas einlernen", "Teach jar"), toMenu);
+  lv_obj_t* body = pageWithBody(scr, TR("Glas einlernen", "Teach jar"), toMenu);
   L.combo = button(body, "", lv_pct(100), 48, learnComboEvt);
   L.weight = label(body, "", &font_ui_40);
   L.info = label(body, "", &font_ui_20);
-  label(body, TX("Leeres Glas mit Deckel auflegen, ruhig werden lassen,\ndann \xC2\xBB" "Einlernen\xC2\xAB. 3 Gl\xC3\xA4ser ergeben einen guten Mittelwert.", "Place an empty jar with lid, let it settle,\nthen \"Teach\". 3 jars give a good average."),
+  label(body, TR("Leeres Glas mit Deckel auflegen, ruhig werden lassen,\ndann \xC2\xBB" "Einlernen\xC2\xAB. 3 Gl\xC3\xA4ser ergeben einen guten Mittelwert.", "Place an empty jar with lid, let it settle,\nthen \"Teach\". 3 jars give a good average."),
         &font_ui_16, C_DIM);
   lv_obj_t* r = lv_obj_create(body);
   lv_obj_set_size(r, lv_pct(100), 60);
   lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
   lv_obj_set_style_border_width(r, 0, 0);
   lv_obj_set_style_pad_all(r, 0, 0);
-  lv_obj_t* a = button(r, TX("Einlernen", "Teach"), 260, 54, learnDoEvt, nullptr, true, &font_ui_28);
+  lv_obj_t* a = button(r, TR("Einlernen", "Teach"), 260, 54, learnDoEvt, nullptr, true, &font_ui_28);
   lv_obj_align(a, LV_ALIGN_LEFT_MID, 0, 0);
-  lv_obj_t* d = button(r, TX("L\xC3\xB6schen", "Delete"), 180, 54, learnResetEvt);
+  lv_obj_t* d = button(r, TR("L\xC3\xB6schen", "Delete"), 180, 54, learnResetEvt);
   lv_obj_align(d, LV_ALIGN_RIGHT_MID, 0, 0);
   show(scr);
   lv_group_focus_obj(a);
@@ -590,33 +590,33 @@ void renameDone(const char* txt) {
 }
 void renameEvt(lv_event_t* e) {
   renameIdx = (uint8_t)(intptr_t)lv_event_get_user_data(e);
-  openText(TX("Glastyp benennen (leer = Platz frei)", "Name jar type (empty = slot free)"), gGlass.typeNames[renameIdx], false, TYPE_NAME_LEN - 1, renameDone);
+  openText(TR("Glastyp benennen (leer = Platz frei)", "Name jar type (empty = slot free)"), gGlass.typeNames[renameIdx], false, TYPE_NAME_LEN - 1, renameDone);
 }
 
 void showGlasses() {
   numCount = 0;
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("Gl\xC3\xA4ser & Mengen", "Jars & quantities"), toMenu);
-  label(body, TX("F\xC3\xBCllmengen (0 = Platz frei)", "Fill quantities (0 = slot free)"), &font_ui_16, C_HONEY);
+  lv_obj_t* body = pageWithBody(scr, TR("Gl\xC3\xA4ser & Mengen", "Jars & quantities"), toMenu);
+  label(body, TR("F\xC3\xBCllmengen (0 = Platz frei)", "Fill quantities (0 = slot free)"), &font_ui_16, C_HONEY);
   char name[24];
   for (uint8_t c = 0; c < MAX_CLASSES; c++) {
-    snprintf(name, sizeof name, TX("Platz %u", "Slot %u"), c + 1);
+    snprintf(name, sizeof name, TR("Platz %u", "Slot %u"), c + 1);
     addNum(body, name, K_U16, &gGlass.classes_g[c], 5, 0, 2000, 0, "g", afterClass);
   }
-  label(body, TX("Glastypen (antippen zum Umbenennen)", "Jar types (tap to rename)"), &font_ui_16, C_HONEY);
+  label(body, TR("Glastypen (antippen zum Umbenennen)", "Jar types (tap to rename)"), &font_ui_16, C_HONEY);
   for (uint8_t t = 0; t < MAX_TYPES; t++) {
     lv_obj_t* r = row(body);
-    snprintf(name, sizeof name, TX("Typ %u", "Type %u"), t + 1);
+    snprintf(name, sizeof name, TR("Typ %u", "Type %u"), t + 1);
     lv_obj_t* l = label(r, name, &font_ui_16, C_DIM);
     lv_obj_align(l, LV_ALIGN_LEFT_MID, 0, 0);
-    lv_obj_t* b = button(r, typeActive(t) ? gGlass.typeNames[t] : TX("\xE2\x80\x93 frei \xE2\x80\x93", "\xE2\x80\x93 free \xE2\x80\x93"), 250, 38,
+    lv_obj_t* b = button(r, typeActive(t) ? gGlass.typeNames[t] : TR("\xE2\x80\x93 frei \xE2\x80\x93", "\xE2\x80\x93 free \xE2\x80\x93"), 250, 38,
                          renameEvt, (void*)(intptr_t)t);
     lv_obj_align(b, LV_ALIGN_RIGHT_MID, 0, 0);
   }
   char cn[40]; comboName(cn, sizeof cn, gSet.selClass, gSet.selType);
-  char title[64]; snprintf(title, sizeof title, TX("\xC3\x9C" "berf\xC3\xBCllung f\xC3\xBCr %s", "Overfill for %s"), cn);
+  char title[64]; snprintf(title, sizeof title, TR("\xC3\x9C" "berf\xC3\xBCllung f\xC3\xBCr %s", "Overfill for %s"), cn);
   label(body, title, &font_ui_16, C_HONEY);
-  addNum(body, TX("Zielzugabe", "Target allowance"), K_F, &selProfile().overfill_g, 0.5f, 0, 20, 1, "g", afterGlass);
+  addNum(body, TR("Zielzugabe", "Target allowance"), K_F, &selProfile().overfill_g, 0.5f, 0, 20, 1, "g", afterGlass);
   show(scr);
 }
 
@@ -628,7 +628,7 @@ void hobTick(lv_timer_t*) {
   char b[80], n1[16], n2[16];
   fmtNum(n1, sizeof n1, gSet.hobbockUsed_g / 1000.0f, 1);
   fmtNum(n2, sizeof n2, (gSet.hobbockStart_g - gSet.hobbockUsed_g) / 1000.0f, 1);
-  snprintf(b, sizeof b, TX("Abgef\xC3\xBCllt %s kg%sRest %s kg", "Filled %s kg%sLeft %s kg"), n1, MID, n2);
+  snprintf(b, sizeof b, TR("Abgef\xC3\xBCllt %s kg%sRest %s kg", "Filled %s kg%sLeft %s kg"), n1, MID, n2);
   lv_label_set_text(hobInfo, b);
 }
 void hobLotDone(const char* lot) {
@@ -639,7 +639,7 @@ void hobLotDone(const char* lot) {
 }
 void hobNewEvt(lv_event_t*) {
   char lot[24]; Charges::defaultLot(lot, sizeof lot);
-  openText(TX("Losnummer der neuen Charge (steht aufs Etikett)", "Lot number of the new batch (goes on the label)"), lot, false, 23, hobLotDone);
+  openText(TR("Losnummer der neuen Charge (steht aufs Etikett)", "Lot number of the new batch (goes on the label)"), lot, false, 23, hobLotDone);
 }
 lv_obj_t* sortBtns[MAX_SORTS];
 void sortRefresh() {
@@ -663,16 +663,16 @@ void sortRenameDone(const char* t) {
 }
 void sortRenameEvt(lv_event_t* e) {
   renameSortIdx = (uint8_t)(intptr_t)lv_event_get_user_data(e);
-  openText(TX("Honigsorte benennen (leer = Platz frei)", "Name honey variety (empty = slot free)"), gSorts.s[renameSortIdx].name, false, SORT_NAME_LEN - 1, sortRenameDone);
+  openText(TR("Honigsorte benennen (leer = Platz frei)", "Name honey variety (empty = slot free)"), gSorts.s[renameSortIdx].name, false, SORT_NAME_LEN - 1, sortRenameDone);
 }
 
 void showHobbock() {
   numCount = 0;
   memset(sortBtns, 0, sizeof sortBtns);
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("Hobbock & Honigsorte", "Bucket & honey variety"), toMenu);
+  lv_obj_t* body = pageWithBody(scr, TR("Hobbock & Honigsorte", "Bucket & honey variety"), toMenu);
   hobInfo = label(body, "", &font_ui_20);
-  label(body, TX("Honigsorte im Hobbock", "Honey variety in the bucket"), &font_ui_16, C_HONEY);
+  label(body, TR("Honigsorte im Hobbock", "Honey variety in the bucket"), &font_ui_16, C_HONEY);
   lv_obj_t* r = lv_obj_create(body);
   lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
   lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
@@ -683,27 +683,27 @@ void showHobbock() {
   for (uint8_t i = 0; i < MAX_SORTS; i++) if (sortActive(i))
     sortBtns[i] = button(r, gSorts.s[i].name, 142, 52, sortPickEvt, (void*)(intptr_t)i, false, &font_ui_20);
   sortRefresh();
-  addNum(body, TX("Inhalt neuer Hobbock", "Content of new bucket"), K_F, &gSet.hobbockStart_g, 0.5f, 1000, 400000, 1, "kg", afterSettings, 0.001f);
-  button(body, TX("Neuer Hobbock angesetzt (neue Charge)", "New bucket started (new batch)"), lv_pct(100), 50, hobNewEvt, nullptr, true);
+  addNum(body, TR("Inhalt neuer Hobbock", "Content of new bucket"), K_F, &gSet.hobbockStart_g, 0.5f, 1000, 400000, 1, "kg", afterSettings, 0.001f);
+  button(body, TR("Neuer Hobbock angesetzt (neue Charge)", "New bucket started (new batch)"), lv_pct(100), 50, hobNewEvt, nullptr, true);
   {
     Charges::Info ci; char cb[96];
-    if (Charges::openInfo(ci)) snprintf(cb, sizeof cb, TX("Laufende Charge: %s \xC2\xB7 %lu Gl\xC3\xA4ser", "Current batch: %s \xC2\xB7 %lu jars"), ci.lot, (unsigned long)ci.n);
-    else snprintf(cb, sizeof cb, TX("Keine laufende Charge", "No current batch"));
+    if (Charges::openInfo(ci)) snprintf(cb, sizeof cb, TR("Laufende Charge: %s \xC2\xB7 %lu Gl\xC3\xA4ser", "Current batch: %s \xC2\xB7 %lu jars"), ci.lot, (unsigned long)ci.n);
+    else snprintf(cb, sizeof cb, TR("Keine laufende Charge", "No current batch"));
     label(body, cb, &font_ui_16, C_DIM);
   }
   char b[120], n1[16], n2[16], n3[16];
   const HoneySort& so = selSort();
   fmtNum(n1, sizeof n1, so.inflight_g, 1); fmtNum(n2, sizeof n2, so.pulseM_g, 1); fmtNum(n3, sizeof n3, so.spread_g, 1);
-  snprintf(b, sizeof b, TX("Gelernt f\xC3\xBCr %s: Nachlauf %s g \xC2\xB7 Impuls %s g \xC2\xB7 Streuung %s g", "Learned for %s: after-run %s g \xC2\xB7 pulse %s g \xC2\xB7 spread %s g"), so.name, n1, n2, n3);
+  snprintf(b, sizeof b, TR("Gelernt f\xC3\xBCr %s: Nachlauf %s g \xC2\xB7 Impuls %s g \xC2\xB7 Streuung %s g", "Learned for %s: after-run %s g \xC2\xB7 pulse %s g \xC2\xB7 spread %s g"), so.name, n1, n2, n3);
   label(body, b, &font_ui_16, C_DIM);
-  button(body, TX("Gelerntes dieser Sorte zur\xC3\xBC" "cksetzen", "Reset learned data of this variety"), lv_pct(100), 44, sortRelearnEvt);
-  label(body, TX("Sorten benennen (leer = Platz frei)", "Name varieties (empty = slot free)"), &font_ui_16, C_HONEY);
+  button(body, TR("Gelerntes dieser Sorte zur\xC3\xBC" "cksetzen", "Reset learned data of this variety"), lv_pct(100), 44, sortRelearnEvt);
+  label(body, TR("Sorten benennen (leer = Platz frei)", "Name varieties (empty = slot free)"), &font_ui_16, C_HONEY);
   for (uint8_t i = 0; i < MAX_SORTS; i++) {
     lv_obj_t* rw = row(body);
-    char nm[16]; snprintf(nm, sizeof nm, TX("Sorte %u", "Variety %u"), i + 1);
+    char nm[16]; snprintf(nm, sizeof nm, TR("Sorte %u", "Variety %u"), i + 1);
     lv_obj_t* l = label(rw, nm, &font_ui_16, C_DIM);
     lv_obj_align(l, LV_ALIGN_LEFT_MID, 0, 0);
-    lv_obj_t* bt = button(rw, sortActive(i) ? gSorts.s[i].name : TX("\xE2\x80\x93 frei \xE2\x80\x93", "\xE2\x80\x93 free \xE2\x80\x93"), 250, 38,
+    lv_obj_t* bt = button(rw, sortActive(i) ? gSorts.s[i].name : TR("\xE2\x80\x93 frei \xE2\x80\x93", "\xE2\x80\x93 free \xE2\x80\x93"), 250, 38,
                           sortRenameEvt, (void*)(intptr_t)i);
     lv_obj_align(bt, LV_ALIGN_RIGHT_MID, 0, 0);
   }
@@ -718,15 +718,15 @@ void showHobbock() {
 void cntDayEvt(lv_event_t*) { Ctl::send(Ctl::Cmd::NewDay); Buzzer::beep(60, 1); showCounters(); }
 void showCounters() {
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("Z\xC3\xA4hler", "Counters"), toMenu);
+  lv_obj_t* body = pageWithBody(scr, TR("Z\xC3\xA4hler", "Counters"), toMenu);
   char b[96], n1[16];
   fmtNum(n1, sizeof n1, gSet.dayAmount_g / 1000.0f, 2);
-  snprintf(b, sizeof b, TX("Heute: %lu Gl\xC3\xA4ser \xC2\xB7 %s kg", "Today: %lu jars \xC2\xB7 %s kg"), (unsigned long)gSet.dayCount, n1);
+  snprintf(b, sizeof b, TR("Heute: %lu Gl\xC3\xA4ser \xC2\xB7 %s kg", "Today: %lu jars \xC2\xB7 %s kg"), (unsigned long)gSet.dayCount, n1);
   label(body, b, &font_ui_20);
-  snprintf(b, sizeof b, TX("Gesamt: %lu Gl\xC3\xA4ser", "Total: %lu jars"), (unsigned long)gSet.totalCount);
+  snprintf(b, sizeof b, TR("Gesamt: %lu Gl\xC3\xA4ser", "Total: %lu jars"), (unsigned long)gSet.totalCount);
   label(body, b, &font_ui_20);
-  button(body, TX("Neuer Abf\xC3\xBCll-Tag", "New filling day"), lv_pct(100), 48, cntDayEvt, nullptr, true);
-  label(body, TX("Je Glas", "Per jar"), &font_ui_16, C_HONEY);
+  button(body, TR("Neuer Abf\xC3\xBCll-Tag", "New filling day"), lv_pct(100), 48, cntDayEvt, nullptr, true);
+  label(body, TR("Je Glas", "Per jar"), &font_ui_16, C_HONEY);
   for (uint8_t c = 0; c < MAX_CLASSES; c++) for (uint8_t t = 0; t < MAX_TYPES; t++)
     if (classActive(c) && typeActive(t) && gGlass.p[c][t].count) {
       char cn[40]; comboName(cn, sizeof cn, c, t);
@@ -748,7 +748,7 @@ void calTick(lv_timer_t*) {
   lv_label_set_text(K.w, b);
   if (s.calSeq != K.seq) {
     K.seq = s.calSeq;
-    lv_label_set_text(K.res, s.calOk ? TX("Kalibriert \xE2\x80\x93 gespeichert", "Calibrated \xE2\x80\x93 saved") : TX("Fehlgeschlagen \xE2\x80\x93 Gewicht aufgelegt?", "Failed \xE2\x80\x93 weight placed?"));
+    lv_label_set_text(K.res, s.calOk ? TR("Kalibriert \xE2\x80\x93 gespeichert", "Calibrated \xE2\x80\x93 saved") : TR("Fehlgeschlagen \xE2\x80\x93 Gewicht aufgelegt?", "Failed \xE2\x80\x93 weight placed?"));
     lv_obj_set_style_text_color(K.res, s.calOk ? C_OK : C_ERR, 0);
   }
 }
@@ -758,13 +758,13 @@ void showScaleCal() {
   numCount = 0;
   Ctl::send(Ctl::Cmd::EnterService);
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("Waage kalibrieren", "Calibrate scale"), toMenu);
+  lv_obj_t* body = pageWithBody(scr, TR("Waage kalibrieren", "Calibrate scale"), toMenu);
   K.w = label(body, "", &font_ui_40);
-  label(body, TX("1. Teller leeren, dann Nullen", "1. Empty the plate, then Tare"), &font_ui_16, C_DIM);
-  button(body, TX("Nullen", "Tare"), lv_pct(100), 46, calZeroEvt);
-  label(body, TX("2. Referenzgewicht auflegen, dann Kalibrieren", "2. Place reference weight, then Calibrate"), &font_ui_16, C_DIM);
-  addNum(body, TX("Referenzgewicht", "Reference weight"), K_F, &gSet.calWeight_g, 10, 50, 5000, 0, "g", saveSettings);
-  button(body, TX("Kalibrieren", "Calibrate"), lv_pct(100), 50, calDoEvt, nullptr, true);
+  label(body, TR("1. Teller leeren, dann Nullen", "1. Empty the plate, then Tare"), &font_ui_16, C_DIM);
+  button(body, TR("Nullen", "Tare"), lv_pct(100), 46, calZeroEvt);
+  label(body, TR("2. Referenzgewicht auflegen, dann Kalibrieren", "2. Place reference weight, then Calibrate"), &font_ui_16, C_DIM);
+  addNum(body, TR("Referenzgewicht", "Reference weight"), K_F, &gSet.calWeight_g, 10, 50, 5000, 0, "g", saveSettings);
+  button(body, TR("Kalibrieren", "Calibrate"), lv_pct(100), 50, calDoEvt, nullptr, true);
   K.res = label(body, "", &font_ui_20);
   K.seq = Ctl::status().calSeq;
   show(scr);
@@ -783,24 +783,24 @@ void showValve() {
   numCount = 0;
   Ctl::send(Ctl::Cmd::EnterService);
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("Hahn einrichten", "Set up valve"), toMenu);
-  label(body, TX("ZU so einstellen, dass der Hahn dicht ist, der Servo\naber nicht gegen den Anschlag dr\xC3\xBC" "ckt (brummt).", "Set CLOSED so the valve is tight but the servo\ndoes not push against the stop (hum)."),
+  lv_obj_t* body = pageWithBody(scr, TR("Hahn einrichten", "Set up valve"), toMenu);
+  label(body, TR("ZU so einstellen, dass der Hahn dicht ist, der Servo\naber nicht gegen den Anschlag dr\xC3\xBC" "ckt (brummt).", "Set CLOSED so the valve is tight but the servo\ndoes not push against the stop (hum)."),
         &font_ui_16, C_DIM);
-  addNum(body, TX("Stellung ZU", "Position CLOSED"), K_U16, &gSet.servoClosedUs, 10, 500, 2500, 0, "\xC2\xB5s", valveClosedAfter);
-  addNum(body, TX("Stellung AUF", "Position OPEN"), K_U16, &gSet.servoOpenUs, 10, 500, 2500, 0, "\xC2\xB5s", valveOpenAfter);
+  addNum(body, TR("Stellung ZU", "Position CLOSED"), K_U16, &gSet.servoClosedUs, 10, 500, 2500, 0, "\xC2\xB5s", valveClosedAfter);
+  addNum(body, TR("Stellung AUF", "Position OPEN"), K_U16, &gSet.servoOpenUs, 10, 500, 2500, 0, "\xC2\xB5s", valveOpenAfter);
   lv_obj_t* r = lv_obj_create(body);
   lv_obj_set_size(r, lv_pct(100), 52);
   lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
   lv_obj_set_style_border_width(r, 0, 0);
   lv_obj_set_style_pad_all(r, 0, 0);
-  lv_obj_t* b1 = button(r, TX("ZU", "CLOSED"), 140, 48, valveGoClosed, nullptr, true);
+  lv_obj_t* b1 = button(r, TR("ZU", "CLOSED"), 140, 48, valveGoClosed, nullptr, true);
   lv_obj_align(b1, LV_ALIGN_LEFT_MID, 0, 0);
-  lv_obj_t* b2 = button(r, TX("AUF", "OPEN"), 140, 48, valveGoOpen);
+  lv_obj_t* b2 = button(r, TR("AUF", "OPEN"), 140, 48, valveGoOpen);
   lv_obj_align(b2, LV_ALIGN_CENTER, 0, 0);
   lv_obj_t* b3 = button(r, "Test 30 %", 140, 48, valveTest);
   lv_obj_align(b3, LV_ALIGN_RIGHT_MID, 0, 0);
-  label(body, TX("Achtung: Bei AUF und Test l\xC3\xA4uft Honig \xE2\x80\x93 Glas unterstellen!", "Caution: OPEN and Test release honey \xE2\x80\x93 place a jar!"), &font_ui_16, C_WARN);
-  addNum(body, TX("Totzone (ab hier flie\xC3\x9Ft es)", "Dead zone (flow starts here)"), K_U8, &gSet.valveMinFlowPct, 1, 0, 60, 0, "%", afterSettings);
+  label(body, TR("Achtung: Bei AUF und Test l\xC3\xA4uft Honig \xE2\x80\x93 Glas unterstellen!", "Caution: OPEN and Test release honey \xE2\x80\x93 place a jar!"), &font_ui_16, C_WARN);
+  addNum(body, TR("Totzone (ab hier flie\xC3\x9Ft es)", "Dead zone (flow starts here)"), K_U8, &gSet.valveMinFlowPct, 1, 0, 60, 0, "%", afterSettings);
   show(scr);
 }
 
@@ -811,20 +811,20 @@ void afterSort() { saveSorts(); Ctl::send(Ctl::Cmd::ParamsChanged); }
 void showControl() {
   numCount = 0;
   lv_obj_t* scr = newScreen();
-  char t[48]; snprintf(t, sizeof t, TX("Regelung \xE2\x80\x93 %s", "Control \xE2\x80\x93 %s"), selSort().name);
+  char t[48]; snprintf(t, sizeof t, TR("Regelung \xE2\x80\x93 %s", "Control \xE2\x80\x93 %s"), selSort().name);
   lv_obj_t* body = pageWithBody(scr, t, toMenu);
-  label(body, TX("Hahn schlie\xC3\x9Ft fr\xC3\xBCh, der Rest kommt in kleinen\nImpulsen. Werte gelten f\xC3\xBCr die gew\xC3\xA4hlte Sorte.", "The valve closes early, the rest follows in small\npulses. Values apply to the selected variety."), &font_ui_16, C_DIM);
-  addNum(body, TX("\xC3\x9C" "berf\xC3\xBCll-Grenze", "Overfill limit"), K_F, &gSet.tolTop_g, 0.5f, 1, 10, 1, "g", afterSettings);
+  label(body, TR("Hahn schlie\xC3\x9Ft fr\xC3\xBCh, der Rest kommt in kleinen\nImpulsen. Werte gelten f\xC3\xBCr die gew\xC3\xA4hlte Sorte.", "The valve closes early, the rest follows in small\npulses. Values apply to the selected variety."), &font_ui_16, C_DIM);
+  addNum(body, TR("\xC3\x9C" "berf\xC3\xBCll-Grenze", "Overfill limit"), K_F, &gSet.tolTop_g, 0.5f, 1, 10, 1, "g", afterSettings);
   HoneySort& so = selSort();
-  addNum(body, TX("Anfangs\xC3\xB6" "ffnung", "Initial opening"), K_F, &so.startPct, 5, 5, 100, 0, "%", afterSort);
-  addNum(body, TX("Max. Flie\xC3\x9Frate", "Max. flow rate"), K_F, &so.flowMax_gs, 1, 2, 150, 0, "g/s", afterSort);
-  addNum(body, TX("Min. Flie\xC3\x9Frate", "Min. flow rate"), K_F, &so.flowMin_gs, 0.5f, 0.5f, 30, 1, "g/s", afterSort);
-  addNum(body, TX("Bremszeit", "Braking time"), K_F, &so.brakeTime_s, 0.1f, 0.3f, 5, 1, "s", afterSort);
-  addNum(body, TX("Impuls-\xC3\x96" "ffnung", "Pulse opening"), K_F, &so.topupPct, 5, 5, 100, 0, "%", afterSort);
-  addNum(body, TX("Beruhigen", "Settle"), K_F, &so.settle_s, 0.1f, 0.3f, 6, 1, "s", afterSort);
+  addNum(body, TR("Anfangs\xC3\xB6" "ffnung", "Initial opening"), K_F, &so.startPct, 5, 5, 100, 0, "%", afterSort);
+  addNum(body, TR("Max. Flie\xC3\x9Frate", "Max. flow rate"), K_F, &so.flowMax_gs, 1, 2, 150, 0, "g/s", afterSort);
+  addNum(body, TR("Min. Flie\xC3\x9Frate", "Min. flow rate"), K_F, &so.flowMin_gs, 0.5f, 0.5f, 30, 1, "g/s", afterSort);
+  addNum(body, TR("Bremszeit", "Braking time"), K_F, &so.brakeTime_s, 0.1f, 0.3f, 5, 1, "s", afterSort);
+  addNum(body, TR("Impuls-\xC3\x96" "ffnung", "Pulse opening"), K_F, &so.topupPct, 5, 5, 100, 0, "%", afterSort);
+  addNum(body, TR("Beruhigen", "Settle"), K_F, &so.settle_s, 0.1f, 0.3f, 6, 1, "s", afterSort);
   addNum(body, "Kp", K_F, &so.kp, 0.1f, 0, 20, 1, "", afterSort);
   addNum(body, "Ki", K_F, &so.ki, 0.1f, 0, 20, 1, "", afterSort);
-  addNum(body, TX("Max. F\xC3\xBCllzeit", "Max. fill time"), K_U16, &so.maxFillTime_s, 10, 20, 900, 0, "s", afterSort);
+  addNum(body, TR("Max. F\xC3\xBCllzeit", "Max. fill time"), K_U16, &so.maxFillTime_s, 10, 20, 900, 0, "s", afterSort);
   show(scr);
 }
 
@@ -849,26 +849,26 @@ void chCloseEvt(lv_event_t* e) {
     return;
   }
   chCloseArmed = millis();
-  btnText(lv_event_get_target(e), TX("Nochmal dr\xC3\xBC" "cken = abschlie\xC3\x9F" "en", "Press again = close batch"));
+  btnText(lv_event_get_target(e), TR("Nochmal dr\xC3\xBC" "cken = abschlie\xC3\x9F" "en", "Press again = close batch"));
 }
 
 void showCharges() {
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("Chargenprotokoll", "Batch record"), toMenu);
+  lv_obj_t* body = pageWithBody(scr, TR("Chargenprotokoll", "Batch record"), toMenu);
   char b[160], d1[24];
   Charges::Info cur;
   if (Charges::openInfo(cur)) {
     fmtDate(d1, sizeof d1, cur.tStart);
-    snprintf(b, sizeof b, TX("Laufend: %s \xC2\xB7 %s\nseit %s \xC2\xB7 %lu Gl\xC3\xA4ser", "Current: %s \xC2\xB7 %s\nsince %s \xC2\xB7 %lu jars"), cur.lot, cur.product, d1, (unsigned long)cur.n);
+    snprintf(b, sizeof b, TR("Laufend: %s \xC2\xB7 %s\nseit %s \xC2\xB7 %lu Gl\xC3\xA4ser", "Current: %s \xC2\xB7 %s\nsince %s \xC2\xB7 %lu jars"), cur.lot, cur.product, d1, (unsigned long)cur.n);
     label(body, b, &font_ui_20);
   } else {
-    label(body, TX("Keine laufende Charge \xE2\x80\x93 wird mit \xC2\xBBNeuer Hobbock\xC2\xAB\noder beim ersten Glas angelegt.", "No current batch \xE2\x80\x93 created with \"New bucket\"\nor with the first jar."), &font_ui_16, C_DIM);
+    label(body, TR("Keine laufende Charge \xE2\x80\x93 wird mit \xC2\xBBNeuer Hobbock\xC2\xAB\noder beim ersten Glas angelegt.", "No current batch \xE2\x80\x93 created with \"New bucket\"\nor with the first jar."), &font_ui_16, C_DIM);
   }
   if (!Rtc::valid())
-    label(body, TX("! Uhr nicht gestellt \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Allgemein", "! Clock not set \xE2\x80\x93 Menu \xE2\x80\xBA Settings"), &font_ui_16, C_WARN);
+    label(body, TR("! Uhr nicht gestellt \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Allgemein", "! Clock not set \xE2\x80\x93 Menu \xE2\x80\xBA Settings"), &font_ui_16, C_WARN);
   uint32_t pend = Charges::unexportedClosed(), fr = Charges::freeKB();
   if (pend || fr < 96) {
-    snprintf(b, sizeof b, TX("%lu Charge(n) noch nicht am PC gesichert \xC2\xB7 %lu kB frei", "%lu batch(es) not yet backed up on PC \xC2\xB7 %lu kB free"), (unsigned long)pend, (unsigned long)fr);
+    snprintf(b, sizeof b, TR("%lu Charge(n) noch nicht am PC gesichert \xC2\xB7 %lu kB frei", "%lu batch(es) not yet backed up on PC \xC2\xB7 %lu kB free"), (unsigned long)pend, (unsigned long)fr);
     label(body, b, &font_ui_16, fr < 96 ? C_ERR : C_WARN);
   }
 
@@ -879,25 +879,25 @@ void showCharges() {
   lv_obj_set_style_pad_all(r, 0, 0);
   lv_obj_set_style_pad_gap(r, 8, 0);
   lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW_WRAP);
-  button(r, TX("Kontrollw\xC3\xA4gung", "Check weighing"), 221, 48, chCtrlEvt);
-  button(r, TX("An PC \xC3\xBC" "bertragen", "Transfer to PC"), 221, 48, chPcEvt);
+  button(r, TR("Kontrollw\xC3\xA4gung", "Check weighing"), 221, 48, chCtrlEvt);
+  button(r, TR("An PC \xC3\xBC" "bertragen", "Transfer to PC"), 221, 48, chPcEvt);
   if (Charges::hasOpen()) {
-    button(r, TX("Charge abschlie\xC3\x9F" "en", "Close batch"), lv_pct(100), 44, chCloseEvt);
+    button(r, TR("Charge abschlie\xC3\x9F" "en", "Close batch"), lv_pct(100), 44, chCloseEvt);
     chCloseArmed = 0;
   }
 
-  label(body, TX("Chargen (antippen f\xC3\xBCr Auswertung)", "Batches (tap for evaluation)"), &font_ui_16, C_HONEY);
+  label(body, TR("Chargen (antippen f\xC3\xBCr Auswertung)", "Batches (tap for evaluation)"), &font_ui_16, C_HONEY);
   static Charges::Info inf[40];
   int n = Charges::list(inf, 40);
   for (int i = 0; i < n; i++) {
     Rtc::format(d1, sizeof d1, (time_t)inf[i].tStart, false);
-    snprintf(b, sizeof b, TX("%s  %s \xC2\xB7 %s \xC2\xB7 %lu Gl.%s", "%s  %s \xC2\xB7 %s \xC2\xB7 %lu jars%s"), inf[i].closed ? (inf[i].exported ? LV_SYMBOL_OK : LV_SYMBOL_SAVE) : LV_SYMBOL_PLAY,
-             inf[i].lot, d1, (unsigned long)inf[i].n, inf[i].closed ? "" : TX(" (l\xC3\xA4uft)", " (running)"));
+    snprintf(b, sizeof b, TR("%s  %s \xC2\xB7 %s \xC2\xB7 %lu Gl.%s", "%s  %s \xC2\xB7 %s \xC2\xB7 %lu jars%s"), inf[i].closed ? (inf[i].exported ? LV_SYMBOL_OK : LV_SYMBOL_SAVE) : LV_SYMBOL_PLAY,
+             inf[i].lot, d1, (unsigned long)inf[i].n, inf[i].closed ? "" : TR(" (l\xC3\xA4uft)", " (running)"));
     lv_obj_t* bt = button(body, b, lv_pct(100), 42, chOpenDetailEvt, (void*)(intptr_t)inf[i].id, false, &font_ui_16);
     lv_obj_set_style_text_align(lv_obj_get_child(bt, 0), LV_TEXT_ALIGN_LEFT, 0);
     lv_obj_align(lv_obj_get_child(bt, 0), LV_ALIGN_LEFT_MID, 0, 0);
   }
-  if (!n) label(body, TX("Noch keine Chargen.", "No batches yet."), &font_ui_16, C_DIM);
+  if (!n) label(body, TR("Noch keine Chargen.", "No batches yet."), &font_ui_16, C_DIM);
   show(scr);
 }
 
@@ -946,7 +946,7 @@ void drawHistogram(lv_obj_t* parent, const chg::Summary& s) {
     lv_obj_set_pos(l, tk.bin * bw - 6, H + 4);
   }
   lv_obj_t* cap = lv_label_create(box);
-  lv_label_set_text(cap, TX("Abweichung von der Nennf\xC3\xBCllmenge  (rot = darunter)", "Deviation from nominal quantity  (red = below)"));
+  lv_label_set_text(cap, TR("Abweichung von der Nennf\xC3\xBCllmenge  (rot = darunter)", "Deviation from nominal quantity  (red = below)"));
   lv_obj_set_style_text_font(cap, &lv_font_montserrat_14, 0);
   lv_obj_set_style_text_color(cap, C_DIM, 0);
   lv_obj_set_pos(cap, 4, H + 20);
@@ -957,42 +957,42 @@ void showChargeDetail() {
   static chg::Header h;
   lv_obj_t* scr = newScreen();
   if (!Charges::summary(chDetailId, s, &h)) {
-    lv_obj_t* body = pageWithBody(scr, TX("Charge", "Batch"), chBackToList);
-    label(body, TX("Charge nicht lesbar.", "Batch not readable."), &font_ui_20, C_ERR);
+    lv_obj_t* body = pageWithBody(scr, TR("Charge", "Batch"), chBackToList);
+    label(body, TR("Charge nicht lesbar.", "Batch not readable."), &font_ui_20, C_ERR);
     show(scr); return;
   }
-  char t[48]; snprintf(t, sizeof t, TX("Charge %s", "Batch %s"), h.lot);
+  char t[48]; snprintf(t, sizeof t, TR("Charge %s", "Batch %s"), h.lot);
   lv_obj_t* body = pageWithBody(scr, t, chBackToList);
   char b[200], d1[24], d2[24], n1[16], n2[16], n3[16], n4[16];
   fmtDate(d1, sizeof d1, h.tStart);
-  if (h.closed) fmtDate(d2, sizeof d2, h.tEnd); else snprintf(d2, sizeof d2, TX("l\xC3\xA4uft", "running"));
+  if (h.closed) fmtDate(d2, sizeof d2, h.tEnd); else snprintf(d2, sizeof d2, TR("l\xC3\xA4uft", "running"));
   fmtNum(n1, sizeof n1, s.mass_g / 1000.0, 2);
-  snprintf(b, sizeof b, TX("%s \xC2\xB7 Nr. %u\n%s \xE2\x80\x93 %s\n%lu Gl\xC3\xA4ser \xC2\xB7 %s kg \xC2\xB7 %lu Kontrollw\xC3\xA4gungen", "%s \xC2\xB7 No. %u\n%s \xE2\x80\x93 %s\n%lu jars \xC2\xB7 %s kg \xC2\xB7 %lu check weighings"),
+  snprintf(b, sizeof b, TR("%s \xC2\xB7 Nr. %u\n%s \xE2\x80\x93 %s\n%lu Gl\xC3\xA4ser \xC2\xB7 %s kg \xC2\xB7 %lu Kontrollw\xC3\xA4gungen", "%s \xC2\xB7 No. %u\n%s \xE2\x80\x93 %s\n%lu jars \xC2\xB7 %s kg \xC2\xB7 %lu check weighings"),
            h.product, h.id, d1, d2, (unsigned long)s.total, n1, (unsigned long)s.controls);
   label(body, b, &font_ui_16);
   bool ok = s.ok();
-  label(body, ok ? TX(LV_SYMBOL_OK "  Mittelwert und Minusabweichungen nach FPackV in Ordnung", LV_SYMBOL_OK "  Mean and negative deviations OK according to FPackV")
-                 : TX(LV_SYMBOL_WARNING "  FPackV-Anforderung NICHT erf\xC3\xBCllt \xE2\x80\x93 Gruppen pr\xC3\xBC" "fen", LV_SYMBOL_WARNING "  FPackV requirement NOT met \xE2\x80\x93 check groups"),
+  label(body, ok ? TR(LV_SYMBOL_OK "  Mittelwert und Minusabweichungen nach FPackV in Ordnung", LV_SYMBOL_OK "  Mean and negative deviations OK according to FPackV")
+                 : TR(LV_SYMBOL_WARNING "  FPackV-Anforderung NICHT erf\xC3\xBCllt \xE2\x80\x93 Gruppen pr\xC3\xBC" "fen", LV_SYMBOL_WARNING "  FPackV requirement NOT met \xE2\x80\x93 check groups"),
         &font_ui_16, ok ? C_OK : C_ERR);
   for (int i = 0; i < s.nGroups; i++) {
     const chg::Group& g = s.g[i];
     const char* tn = g.type < chg::N_TYPES ? h.typeNames[g.type] : "?";
     fmtNum(n1, sizeof n1, g.mean(), 1); fmtNum(n2, sizeof n2, g.sd(), 2);
     fmtNum(n3, sizeof n3, g.n ? g.mn : 0, 1); fmtNum(n4, sizeof n4, g.n ? g.mx : 0, 1);
-    snprintf(b, sizeof b, TX("%u g %s: %lu Gl. \xC2\xB7 \xC3\x98 %s \xC2\xB7 s %s \xC2\xB7 %s\xE2\x80\xA6%s g\nunter Nenn %lu \xC2\xB7 \xC3\xBC" "ber TU1 %lu \xC2\xB7 Abbr\xC3\xBC" "che %lu \xC2\xB7 \xC3\xBC" "ber Grenze %lu", "%u g %s: %lu jars \xC2\xB7 avg %s \xC2\xB7 s %s \xC2\xB7 %s\xE2\x80\xA6%s g\nbelow nom. %lu \xC2\xB7 over TU1 %lu \xC2\xB7 aborted %lu \xC2\xB7 over limit %lu"),
+    snprintf(b, sizeof b, TR("%u g %s: %lu Gl. \xC2\xB7 \xC3\x98 %s \xC2\xB7 s %s \xC2\xB7 %s\xE2\x80\xA6%s g\nunter Nenn %lu \xC2\xB7 \xC3\xBC" "ber TU1 %lu \xC2\xB7 Abbr\xC3\xBC" "che %lu \xC2\xB7 \xC3\xBC" "ber Grenze %lu", "%u g %s: %lu jars \xC2\xB7 avg %s \xC2\xB7 s %s \xC2\xB7 %s\xE2\x80\xA6%s g\nbelow nom. %lu \xC2\xB7 over TU1 %lu \xC2\xB7 aborted %lu \xC2\xB7 over limit %lu"),
              g.nominal, tn, (unsigned long)g.n, n1, n2, n3, n4,
              (unsigned long)g.minus, (unsigned long)g.overTu1, (unsigned long)g.aborts, (unsigned long)g.overLimit);
     label(body, b, &font_ui_16, g.ok() ? C_TEXT : C_ERR);
     if (g.cn) {
       fmtNum(n1, sizeof n1, g.cmean(), 1); fmtNum(n3, sizeof n3, g.cmn, 1);
-      snprintf(b, sizeof b, TX("   Kontrolle geeicht: %lu \xC3\x97 \xC2\xB7 \xC3\x98 %s \xC2\xB7 min %s g", "   Verified check: %lu \xC3\x97 \xC2\xB7 avg %s \xC2\xB7 min %s g"), (unsigned long)g.cn, n1, n3);
+      snprintf(b, sizeof b, TR("   Kontrolle geeicht: %lu \xC3\x97 \xC2\xB7 \xC3\x98 %s \xC2\xB7 min %s g", "   Verified check: %lu \xC3\x97 \xC2\xB7 avg %s \xC2\xB7 min %s g"), (unsigned long)g.cn, n1, n3);
       label(body, b, &font_ui_16, C_DIM);
     }
   }
   drawHistogram(body, s);
   if (h.closed) {
-    snprintf(b, sizeof b, TX("Pr\xC3\xBC" "fsumme %02X%02X%02X%02X%02X%02X%02X%02X\xE2\x80\xA6 %s", "Checksum %02X%02X%02X%02X%02X%02X%02X%02X\xE2\x80\xA6 %s"), h.hash[0], h.hash[1], h.hash[2], h.hash[3],
-             h.hash[4], h.hash[5], h.hash[6], h.hash[7], h.exported ? TX("\xC2\xB7 am PC gesichert", "\xC2\xB7 backed up on PC") : TX("\xC2\xB7 noch nicht am PC", "\xC2\xB7 not yet on PC"));
+    snprintf(b, sizeof b, TR("Pr\xC3\xBC" "fsumme %02X%02X%02X%02X%02X%02X%02X%02X\xE2\x80\xA6 %s", "Checksum %02X%02X%02X%02X%02X%02X%02X%02X\xE2\x80\xA6 %s"), h.hash[0], h.hash[1], h.hash[2], h.hash[3],
+             h.hash[4], h.hash[5], h.hash[6], h.hash[7], h.exported ? TR("\xC2\xB7 am PC gesichert", "\xC2\xB7 backed up on PC") : TR("\xC2\xB7 noch nicht am PC", "\xC2\xB7 not yet on PC"));
     label(body, b, &lv_font_montserrat_14, C_DIM);
   }
   show(scr);
@@ -1003,12 +1003,12 @@ lv_obj_t* ctrlCombo = nullptr;
 void ctrlShowAgain() { showControlWeigh(); }
 void ctrlComboEvt(lv_event_t*) { showSelect(ctrlShowAgain); }
 void ctrlScaleDone(const char* t) { strncpy(gSet.ctrlScale, t, sizeof gSet.ctrlScale - 1); saveSettings(); showControlWeigh(); }
-void ctrlScaleEvt(lv_event_t*) { openText(TX("Geeichte Kontrollwaage (Modell, Eichung bis)", "Verified check scale (model, verified until)"), gSet.ctrlScale, false, 39, ctrlScaleDone); }
+void ctrlScaleEvt(lv_event_t*) { openText(TR("Geeichte Kontrollwaage (Modell, Eichung bis)", "Verified check scale (model, verified until)"), gSet.ctrlScale, false, 39, ctrlScaleDone); }
 void ctrlAddEvt(lv_event_t*) {
   if (Charges::addControl(selNominal(), ctrlNet, gSet.selType)) {
     Buzzer::beep(60, 1);
     char b[64], n1[16]; fmtNum(n1, sizeof n1, ctrlNet, 1);
-    snprintf(b, sizeof b, TX("Eingetragen: %s g", "Entered: %s g"), n1);
+    snprintf(b, sizeof b, TR("Eingetragen: %s g", "Entered: %s g"), n1);
     lv_label_set_text(lv_obj_get_child(lv_obj_get_parent(ctrlCombo), -1), b);
   } else {
     Buzzer::beep(300, 1);
@@ -1017,16 +1017,16 @@ void ctrlAddEvt(lv_event_t*) {
 void showControlWeigh() {
   numCount = 0;
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("Kontrollw\xC3\xA4gung", "Check weighing"), chBackToList);
-  label(body, TX("Glas auf der geeichten Waage wiegen (Leerglas\nabgezogen) und Netto-F\xC3\xBCllmenge hier eintragen.", "Weigh the jar on the verified scale (empty jar\nsubtracted) and enter the net fill quantity here."), &font_ui_16, C_DIM);
+  lv_obj_t* body = pageWithBody(scr, TR("Kontrollw\xC3\xA4gung", "Check weighing"), chBackToList);
+  label(body, TR("Glas auf der geeichten Waage wiegen (Leerglas\nabgezogen) und Netto-F\xC3\xBCllmenge hier eintragen.", "Weigh the jar on the verified scale (empty jar\nsubtracted) and enter the net fill quantity here."), &font_ui_16, C_DIM);
   char b[64];
   comboName(b, sizeof b, gSet.selClass, gSet.selType);
   ctrlCombo = button(body, b, lv_pct(100), 46, ctrlComboEvt);
-  snprintf(b, sizeof b, TX("Kontrollwaage: %s", "Check scale: %s"), gSet.ctrlScale[0] ? gSet.ctrlScale : TX("\xE2\x80\x93 bitte eintragen \xE2\x80\x93", "\xE2\x80\x93 please enter \xE2\x80\x93"));
+  snprintf(b, sizeof b, TR("Kontrollwaage: %s", "Check scale: %s"), gSet.ctrlScale[0] ? gSet.ctrlScale : TR("\xE2\x80\x93 bitte eintragen \xE2\x80\x93", "\xE2\x80\x93 please enter \xE2\x80\x93"));
   button(body, b, lv_pct(100), 42, ctrlScaleEvt, nullptr, false, &font_ui_16);
   ctrlNet = selNominal();
-  addNum(body, TX("F\xC3\xBCllmenge netto", "Net fill quantity"), K_F, &ctrlNet, 0.1f, 0, 5000, 1, "g", nullptr);
-  button(body, TX("Eintragen", "Enter"), lv_pct(100), 50, ctrlAddEvt, nullptr, true);
+  addNum(body, TR("F\xC3\xBCllmenge netto", "Net fill quantity"), K_F, &ctrlNet, 0.1f, 0, 5000, 1, "g", nullptr);
+  button(body, TR("Eintragen", "Enter"), lv_pct(100), 50, ctrlAddEvt, nullptr, true);
   label(body, "", &font_ui_16, C_OK);   // Rückmeldung (letztes Kind)
   show(scr);
 }
@@ -1057,14 +1057,14 @@ void genFactoryEvt(lv_event_t* e) {
     return;
   }
   factoryArmed = millis();
-  btnText(lv_event_get_target(e), TX("Nochmal dr\xC3\xBC" "cken = alles l\xC3\xB6schen", "Press again = delete everything"));
+  btnText(lv_event_get_target(e), TR("Nochmal dr\xC3\xBC" "cken = alles l\xC3\xB6schen", "Press again = delete everything"));
 }
 uint16_t clk[5];   // Tag, Monat, Jahr, Stunde, Minute
 lv_obj_t* clkNow = nullptr;
 void clkTick(lv_timer_t*) {
   char b[48], d[24];
   Rtc::format(d, sizeof d, time(nullptr), true);
-  snprintf(b, sizeof b, TX("Uhr: %s%s", "Clock: %s%s"), Rtc::valid() ? d : TX("nicht gestellt", "not set"), Rtc::present() ? "" : TX(" (Modul fehlt!)", " (module missing!)"));
+  snprintf(b, sizeof b, TR("Uhr: %s%s", "Clock: %s%s"), Rtc::valid() ? d : TR("nicht gestellt", "not set"), Rtc::present() ? "" : TR(" (Modul fehlt!)", " (module missing!)"));
   lv_label_set_text(clkNow, b);
   lv_obj_set_style_text_color(clkNow, Rtc::valid() && Rtc::present() ? C_TEXT : C_WARN, 0);
 }
@@ -1079,10 +1079,10 @@ void clkSetEvt(lv_event_t*) {
 void showGeneral() {
   numCount = 0;
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("Allgemein", "Settings"), toMenu);
+  lv_obj_t* body = pageWithBody(scr, TR("Allgemein", "Settings"), toMenu);
   {
     lv_obj_t* rl = row(body, 56);
-    lv_obj_t* ll = label(rl, TX("Sprache / Language", "Language / Sprache"), &font_ui_16, C_DIM);
+    lv_obj_t* ll = label(rl, TR("Sprache / Language", "Language / Sprache"), &font_ui_16, C_DIM);
     lv_obj_align(ll, LV_ALIGN_LEFT_MID, 0, 0);
     lv_obj_t* bde = button(rl, "Deutsch", 120, 44, genLangEvt, (void*)0, gLang == 0);
     lv_obj_align(bde, LV_ALIGN_RIGHT_MID, -128, 0);
@@ -1090,7 +1090,7 @@ void showGeneral() {
     lv_obj_align(ben, LV_ALIGN_RIGHT_MID, 0, 0);
   }
   lv_obj_t* r = row(body);
-  lv_obj_t* l = label(r, TX("Automatisch starten, wenn Glas steht", "Start automatically when a jar is placed"), &font_ui_16, C_DIM);
+  lv_obj_t* l = label(r, TR("Automatisch starten, wenn Glas steht", "Start automatically when a jar is placed"), &font_ui_16, C_DIM);
   lv_obj_align(l, LV_ALIGN_LEFT_MID, 0, 0);
   lv_obj_t* sw = lv_switch_create(r);
   lv_obj_align(sw, LV_ALIGN_RIGHT_MID, 0, 0);
@@ -1099,7 +1099,7 @@ void showGeneral() {
   lv_obj_add_event_cb(sw, genAutoEvt, LV_EVENT_VALUE_CHANGED, nullptr);
 
   lv_obj_t* r2 = row(body, 64);
-  lv_obj_t* l2 = label(r2, TX("Helligkeit", "Brightness"), &font_ui_16, C_DIM);
+  lv_obj_t* l2 = label(r2, TR("Helligkeit", "Brightness"), &font_ui_16, C_DIM);
   lv_obj_align(l2, LV_ALIGN_LEFT_MID, 0, 0);
   lv_obj_t* sl = lv_slider_create(r2);
   lv_obj_set_width(sl, 260);
@@ -1118,16 +1118,16 @@ void showGeneral() {
     clk[0] = v ? l.tm_mday : 1; clk[1] = v ? l.tm_mon + 1 : 1; clk[2] = v ? l.tm_year + 1900 : 2027;
     clk[3] = v ? l.tm_hour : 12; clk[4] = v ? l.tm_min : 0;
   }
-  label(body, TX("Uhr stellen (die Windows-App stellt sie automatisch)", "Set clock (the Windows app sets it automatically)"), &font_ui_16, C_HONEY);
-  addNum(body, TX("Tag", "Day"), K_U16, &clk[0], 1, 1, 31, 0, "", nullptr);
-  addNum(body, TX("Monat", "Month"), K_U16, &clk[1], 1, 1, 12, 0, "", nullptr);
-  addNum(body, TX("Jahr", "Year"), K_U16, &clk[2], 1, 2026, 2099, 0, "", nullptr);
-  addNum(body, TX("Stunde", "Hour"), K_U16, &clk[3], 1, 0, 23, 0, "", nullptr);
+  label(body, TR("Uhr stellen (die Windows-App stellt sie automatisch)", "Set clock (the Windows app sets it automatically)"), &font_ui_16, C_HONEY);
+  addNum(body, TR("Tag", "Day"), K_U16, &clk[0], 1, 1, 31, 0, "", nullptr);
+  addNum(body, TR("Monat", "Month"), K_U16, &clk[1], 1, 1, 12, 0, "", nullptr);
+  addNum(body, TR("Jahr", "Year"), K_U16, &clk[2], 1, 2026, 2099, 0, "", nullptr);
+  addNum(body, TR("Stunde", "Hour"), K_U16, &clk[3], 1, 0, 23, 0, "", nullptr);
   addNum(body, "Minute", K_U16, &clk[4], 1, 0, 59, 0, "", nullptr);
-  button(body, TX("Uhr stellen", "Set clock"), lv_pct(100), 46, clkSetEvt);
+  button(body, TR("Uhr stellen", "Set clock"), lv_pct(100), 46, clkSetEvt);
 
-  label(body, TX("Werkseinstellungen l\xC3\xB6schen auch Kalibrierung,\neingelernte Gl\xC3\xA4ser und Z\xC3\xA4hler.", "Factory reset also deletes calibration,\ntaught jars and counters."), &font_ui_16, C_DIM);
-  button(body, TX("Werkseinstellungen", "Factory reset"), lv_pct(100), 48, genFactoryEvt);
+  label(body, TR("Werkseinstellungen l\xC3\xB6schen auch Kalibrierung,\neingelernte Gl\xC3\xA4ser und Z\xC3\xA4hler.", "Factory reset also deletes calibration,\ntaught jars and counters."), &font_ui_16, C_DIM);
+  button(body, TR("Werkseinstellungen", "Factory reset"), lv_pct(100), 48, genFactoryEvt);
   factoryArmed = 0;
   show(scr);
   clkTick(nullptr);
@@ -1144,12 +1144,12 @@ void updTick(lv_timer_t*) {
   char b[96];
   const char* ph = "";
   switch (Ota::phase()) {
-    case Ota::Phase::Off:        ph = TX("Aus", "Off"); break;
-    case Ota::Phase::Connecting: ph = TX("Verbinde \xE2\x80\xA6", "Connecting \xE2\x80\xA6"); break;
-    case Ota::Phase::Ready:      ph = TX("Bereit \xE2\x80\x93 Windows-App: Update oder Protokoll holen", "Ready \xE2\x80\x93 Windows app: update or fetch record"); break;
-    case Ota::Phase::Receiving:  ph = TX("Empfange Firmware \xE2\x80\xA6", "Receiving firmware \xE2\x80\xA6"); break;
-    case Ota::Phase::Success:    ph = TX("Erfolgreich \xE2\x80\x93 Neustart", "Successful \xE2\x80\x93 restarting"); break;
-    case Ota::Phase::Failed:     ph = TX("Fehlgeschlagen", "Failed"); break;
+    case Ota::Phase::Off:        ph = TR("Aus", "Off"); break;
+    case Ota::Phase::Connecting: ph = TR("Verbinde \xE2\x80\xA6", "Connecting \xE2\x80\xA6"); break;
+    case Ota::Phase::Ready:      ph = TR("Bereit \xE2\x80\x93 Windows-App: Update oder Protokoll holen", "Ready \xE2\x80\x93 Windows app: update or fetch record"); break;
+    case Ota::Phase::Receiving:  ph = TR("Empfange Firmware \xE2\x80\xA6", "Receiving firmware \xE2\x80\xA6"); break;
+    case Ota::Phase::Success:    ph = TR("Erfolgreich \xE2\x80\x93 Neustart", "Successful \xE2\x80\x93 restarting"); break;
+    case Ota::Phase::Failed:     ph = TR("Fehlgeschlagen", "Failed"); break;
   }
   lv_label_set_text(U.state, ph);
   snprintf(b, sizeof b, "%s", Ota::info().c_str());
@@ -1161,8 +1161,8 @@ void updGo(lv_timer_t* t) {
   lv_timer_del(t); oneShot = nullptr;
   if (Ctl::status().mode != Ctl::Mode::Update) {     // Regelung hat abgelehnt
     U.started = false;
-    lv_label_set_text(U.state, TX("Nicht m\xC3\xB6glich \xE2\x80\x93 Glas abnehmen und erneut versuchen", "Not possible \xE2\x80\x93 remove jar and try again"));
-    btnText(U.startBtn, TX("Mit PC verbinden", "Connect to PC"));
+    lv_label_set_text(U.state, TR("Nicht m\xC3\xB6glich \xE2\x80\x93 Glas abnehmen und erneut versuchen", "Not possible \xE2\x80\x93 remove jar and try again"));
+    btnText(U.startBtn, TR("Mit PC verbinden", "Connect to PC"));
     return;
   }
   Ota::start();     // blockiert bis zu 15 s beim Verbinden
@@ -1174,8 +1174,8 @@ void updStartEvt(lv_event_t*) {
   if (busyFilling(s.state)) { Buzzer::beep(200, 1); return; }
   Ctl::send(Ctl::Cmd::EnterUpdate);
   U.started = true;
-  lv_label_set_text(U.state, TX("Verbinde \xE2\x80\xA6 (bis 15 s)", "Connecting \xE2\x80\xA6 (up to 15 s)"));
-  btnText(U.startBtn, TX("Trennen = Neustart", "Disconnect = restart"));
+  lv_label_set_text(U.state, TR("Verbinde \xE2\x80\xA6 (bis 15 s)", "Connecting \xE2\x80\xA6 (up to 15 s)"));
+  btnText(U.startBtn, TR("Trennen = Neustart", "Disconnect = restart"));
   oneShot = lv_timer_create(updGo, 300, nullptr);   // erst zeichnen, dann verbinden
 }
 void updCancelOrStart(lv_event_t* e) {
@@ -1193,16 +1193,16 @@ void updPwDone(const char* t) {
   else Buzzer::beep(300, 1);
   showUpdate();
 }
-void updPwEvt(lv_event_t*) { if (!U.started) openText(TX("Update-Passwort (mind. 8 Zeichen)", "Update password (min. 8 characters)"), gSet.otaPass, false, 32, updPwDone); }
+void updPwEvt(lv_event_t*) { if (!U.started) openText(TR("Update-Passwort (mind. 8 Zeichen)", "Update password (min. 8 characters)"), gSet.otaPass, false, 32, updPwDone); }
 
 void showUpdate() {
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("PC-Verbindung", "PC connection"), updBack);
+  lv_obj_t* body = pageWithBody(scr, TR("PC-Verbindung", "PC connection"), updBack);
   U.started = Ota::active();
   char b[96];
-  snprintf(b, sizeof b, TX("Version %s%sWLAN: %s", "Version %s%sWi-Fi: %s"), FW_VERSION, MID, gSet.wifiSsid[0] ? gSet.wifiSsid : "Hotspot");
+  snprintf(b, sizeof b, TR("Version %s%sWLAN: %s", "Version %s%sWi-Fi: %s"), FW_VERSION, MID, gSet.wifiSsid[0] ? gSet.wifiSsid : "Hotspot");
   label(body, b, &font_ui_16, C_DIM);
-  U.state = label(body, TX("WLAN ist aus. \xC2\xBBMit PC verbinden\xC2\xAB schlie\xC3\x9Ft den Hahn\nf\xC3\xBCr Update, Chargenprotokoll und Uhrzeit.", "Wi-Fi is off. \"Connect to PC\" closes the valve\nfor update, batch record and clock."), &font_ui_20);
+  U.state = label(body, TR("WLAN ist aus. \xC2\xBBMit PC verbinden\xC2\xAB schlie\xC3\x9Ft den Hahn\nf\xC3\xBCr Update, Chargenprotokoll und Uhrzeit.", "Wi-Fi is off. \"Connect to PC\" closes the valve\nfor update, batch record and clock."), &font_ui_20);
   U.net = label(body, "", &font_ui_16, C_HONEY);
   U.bar = lv_bar_create(body);
   lv_obj_set_size(U.bar, lv_pct(100), 14);
@@ -1210,17 +1210,17 @@ void showUpdate() {
   lv_obj_set_style_bg_color(U.bar, C_PANEL2, LV_PART_MAIN);
   lv_obj_set_style_bg_color(U.bar, C_HONEY, LV_PART_INDICATOR);
   U.err = label(body, "", &font_ui_16, C_ERR);
-  U.startBtn = button(body, U.started ? TX("Trennen = Neustart", "Disconnect = restart") : TX("Mit PC verbinden", "Connect to PC"), lv_pct(100), 50, updCancelOrStart, nullptr, true);
+  U.startBtn = button(body, U.started ? TR("Trennen = Neustart", "Disconnect = restart") : TR("Mit PC verbinden", "Connect to PC"), lv_pct(100), 50, updCancelOrStart, nullptr, true);
   lv_obj_t* r = lv_obj_create(body);
   lv_obj_set_size(r, lv_pct(100), 50);
   lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
   lv_obj_set_style_border_width(r, 0, 0);
   lv_obj_set_style_pad_all(r, 0, 0);
-  lv_obj_t* w = button(r, TX("WLAN einrichten", "Set up Wi-Fi"), 222, 46, updWifiEvt);
+  lv_obj_t* w = button(r, TR("WLAN einrichten", "Set up Wi-Fi"), 222, 46, updWifiEvt);
   lv_obj_align(w, LV_ALIGN_LEFT_MID, 0, 0);
-  lv_obj_t* p = button(r, TX("Passwort \xC3\xA4ndern", "Change password"), 222, 46, updPwEvt);
+  lv_obj_t* p = button(r, TR("Passwort \xC3\xA4ndern", "Change password"), 222, 46, updPwEvt);
   lv_obj_align(p, LV_ALIGN_RIGHT_MID, 0, 0);
-  snprintf(b, sizeof b, TX("Update-Passwort: %s", "Update password: %s"), gSet.otaPass);
+  snprintf(b, sizeof b, TR("Update-Passwort: %s", "Update password: %s"), gSet.otaPass);
   label(body, b, &font_ui_16, C_DIM);
   show(scr);
   updTick(nullptr);
@@ -1239,7 +1239,7 @@ void wifiPickEvt(lv_event_t* e) {
   lv_obj_t* b = lv_event_get_target(e);
   strncpy(wifiPick, lv_list_get_btn_text(lv_obj_get_parent(b), b), sizeof wifiPick - 1);
   wifiPick[sizeof wifiPick - 1] = 0;
-  char t[64]; snprintf(t, sizeof t, TX("Passwort f\xC3\xBCr \"%s\"", "Password for \"%s\""), wifiPick);
+  char t[64]; snprintf(t, sizeof t, TR("Passwort f\xC3\xBCr \"%s\"", "Password for \"%s\""), wifiPick);
   openText(t, "", true, 64, wifiPwDone);
 }
 void wifiHotspotEvt(lv_event_t*) { gSet.wifiSsid[0] = 0; gSet.wifiPass[0] = 0; saveSettings(); showUpdate(); }
@@ -1249,7 +1249,7 @@ void wifiScan(lv_timer_t* t) {
   lv_timer_del(t); oneShot = nullptr;
   lv_obj_clean(list);
   int n = Ota::scan();
-  if (n <= 0) lv_list_add_text(list, TX("Keine Netze gefunden", "No networks found"));
+  if (n <= 0) lv_list_add_text(list, TR("Keine Netze gefunden", "No networks found"));
   for (int i = 0; i < n && i < 20; i++) {
     String s = Ota::scanSsid(i);
     if (!s.length()) continue;
@@ -1260,12 +1260,12 @@ void wifiScan(lv_timer_t* t) {
 }
 void showWifi() {
   lv_obj_t* scr = newScreen();
-  lv_obj_t* body = pageWithBody(scr, TX("WLAN einrichten", "Set up Wi-Fi"), wifiBack);
-  button(body, TX("Kein WLAN \xE2\x80\x93 eigenen Hotspot nutzen", "No Wi-Fi \xE2\x80\x93 use own hotspot"), lv_pct(100), 44, wifiHotspotEvt);
+  lv_obj_t* body = pageWithBody(scr, TR("WLAN einrichten", "Set up Wi-Fi"), wifiBack);
+  button(body, TR("Kein WLAN \xE2\x80\x93 eigenen Hotspot nutzen", "No Wi-Fi \xE2\x80\x93 use own hotspot"), lv_pct(100), 44, wifiHotspotEvt);
   lv_obj_t* list = lv_list_create(body);
   lv_obj_set_size(list, lv_pct(100), 170);
   lv_obj_set_style_bg_color(list, C_PANEL, 0);
-  lv_list_add_text(list, TX("Suche Netze \xE2\x80\xA6", "Searching networks \xE2\x80\xA6"));
+  lv_list_add_text(list, TR("Suche Netze \xE2\x80\xA6", "Searching networks \xE2\x80\xA6"));
   show(scr);
   oneShot = lv_timer_create(wifiScan, 200, list);
 }
@@ -1281,10 +1281,10 @@ void infoTick(lv_timer_t*) {
   fmtNum(g, sizeof g, s.gross, 2); fmtNum(f, sizeof f, gSet.scaleFactor, 2);
   fmtNum(inf, sizeof inf, selSort().inflight_g, 1);
   snprintf(b, sizeof b,
-    TX("Firmware: %s\nNetz: %s V (%s)\nPuffer: %s V (%s)\nWaage: %s g, Faktor %s (%s)\n"
+    TR("Firmware: %s\nNetz: %s V (%s)\nPuffer: %s V (%s)\nWaage: %s g, Faktor %s (%s)\n"
     "Hahn: %d %%\nNachlauf gelernt: %s g\nFreier Speicher: %u kB", "Firmware: %s\nMains: %s V (%s)\nBuffer: %s V (%s)\nScale: %s g, factor %s (%s)\nValve: %d %%\nLearned after-run: %s g\nFree memory: %u kB"),
-    FW_VERSION, v1, s.mainOk ? "ok" : TX("AUSFALL", "FAILURE"), v2, s.bufferReady ? TX("bereit", "ready") : TX("l\xC3\xA4" "dt", "charging"),
-    g, f, s.scaleOk ? "ok" : TX("Fehler", "error"), (int)s.valvePct, inf, (unsigned)(ESP.getFreeHeap() / 1024));
+    FW_VERSION, v1, s.mainOk ? "ok" : TR("AUSFALL", "FAILURE"), v2, s.bufferReady ? TR("bereit", "ready") : TR("l\xC3\xA4" "dt", "charging"),
+    g, f, s.scaleOk ? "ok" : TR("Fehler", "error"), (int)s.valvePct, inf, (unsigned)(ESP.getFreeHeap() / 1024));
   lv_label_set_text(infoLbl, b);
 }
 void showInfo() {

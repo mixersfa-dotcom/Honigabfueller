@@ -10,15 +10,15 @@ static inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (
 
 const char* stateText(State s) {
   switch (s) {
-    case State::Idle:       return TX("Glas aufstellen", "Place jar");
-    case State::GlassCheck: return TX("Glas pr\xC3\xBC" "fen!", "Check jar!");
-    case State::Ready:      return TX("Bereit", "Ready");
-    case State::Filling:    return TX("F\xC3\xBCllt\xE2\x80\xA6", "Filling\xE2\x80\xA6");
+    case State::Idle:       return TR("Glas aufstellen", "Place jar");
+    case State::GlassCheck: return TR("Glas pr\xC3\xBC" "fen!", "Check jar!");
+    case State::Ready:      return TR("Bereit", "Ready");
+    case State::Filling:    return TR("F\xC3\xBCllt\xE2\x80\xA6", "Filling\xE2\x80\xA6");
     case State::Paused:     return "Pause";
-    case State::Settling:   return TX("Beruhigen\xE2\x80\xA6", "Settling\xE2\x80\xA6");
-    case State::Topup:      return TX("Nachf\xC3\xBCllen\xE2\x80\xA6", "Topping up\xE2\x80\xA6");
-    case State::Done:       return TX("Fertig \xE2\x80\x93 Glas abnehmen", "Done \xE2\x80\x93 remove jar");
-    case State::Error:      return TX("Fehler", "Error");
+    case State::Settling:   return TR("Beruhigen\xE2\x80\xA6", "Settling\xE2\x80\xA6");
+    case State::Topup:      return TR("Nachf\xC3\xBCllen\xE2\x80\xA6", "Topping up\xE2\x80\xA6");
+    case State::Done:       return TR("Fertig \xE2\x80\x93 Glas abnehmen", "Done \xE2\x80\x93 remove jar");
+    case State::Error:      return TR("Fehler", "Error");
   }
   return "";
 }
@@ -26,12 +26,12 @@ const char* stateText(State s) {
 const char* errText(Err e) {
   switch (e) {
     case Err::None:         return "";
-    case Err::Overfill:     return TX("\xC3\x9C" "berf\xC3\xBCllung erkannt", "Overfill detected");
-    case Err::Timeout:      return TX("F\xC3\xBCllzeit \xC3\xBC" "berschritten", "Fill time exceeded");
-    case Err::GlassRemoved: return TX("Glas w\xC3\xA4hrend des F\xC3\xBCllens entfernt", "Jar removed during filling");
-    case Err::Scale:        return TX("Waage antwortet nicht", "Scale not responding");
-    case Err::Power:        return TX("Netzausfall \xE2\x80\x93 Hahn geschlossen", "Power failure \xE2\x80\x93 valve closed");
-    case Err::Underfill:    return TX("Unterf\xC3\xBCllt \xE2\x80\x93 Glas pr\xC3\xBC" "fen", "Underfilled \xE2\x80\x93 check jar");
+    case Err::Overfill:     return TR("\xC3\x9C" "berf\xC3\xBCllung erkannt", "Overfill detected");
+    case Err::Timeout:      return TR("F\xC3\xBCllzeit \xC3\xBC" "berschritten", "Fill time exceeded");
+    case Err::GlassRemoved: return TR("Glas w\xC3\xA4hrend des F\xC3\xBCllens entfernt", "Jar removed during filling");
+    case Err::Scale:        return TR("Waage antwortet nicht", "Scale not responding");
+    case Err::Power:        return TR("Netzausfall \xE2\x80\x93 Hahn geschlossen", "Power failure \xE2\x80\x93 valve closed");
+    case Err::Underfill:    return TR("Unterf\xC3\xBCllt \xE2\x80\x93 Glas pr\xC3\xBC" "fen", "Underfilled \xE2\x80\x93 check jar");
   }
   return "";
 }
