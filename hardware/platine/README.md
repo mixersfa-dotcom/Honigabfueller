@@ -1,3 +1,5 @@
+**Deutsch** | [English](README.en.md)
+
 # Steuerplatine HONIGWERK – Rev F
 
 > **Stand Rev F (Hardware-Freeze, 24.12.2026): geroutet, DRC ohne Fehler (2 harmlose Wärmefallen-Warnungen), zweimal extern geprüft – bestellbereit.**

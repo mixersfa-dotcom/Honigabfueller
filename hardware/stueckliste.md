@@ -1,3 +1,5 @@
+**Deutsch** | [English](stueckliste.en.md)
+
 # Stückliste Honigabfüller
 
 > **Neu: Steuerplatine.** Die Elektronik sitzt jetzt auf einer eigenen Platine (`hardware/platine/`). Damit entfallen die Module XL4016, MP1584, AMS1117-Modul, NAU7802-Breakout, DS3231-Modul, 74AHCT125 (DIP) und das Lochraster – deren Funktion ist direkt auf der Platine. Die Platinen-Stückliste steht in `hardware/platine/fertigung/stueckliste_platine.csv`. Mechanik, Display, Servo, Wägezelle, Taster, Netzteil und Supercaps bleiben wie unten.

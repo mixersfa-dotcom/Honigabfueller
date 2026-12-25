@@ -1,3 +1,5 @@
+**Deutsch** | [English](README.en.md)
+
 # Hardware
 
 | Datei | Inhalt |

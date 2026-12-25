@@ -1,3 +1,5 @@
+**Deutsch** | [English](stueckliste_platine.en.md)
+
 # Stückliste Steuerplatine Rev F
 
 121 Bauteile, 76 Positionen. Aus `design.py` erzeugt (`python3 bom.py`).

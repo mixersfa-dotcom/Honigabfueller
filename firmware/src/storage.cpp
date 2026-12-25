@@ -1,5 +1,6 @@
 #include "storage.h"
 #include <Preferences.h>
+#include "tr.h"
 #include <string.h>
 
 Settings    gSet;
@@ -77,6 +78,7 @@ void resetGlassDefaults() {
 
 void storageInit() {
   prefs.begin("honig", false);
+  gLang = prefs.getUChar("lang", 0) ? 1 : 0;
   size_t n = prefs.getBytes("set", &gSet, sizeof(gSet));
   if (n != sizeof(gSet) || gSet.magic != SET_MAGIC) { resetSettingsDefaults(); saveSettings(); }
   n = prefs.getBytes("glass", &gGlass, sizeof(gGlass));
@@ -87,5 +89,6 @@ void storageInit() {
   if (!classActive(gSet.selClass) || !typeActive(gSet.selType)) { gSet.selClass = 0; gSet.selType = 0; }
 }
 
+void langSave()     { prefs.putUChar("lang", gLang); }
 void saveSettings() { prefs.putBytes("set", &gSet, sizeof(gSet)); }
 void saveGlass()    { prefs.putBytes("glass", &gGlass, sizeof(gGlass)); }
