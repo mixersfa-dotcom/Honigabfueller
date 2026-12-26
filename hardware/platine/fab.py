@@ -1,3 +1,4 @@
+import sys
 """Fertigungsdaten für JLCPCB: Gerber + Bohrdaten (ZIP), Stückliste (BOM) und Bestückungsplan (CPL),
 Vorschaubilder, DRC-Zusammenfassung."""
 import csv, os, re, subprocess, zipfile, collections, pcbnew
@@ -22,6 +23,9 @@ with zipfile.ZipFile(os.path.join(OUT, "honigabfueller_gerber.zip"), "w", zipfil
 
 # Stücklisten (BOM, Einzel- und Sammelliste)
 import bom; bom.write()
+# Bestückungsansicht oben/unten (DE und EN)
+for _en in ('0', '1'):
+    subprocess.run([sys.executable, os.path.join(HERE, 'bestueckung.py')], check=True, env={**os.environ, 'LANG_EN': _en})
 smd = [p for p in D.P if not p["tht"] and not p["ref"].startswith("H")]
 
 # Bestückungsplan (CPL)

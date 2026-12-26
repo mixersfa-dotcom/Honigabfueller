@@ -30,6 +30,7 @@ Der ESP32-DevKitC (AZDelivery Dev Kit C, CP2102) steckt in zwei Buchsenleisten 1
 | `fertigung/reichelt_bestellung.csv` | Bestellliste reichelt (Artikel-Nr., Menge mit Reserve) |
 | `fertigung/bom_jlcpcb.csv`, `cpl_jlcpcb.csv` | Stückliste und Bestückungsplan für JLCPCB-SMD-Bestückung (nur Oberseite) |
 | `fertigung/stueckliste_platine.md` | **Sammelliste** Rev F: Bauteilnummern (R1, C1, D1 …), Menge, Wert, Bauform |
+| `fertigung/bestueckung.pdf`, `bestueckung_oben.png`, `bestueckung_unten.png` | **Bestückungsansicht** oben und unten (Referenzen auf den Bauteilen, Polarität, Pin 1), erzeugt von `bestueckung.py` |
 | `fertigung/stueckliste_platine.csv` | jedes Bauteil einzeln (R1, R2 …) inkl. der THT-Teile, die du selbst lötest – für Excel |
 | `schaltplan_platine.pdf` | Schaltplan |
 | `silk.py` | Bestückungsdruck automatisch setzen und prüfen (wird von `make_pcb.py` aufgerufen) |
