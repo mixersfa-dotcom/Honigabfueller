@@ -69,6 +69,7 @@ def polys(item, layer):
 
 def stroke_item(cr, item, rgb, alpha=1.0):
     """Zeichnet Linien, Rechtecke, Kreise, Bögen und Texte des Bestückungsdrucks (mm)."""
+    cr.new_path()                       # sonst verbindet cairo mit dem letzten Punkt (Strich quer übers Bild)
     cr.set_source_rgba(*rgb, alpha)
     if item.GetClass() in ("PCB_TEXT", "FP_TEXT"):
         if not item.IsVisible():

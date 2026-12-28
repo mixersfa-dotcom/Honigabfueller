@@ -66,3 +66,41 @@ with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'fertigung','r
     for r in out:
         if r[3]: w.writerow([r[3],r[7],r[0],r[2],str(r[5]).replace('.',',')])
 tot=sum(r[8] for r in out if r[8]); print("Positionen bei reichelt:",sum(1 for r in out if r[3]),"fehlend:",sum(1 for r in out if not r[3]),"Summe ca.",round(tot,2))
+
+# ---------------------------------------------------------------- PDF ------
+# Dieselbe Liste als PDF zum Ausdrucken bzw. Abhaken beim Bestellen (A4 quer)
+from reportlab.lib.pagesizes import A4, landscape
+from reportlab.lib import colors
+from reportlab.lib.units import mm
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+pdfmetrics.registerFont(TTFont("DV", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
+pdfmetrics.registerFont(TTFont("DVB", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"))
+st = ParagraphStyle("z", fontName="DV", fontSize=7.5, leading=9)
+sth = ParagraphStyle("h", fontName="DVB", fontSize=7.5, leading=9, textColor=colors.white)
+def eur(x): return ("%.2f €" % x).replace(".", ",")
+pdf_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fertigung", "reichelt_bestellung.pdf")
+doc = SimpleDocTemplate(pdf_path, pagesize=landscape(A4), leftMargin=12*mm, rightMargin=12*mm, topMargin=12*mm, bottomMargin=12*mm,
+                        title="reichelt-Bestellliste HONIGWERK Steuerplatine Rev F", author="HONIGWERK")
+head = ["✓", "Artikel-Nr.", "Menge", "Bauteile", "Wert", "Preis/Stk", "Summe", "Hinweis"]
+data = [[Paragraph(h, sth) for h in head]]
+for r in out:
+    if not r[3]: continue
+    data.append(["☐", Paragraph(r[3], st), str(r[7]), Paragraph(r[0], st), Paragraph(r[2], st), eur(r[5]), eur(r[8]), Paragraph(r[6] or "", st)])
+data.append(["", Paragraph("<b>Summe ca.</b>", st), "", "", "", "", eur(tot), Paragraph("inkl. MwSt., ohne Versand", st)])
+t = Table(data, colWidths=[7*mm, 34*mm, 15*mm, 60*mm, 48*mm, 18*mm, 18*mm, 73*mm], repeatRows=1)
+t.setStyle(TableStyle([
+    ("FONT", (0, 0), (-1, -1), "DV", 7.5), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#8a5a00")),
+    ("ROWBACKGROUNDS", (0, 1), (-1, -2), [colors.white, colors.HexColor("#fbf3e2")]),
+    ("GRID", (0, 0), (-1, -1), 0.25, colors.HexColor("#c8b48a")), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+    ("ALIGN", (2, 1), (2, -1), "CENTER"), ("ALIGN", (5, 1), (6, -1), "RIGHT"), ("FONTSIZE", (0, 1), (0, -1), 10),
+    ("FONT", (6, -1), (6, -1), "DVB", 8)]))
+nicht = [r for r in out if not r[3]]
+story = [Paragraph("reichelt-Bestellliste – HONIGWERK Steuerplatine Rev F", ParagraphStyle("t", fontName="DVB", fontSize=13, leading=16)),
+         Paragraph("SMD-Bauteile, Artikelnummern und Preise von reichelt.de (Stand 28.12.2026). Menge mit Reserve für Kleinteile. "
+                   "Widerstände und Kondensatoren in 0805, außer R2 (0603).", st), Spacer(1, 4*mm), t, Spacer(1, 5*mm),
+         Paragraph("<b>Nicht bei reichelt</b> (LCSC oder Mouser): " + "; ".join(f"{r[0]} {r[2]}" for r in nicht), st)]
+doc.build(story)
+print("PDF:", pdf_path)

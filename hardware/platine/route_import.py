@@ -115,14 +115,99 @@ def repair_gnd(board):
                 if done: break
     return fixed
 
+def dedupe(board):
+    """Doppelte Bahnen entfernen (POWER_CHAINS kommen aus Freerouting ein zweites Mal zurück)."""
+    seen, dup = set(), []
+    for t in board.GetTracks():
+        if t.Type() != pcbnew.PCB_TRACE_T: continue
+        a = (round(t.GetStart().x / 1000), round(t.GetStart().y / 1000))   # auf 1 µm
+        b = (round(t.GetEnd().x / 1000), round(t.GetEnd().y / 1000))
+        if a == b: dup.append(t); continue                                   # Bahn ohne Länge
+        k = (min(a, b), max(a, b), t.GetLayer(), t.GetWidth(), t.GetNetname())
+        if k in seen: dup.append(t)
+        else: seen.add(k)
+    for t in dup: board.Remove(t)
+    return len(dup)
+
+def power_vias(board, net="+SERVO", extra=3, dist=1.4, w=1.2):
+    """Zusätzliche Vias neben jedem Lagenwechsel einer Leistungsbahn (externe Prüfung W1),
+    je mit kurzen Bahnen auf beiden Lagen an das vorhandene Via angebunden."""
+    import math, route_prep as RP
+    MMf = pcbnew.FromMM
+    ni = board.FindNet(net)
+    def seg_ok(a, b):
+        seg = pcbnew.SHAPE_SEGMENT(a, b, MMf(w))
+        for t in board.GetTracks():
+            if t.GetNetname() == net: continue
+            if t.GetEffectiveShape().Collide(seg, MMf(0.25)): return False
+        for fp in board.GetFootprints():
+            for p in fp.Pads():
+                if p.GetNetname() == net: continue
+                for lay in (pcbnew.F_Cu, pcbnew.B_Cu):
+                    if p.IsOnLayer(lay) and p.GetEffectiveShape(lay).Collide(seg, MMf(0.25)): return False
+        return True
+    added = 0
+    for v in [t for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == net]:
+        c, n = v.GetPosition(), 0
+        for k in range(16):
+            if n >= extra: break
+            ang = 2 * math.pi * k / 16
+            pos = pcbnew.VECTOR2I(int(c.x + MMf(dist) * math.cos(ang)), int(c.y + MMf(dist) * math.sin(ang)))
+            if RP.free(board, pos, 0.45, ni) and seg_ok(c, pos):
+                for lay in (pcbnew.F_Cu, pcbnew.B_Cu):
+                    RP.track(board, ni, c, pos, w, lay)
+                RP.via(board, ni, pos, 0.9, 0.5); n += 1
+        added += n
+    return added
+
+def fragment_vias(board, min_area_mm2=4.0, step=0.5):
+    """Jede größere Massefläche-Insel ohne Via/THT-Pad bekommt ein Via (sonst evtl. abgetrennt)."""
+    import route_prep as RP
+    MMf = pcbnew.FromMM
+    gnd = board.FindNet("GND"); added = 0
+    for z in board.Zones():
+        if z.GetNetname() != "GND": continue
+        for lay in (pcbnew.F_Cu, pcbnew.B_Cu):
+            if not z.IsOnLayer(lay): continue
+            fpl = z.GetFilledPolysList(lay)
+            for i in range(fpl.OutlineCount()):
+                o = fpl.Outline(i)
+                if abs(o.Area()) < MMf(1) * MMf(1) * min_area_mm2: continue
+                ps = pcbnew.SHAPE_POLY_SET(); ps.AddOutline(o)
+                anchors = [t.GetPosition() for t in board.GetTracks() if t.Type() == pcbnew.PCB_VIA_T and t.GetNetname() == "GND"]
+                anchors += [p.GetPosition() for f in board.GetFootprints() for p in f.Pads()
+                            if p.GetNetname() == "GND" and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH]
+                if any(ps.Contains(a) for a in anchors): continue
+                bb = o.BBox(); done = False
+                y = bb.GetY() + MMf(0.6)
+                while y < bb.GetBottom() and not done:
+                    x = bb.GetX() + MMf(0.6)
+                    while x < bb.GetRight() and not done:
+                        pos = pcbnew.VECTOR2I(int(x), int(y))
+                        # Via muss ganz in der Insel liegen (0,6 mm Rand) und frei sein
+                        if ps.Contains(pos) and RP.free(board, pos, 0.4, gnd):
+                            ring = all(ps.Contains(pcbnew.VECTOR2I(int(x + dx), int(y + dy)))
+                                       for dx, dy in ((MMf(.5), 0), (-MMf(.5), 0), (0, MMf(.5)), (0, -MMf(.5))))
+                            if ring:
+                                RP.via(board, gnd, pos); added += 1; done = True
+                        x += MMf(step)
+                    y += MMf(step)
+    return added
+
 if __name__ == "__main__":
     pcb, ses = sys.argv[1], sys.argv[2]
     board = pcbnew.LoadBoard(pcb)
     print("importiert (Netze, Bahnen, Vias):", import_ses(board, ses))
+    print("doppelte Bahnen entfernt:", dedupe(board))
+    print("zusätzliche Vias +SERVO:", power_vias(board))
     fill(board)
     print("Stitching-Vias:", stitch(board))
     fill(board)
     print("Masse nachverbunden:", repair_gnd(board))
+    print("doppelte Bahnen (2. Durchgang):", dedupe(board))
+    fill(board)
+    print("Vias für Masse-Inseln:", fragment_vias(board))
+    fill(board)
     fill(board)
     board.Save(pcb)
     pcbnew.WriteDRCReport(board, pcb.replace(".kicad_pcb", "_drc.txt"), pcbnew.EDA_UNITS_MILLIMETRES, True)

@@ -2,7 +2,7 @@
 
 # Steuerplatine HONIGWERK – Rev F
 
-> **Stand Rev F (Hardware-Freeze, 24.12.2026): geroutet, DRC ohne Fehler (1 harmlose Wärmefallen-Warnung), zweimal extern geprüft; am 28.12. auf 0805 umgestellt und neu geroutet – bestellbereit.**
+> **Stand Rev F (Hardware-Freeze, 24.12.2026): geroutet, DRC ohne Fehler (3 harmlose Wärmefallen-Warnungen). Am 28.12. auf 0805 umgestellt, neu geroutet und ein drittes Mal extern geprüft (bestellbereit, Empfehlungen umgesetzt).**
 > Bestückung **von Hand** mit Teilen von reichelt (Liste `fertigung/reichelt_bestellung.csv`); U3 AP63205, U5 NAU7802,
 > L2, BT1 Keystone 3034 und J8 JST-SH gibt es dort nicht → LCSC oder Mouser. `kicad10/` ist der alte Stand **Rev E**.
 
@@ -28,6 +28,8 @@ Der ESP32-DevKitC (AZDelivery Dev Kit C, CP2102) steckt in zwei Buchsenleisten 1
 | `honigabfueller.kicad_pcb` / `.kicad_sch` / `.kicad_pro` | **Rev F, fertig geroutet** (KiCad 7, öffnet in KiCad 10) |
 | `kicad10/` | alter Stand Rev E (nur noch zum Vergleich) |
 | `fertigung/honigabfueller_gerber.zip` | Gerber + Bohrdaten Rev F für JLCPCB (nur Leiterplatte) |
+| `fertigung/reichelt_bestellung.pdf` | reichelt-Bestellliste zum Ausdrucken und Abhaken (erzeugt von `reichelt.py`) |
+| `fertigung/render_3d_iso.png`, `render_3d_oben.png`, `render_3d_unten.png` | 3D-Ansicht der bestückten Platine (`render3d.py`, vereinfachte Bauteilkörper aus den Footprint-Maßen) |
 | `fertigung/reichelt_bestellung.csv` | Bestellliste reichelt (Artikel-Nr., Menge mit Reserve) |
 | `fertigung/bom_jlcpcb.csv`, `cpl_jlcpcb.csv` | Stückliste und Bestückungsplan für JLCPCB-SMD-Bestückung (nur Oberseite) |
 | `fertigung/stueckliste_platine.md` | **Sammelliste** Rev F: Bauteilnummern (R1, C1, D1 …), Menge, Wert, Bauform |
@@ -46,6 +48,7 @@ Der ESP32-DevKitC (AZDelivery Dev Kit C, CP2102) steckt in zwei Buchsenleisten 1
   D2-Marke, I²C-Pull-ups 2,2 k, C32 an den DS3231).
 - **Beim Bestücken:** R6 (2,2 Ω / 5 W) mit 5–10 mm Abstand zur Platine einlöten (wird beim Laden der Supercaps warm).
   Das PowerPAD von U1 (TPS54560) braucht Heißluft oder eine Heizplatte.
+- **Dritte externe Prüfung (28.12.2026, nach dem 0805-Umbau):** keine kritischen Befunde, kleinster Pad-Abstand zwischen verschiedenen Netzen 0,60 mm (gut von Hand lötbar). Umgesetzt: zusätzliche Vias im +SERVO-Pfad (Netzausfall-Strom der Supercaps, vorher nur 1 Via), Schaltknoten SW2 des AP63205 kurz auf F.Cu ohne Via (L2 gedreht, C18 versetzt), doppelte Bahnen entfernt, Sperrstreifen an allen Fräskanten auch für Vias (0,5 mm). Beim Löten: die 0805-Paare mit 0,6 mm Abstand (R16/R17, R22/R23, R5/C6 u. a.) sparsam verzinnen; Wärmepad von U1 vorher dünn verzinnen und von unten auf Lotperlen prüfen.
 
 ## Leiterplatte bei JLCPCB bestellen (Bestückung von Hand)
 1. Gerber-ZIP hochladen (2 Lagen, 1,6 mm, HASL bleifrei oder ENIG), **ohne** „PCB Assembly“.
