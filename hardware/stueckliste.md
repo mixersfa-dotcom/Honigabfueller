@@ -5,7 +5,7 @@
 > **Neu: Steuerplatine.** Die Elektronik sitzt jetzt auf einer eigenen Platine (`hardware/platine/`). Damit entfallen die Module XL4016, MP1584, AMS1117-Modul, NAU7802-Breakout, DS3231-Modul, 74AHCT125 (DIP) und das Lochraster – deren Funktion ist direkt auf der Platine. Die Platinen-Stückliste steht in `hardware/platine/fertigung/stueckliste_platine.csv`. Mechanik, Display, Servo, Wägezelle, Taster, Netzteil und Supercaps bleiben wie unten.
 
 
-Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Original). Auch als `stueckliste.csv` (Excel, Semikolon).
+Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Original). Auch als `stueckliste.csv` (Excel, Semikolon) und als PDF `stueckliste.pdf`. Bestellliste mit Steckverbindern und Display: `platine/fertigung/reichelt_bestellung.pdf`.
 
 
 ## Steuerung
@@ -53,8 +53,8 @@ Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Or
 | Pos | Bauteil | Typ / Wert | Menge | Hinweis |
 |---|---|---|---|---|
 | 20 | Netzteil | 12 V / 5 A (60 W), Hohlstecker 5,5/2,1 | 1 |  |
-| 21 | DC-Buchse | Hohlbuchse 5,5/2,1 Einbau | 1 |  |
-| 22 | Sicherung | 5×20 mm 3,15 A träge + Halter | 1 |  |
+| 21 | DC-Buchse | Hohlbuchse 5,5/2,1 Einbau mit Zentralmutter (reichelt HEBL 21) | 1 | Rückseite, Bohrung mit der Buchse abgleichen |
+| 22 | Sicherung | 5×20 mm 3,15 A träge (TR 3,15A) + 2 Platinenclips (PL 120000) | 1 | F1 auf der Platine, 1 Ersatzsicherung |
 | 23 | Hauptschalter | Flacher Wippschalter KCD1 (21 × 15 mm, Ausschnitt 19,2 × 12,9 mm), für 12 V DC ≥ 5 A | 1 | Rückseite Steuerbox; Ausschalten = Hahn schließt über Puffer |
 | 24 | Verpolschutz | IRF4905 + 10 kΩ + Zener 12 V | 1 | Drain → Buchse, Source → Last |
 | 25 | Eingangselko | 1000 µF / 25 V | 1 |  |
@@ -87,7 +87,10 @@ Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Or
 | 42 | Widerstände | 1 kΩ | 2 | Fußtaster, Summer |
 | 43 | Widerstände (Option) | 4,7 kΩ | 2 | I²C-Pull-ups nur bei Bedarf |
 | 44 | Platine | Lochraster oder eigene Platine | 1 | nach Test lackieren |
-| 45 | Steckverbinder | JST-XH / Dupont-Sortiment | 1 |  |
+| 45 | Platinen-Steckverbinder | Schraubklemmen RM 5,08: 1× 2-pol (J1), 2× 3-pol (J2, J10); JST-XH stehend: 2× 5-pol (J3, J5), 2× 3-pol (J6, J9), 1× 2-pol (J7) | 1 | Artikelnummern in der reichelt-Liste |
+| 45a | Gegenstecker | JST-XH-Buchsengehäuse 2× 5-pol, 2× 3-pol, 1× 2-pol + 25 Crimpkontakte | 1 | Crimpzange für JST-XH nötig |
+| 45b | ESP32-Sockel und Display-Anschluss | 2× Buchsenleiste 1×20 (8,5 mm hoch, auf 19 kürzen), Stiftleiste 1×40 (13 Pole für J4) | 1 |  |
+| 45c | Display-Kabel | Steckbrückenkabel Buchse–Buchse, 40 Adern, 40 cm | 1 | 13 Adern Display, Rest Drehgeber/Taster |
 | 46 | Litze Servo | Silikonlitze 0,75 mm² | 1 | Signal mit GND verdrillen |
 
 ## Mechanik

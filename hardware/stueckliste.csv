@@ -24,8 +24,8 @@
 18;Antrieb;Serienwiderstand Servosignal;220 Ω;1;bestellen;
 19;Antrieb;Pufferelko Servo;2200 µF / 16 V Low-ESR;1;bestellen;direkt am Servostecker
 20;Stromversorgung;Netzteil;12 V / 5 A (60 W), Hohlstecker 5,5/2,1;1;bestellen;
-21;Stromversorgung;DC-Buchse;Hohlbuchse 5,5/2,1 Einbau;1;bestellen;
-22;Stromversorgung;Sicherung;5×20 mm 3,15 A träge + Halter;1;bestellen;
+21;Stromversorgung;DC-Buchse;Hohlbuchse 5,5/2,1 Einbau mit Zentralmutter (reichelt HEBL 21);1;bestellen;Rückseite, Bohrung mit der Buchse abgleichen
+22;Stromversorgung;Sicherung;5×20 mm 3,15 A träge (TR 3,15A) + 2 Platinenclips (PL 120000);1;bestellen;F1 auf der Platine, 1 Ersatz
 23;Stromversorgung;Hauptschalter;Flacher Wippschalter KCD1 (21 × 15 mm, Ausschnitt 19,2 × 12,9 mm), für 12 V DC ≥ 5 A;1;bestellen;"Rückseite Steuerbox; Ausschalten = Hahn schließt über Puffer"
 24;Stromversorgung;Verpolschutz;IRF4905 + 10 kΩ + Zener 12 V;1;bestellen;Drain → Buchse, Source → Last
 25;Stromversorgung;Eingangselko;1000 µF / 25 V;1;bestellen;
@@ -48,7 +48,10 @@
 42;Kleinteile;Widerstände;1 kΩ;2;bestellen;Fußtaster, Summer
 43;Kleinteile;Widerstände (Option);4,7 kΩ;2;optional;I²C-Pull-ups nur bei Bedarf
 44;Kleinteile;Platine;Lochraster oder eigene Platine;1;bestellen;nach Test lackieren
-45;Kleinteile;Steckverbinder;JST-XH / Dupont-Sortiment;1;bestellen;
+45;Kleinteile;Platinen-Steckverbinder;Schraubklemmen RM 5,08: 1× 2-pol, 2× 3-pol, JST-XH stehend: 2× 5-pol, 2× 3-pol, 1× 2-pol;1;bestellen;reichelt-Liste
+45a;Kleinteile;Gegenstecker;JST-XH-Buchsengehäuse 2× 5-pol, 2× 3-pol, 1× 2-pol + 25 Crimpkontakte;1;bestellen;Crimpzange JST-XH
+45b;Kleinteile;ESP32-Sockel und Display-Anschluss;2× Buchsenleiste 1×20 (8,5 mm), Stiftleiste 1×40;1;bestellen;
+45c;Kleinteile;Display-Kabel;Steckbrückenkabel Buchse–Buchse 40 Adern 40 cm;1;bestellen;
 46;Kleinteile;Litze Servo;Silikonlitze 0,75 mm²;1;bestellen;Signal mit GND verdrillen
 47;Mechanik;Gehäuse;PETG-Druck: Steuerbox 115 × 115 × 40 + Waagen-Unterteil 115 × 115 × 22;1;drucken;"flach wie Original; Steuerbox links, Waage rechts, Anschlüsse hinten"
 48;Mechanik;Servohalter;PETG-Druck mit Rohrschelle am Quetschhahn;1;drucken;Flanschmaß fehlt noch

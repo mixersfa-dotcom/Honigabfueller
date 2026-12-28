@@ -42,3 +42,18 @@ GRM2195C1H103J;10;C31;10 nF C0G 0805;0,06
 CL21B103KBANNNC;10;C33, C34, C35, C36;10 nF 0805;0,06
 CL31A226KAHNNNE;2;C39;22 µF/25 V 1206;0,39
 BOU SRP1265A-100;1;L1;10 µH SRP1265A;0,79
+AKL 101-02;1;J1;Schraubklemme 2-pol RM 5,08;0,26
+AKL 101-03;2;J2, J10;Schraubklemme 3-pol RM 5,08;0,39
+JST XH5P ST;2;J3, J5;JST XH 5-pol stehend;0,25
+JST XH3P ST;2;J6, J9;JST XH 3-pol stehend;0,21
+JST XH2P ST;1;J7;JST XH 2-pol stehend;0,17
+JST XH5P BU;2;Stecker J3, J5;XH-Buchsengehäuse 5-pol;0,07
+JST XH3P BU;2;Stecker J6, J9;XH-Buchsengehäuse 3-pol;0,09
+JST XH2P BU;1;Stecker J7;XH-Buchsengehäuse 2-pol;0,05
+JST XH1 CKS;25;Kontakte;XH-Crimpkontakte;0,04
+BL 1X20G8 2,54;2;U7;Buchsenleiste 1×19, 8,5 mm hoch;0,3
+SL 1X40G 2,54;1;J4;Stiftleiste 1×13;0,3
+DEBO KABELSET20;1;Kabel Display;Steckbrücken Buchse–Buchse;2,99
+PL 120000;2;F1;Sicherungsclip 5×20;0,08
+TR 3,15A;2;F1;Feinsicherung 5×20 3,15 A träge;0,41
+HEBL 21;1;DC-Buchse;Einbaubuchse 5,5/2,1, Zentralmutter;0,8

@@ -5,7 +5,7 @@
 > **New: control PCB.** The electronics now sit on a dedicated PCB (`hardware/platine/`). This removes the modules XL4016, MP1584, AMS1117 module, NAU7802 breakout, DS3231 module, 74AHCT125 (DIP) and the perfboard – their function is directly on the PCB. The PCB bill of materials is in `hardware/platine/fertigung/stueckliste_platine.csv` ([English summary](platine/fertigung/stueckliste_platine.en.md)). Mechanics, display, servo, load cell, buttons, power supply and supercaps stay as below.
 
 
-Status: Rev C (display Waveshare 3.5" Capacitive Touch LCD, housing flat like the original). Also available as `stueckliste.csv` (Excel, semicolon, German).
+Status: Rev C (display Waveshare 3.5" Capacitive Touch LCD, housing flat like the original). Also available as `stueckliste.csv` (Excel, semicolon, German) and as PDF `stueckliste_en.pdf`. Order list with connectors and display: `platine/fertigung/reichelt_bestellung.pdf`.
 
 
 ## Control
@@ -53,8 +53,8 @@ Status: Rev C (display Waveshare 3.5" Capacitive Touch LCD, housing flat like th
 | Item | Part | Type / value | Qty | Note |
 |---|---|---|---|---|
 | 20 | Power supply | 12 V / 5 A (60 W), barrel plug 5.5/2.1 | 1 |  |
-| 21 | DC socket | Barrel socket 5.5/2.1 panel mount | 1 |  |
-| 22 | Fuse | 5×20 mm 3.15 A slow-blow + holder | 1 |  |
+| 21 | DC socket | Barrel socket 5.5/2.1 panel mount with centre nut (reichelt HEBL 21) | 1 | rear, match the hole to the socket |
+| 22 | Fuse | 5×20 mm 3.15 A slow-blow (TR 3,15A) + 2 PCB clips (PL 120000) | 1 | F1 on the PCB, 1 spare fuse |
 | 23 | Main switch | Flat rocker switch KCD1 (21 × 15 mm, cut-out 19.2 × 12.9 mm), for 12 V DC ≥ 5 A | 1 | control box; switching off = valve closes via buffer |
 | 24 | Reverse polarity protection | IRF4905 + 10 kΩ + zener 12 V | 1 | drain → socket, source → load |
 | 25 | Input capacitor | 1000 µF / 25 V | 1 |  |
@@ -87,7 +87,10 @@ Status: Rev C (display Waveshare 3.5" Capacitive Touch LCD, housing flat like th
 | 42 | Resistors | 1 kΩ | 2 | foot switch, buzzer |
 | 43 | Resistors (option) | 4.7 kΩ | 2 | I²C pull-ups only if needed |
 | 44 | Board | Perfboard or custom PCB | 1 | conformal-coat after testing |
-| 45 | Connectors | JST-XH / Dupont assortment | 1 |  |
+| 45 | PCB connectors | Screw terminals 5.08 mm: 1× 2-pin (J1), 2× 3-pin (J2, J10); JST-XH vertical: 2× 5-pin (J3, J5), 2× 3-pin (J6, J9), 1× 2-pin (J7) | 1 | part numbers in the reichelt list |
+| 45a | Mating plugs | JST-XH housings 2× 5-pin, 2× 3-pin, 1× 2-pin + 25 crimp contacts | 1 | JST-XH crimp tool needed |
+| 45b | ESP32 socket and display header | 2× socket strip 1×20 (8.5 mm high, cut to 19), pin header 1×40 (13 pins for J4) | 1 |  |
+| 45c | Display cable | Jumper wires female–female, 40 wires, 40 cm | 1 | 13 wires display, rest encoder/buttons |
 | 46 | Servo wire | Silicone wire 0.75 mm² | 1 | twist signal with GND |
 
 ## Mechanics
