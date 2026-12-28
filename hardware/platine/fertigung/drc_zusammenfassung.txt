@@ -1,1 +1,4 @@
-starved_thermal: 2
+Nicht verbunden: 0
+Fehler/Warnungen Kupfer und Abstände: 1
+  starved_thermal: 1
+Nur Bestückungsdruck (kosmetisch): 

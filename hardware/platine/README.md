@@ -2,7 +2,7 @@
 
 # Steuerplatine HONIGWERK – Rev F
 
-> **Stand Rev F (Hardware-Freeze, 24.12.2026): geroutet, DRC ohne Fehler (2 harmlose Wärmefallen-Warnungen), zweimal extern geprüft – bestellbereit.**
+> **Stand Rev F (Hardware-Freeze, 24.12.2026): geroutet, DRC ohne Fehler (1 harmlose Wärmefallen-Warnung), zweimal extern geprüft; am 28.12. auf 0805 umgestellt und neu geroutet – bestellbereit.**
 > Bestückung **von Hand** mit Teilen von reichelt (Liste `fertigung/reichelt_bestellung.csv`); U3 AP63205, U5 NAU7802,
 > L2, BT1 Keystone 3034 und J8 JST-SH gibt es dort nicht → LCSC oder Mouser. `kicad10/` ist der alte Stand **Rev E**.
 
@@ -15,6 +15,7 @@
 | Messpunkte | TP1–TP8: 12V, 6V5, SRV, CAP, 5V, 3V3, LCD, GND | Lötaugen vorn an der Kante |
 | Diode ESP-5V | – | D8 war schon vorhanden (schützt die Platine). Hinweis im Bestückungsdruck: USB nur ohne 12 V |
 | Bauformen fürs Selbstlöten (reichelt) | U2/U8 74AHCT1G125GW SOT-353, D2 BZX84-B10 SOT-23, U6 DS3231SN SO-16 (Pins 5–12 an GND), D10/D13/D14 PESD3V3S2UT, D15 PESD5V2S2UT, L1 Bourns SRP1265A-100 (10 µH, eigener Footprint mit verlängerten Pads) | |
+| Widerstände und Kondensatoren 0805 (28.12.2026) | alle bisherigen 0603-Teile | Leichter von Hand zu löten. Ausnahmen: **R2 243 k bleibt 0603** (gibt es bei reichelt nicht in 0805); C2/C3/C8/C9 (1210) und C17/C20/C21/C39 (1206) bleiben groß, weil 0805 bei 12 V bzw. 5 V zu viel Kapazität verliert. Platine neu geroutet, DRC ohne Fehler |
 | ESD-Schutz | D14 an Qwiic SDA/SCL, D15 am Servo-2-Signal | I²C-Pull-ups R18/R19 deshalb 2,2 k |
 | Messpunkte | TP9–TP11: SDA, SCL, DQ; TP8 GND als Drahtöse für die Messklemme | |
 | Bestückungsdruck | `silk.py` | Pin-Namen an allen Steckern, Steckernamen, K-Marke an Dioden, + an Elkos, Punkt an Pin 1 der ICs, Schrift ≥ 0,9 mm / 0,15 mm Strich, nichts über Pads. Wo kein Platz ist, steht die Referenz nur im Bestückungsplan (F.Fab). Rückseite: HONIGWERK, Revision, Repo |

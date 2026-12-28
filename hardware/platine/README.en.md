@@ -2,7 +2,7 @@
 
 # HONIGWERK control PCB – Rev F
 
-> **Status Rev F (hardware freeze, 24 Dec 2026): routed, DRC without errors (2 harmless thermal-relief warnings), reviewed externally twice – ready to order.**
+> **Status Rev F (hardware freeze, 24 Dec 2026): routed, DRC without errors (1 harmless thermal-relief warning), reviewed externally twice; switched to 0805 and re-routed on 28 Dec – ready to order.**
 > Assembled **by hand** with parts from reichelt (list `fertigung/reichelt_bestellung.csv`); U3 AP63205, U5 NAU7802,
 > L2, BT1 Keystone 3034 and J8 JST-SH are not available there → LCSC or Mouser. `kicad10/` is the old **Rev E**.
 
@@ -15,6 +15,7 @@
 | Test points | TP1–TP8: 12V, 6V5, SRV, CAP, 5V, 3V3, LCD, GND | Pads at the front edge |
 | Diode ESP 5 V | – | D8 already existed (protects the board). Silkscreen note: USB only without 12 V |
 | Packages for hand soldering (reichelt) | U2/U8 74AHCT1G125GW SOT-353, D2 BZX84-B10 SOT-23, U6 DS3231SN SO-16 (pins 5–12 to GND), D10/D13/D14 PESD3V3S2UT, D15 PESD5V2S2UT, L1 Bourns SRP1265A-100 (10 µH, own footprint with extended pads) | |
+| Resistors and capacitors 0805 (28 Dec 2026) | all former 0603 parts | Easier to hand-solder. Exceptions: **R2 243 k stays 0603** (not available in 0805 at reichelt); C2/C3/C8/C9 (1210) and C17/C20/C21/C39 (1206) stay large because 0805 loses too much capacitance at 12 V / 5 V. Board re-routed, DRC without errors |
 | ESD protection | D14 on Qwiic SDA/SCL, D15 on the servo 2 signal | I²C pull-ups R18/R19 therefore 2.2 k |
 | Test points | TP9–TP11: SDA, SCL, DQ; TP8 GND as a wire loop for the probe clip | |
 | Silkscreen | `silk.py` | Pin names on all connectors, connector names, K mark on diodes, + on electrolytics, dot at pin 1 of ICs, text ≥ 0.9 mm / 0.15 mm stroke, nothing over pads. Where there is no room the reference is only in the assembly drawing (F.Fab). Back side: HONIGWERK, revision, repo |

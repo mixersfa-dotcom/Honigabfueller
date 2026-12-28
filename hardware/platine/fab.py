@@ -57,7 +57,12 @@ if os.path.exists(rep):
     cnt = collections.Counter(re.findall(r"^\[(\w+)\]", txt, re.M))
     errs = {k: v for k, v in cnt.items() if k not in ("silk_overlap", "silk_over_copper", "silk_edge_clearance",
                                                          "lib_footprint_issues", "lib_footprint_mismatch")}
+    unc = re.search(r"Found (\d+) unconnected", txt)
+    silk = {k: v for k, v in cnt.items() if k.startswith("silk")}
     open(os.path.join(OUT, "drc_zusammenfassung.txt"), "w").write(
-        "\n".join(f"{k}: {v}" for k, v in sorted(cnt.items())) + "\n")
+        f"Nicht verbunden: {unc.group(1) if unc else '?'}\n"
+        f"Fehler/Warnungen Kupfer und Abstände: {sum(errs.values())}\n"
+        + "".join(f"  {k}: {v}\n" for k, v in sorted(errs.items()))
+        + "Nur Bestückungsdruck (kosmetisch): " + ", ".join(f"{k} {v}" for k, v in sorted(silk.items())) + "\n")
     print("DRC:", dict(cnt))
 print("Fertigungsdaten in", OUT)
