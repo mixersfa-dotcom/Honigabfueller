@@ -2,6 +2,8 @@
 
 # Steuerplatine HONIGWERK – Rev F
 
+> 🔒 **Hardware eingefroren (29.12.2026):** Platinen Rev F sind bestellt. Platine, Schaltplan, Stückliste und Bestellliste werden nicht mehr geändert, ab jetzt nur noch Software (Firmware, Windows-App). Git-Tag `hw-rev-f`.
+
 > **Stand Rev F (Hardware-Freeze, 24.12.2026): geroutet, DRC ohne Fehler (3 harmlose Wärmefallen-Warnungen). Am 28.12. auf 0805 umgestellt, neu geroutet und ein drittes Mal extern geprüft (bestellbereit, Empfehlungen umgesetzt).**
 > Bestückung **von Hand** mit Teilen von reichelt (Liste `fertigung/reichelt_bestellung.csv`); U3 AP63205, U5 NAU7802,
 > L2, BT1 Keystone 3034 und J8 JST-SH gibt es dort nicht → LCSC oder Mouser. `kicad10/` ist der alte Stand **Rev E**.

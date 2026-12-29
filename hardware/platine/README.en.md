@@ -2,6 +2,8 @@
 
 # HONIGWERK control PCB – Rev F
 
+> 🔒 **Hardware frozen (29 Dec 2026):** Rev F boards have been ordered. PCB, schematic, BOM and order list are no longer changed; from now on only software (firmware, Windows app). Git tag `hw-rev-f`.
+
 > **Status Rev F (hardware freeze, 24 Dec 2026): routed, DRC without errors (3 harmless thermal-relief warnings). Switched to 0805 on 28 Dec, re-routed and reviewed externally a third time (ready to order, recommendations applied).**
 > Assembled **by hand** with parts from reichelt (list `fertigung/reichelt_bestellung.csv`); U3 AP63205, U5 NAU7802,
 > L2, BT1 Keystone 3034 and J8 JST-SH are not available there → LCSC or Mouser. `kicad10/` is the old **Rev E**.
