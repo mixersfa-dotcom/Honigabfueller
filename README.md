@@ -14,6 +14,7 @@ lernt den Nachlauf des Honigs. Bedienung über 3,5"-IPS-Touchdisplay, Drehgeber 
 |---|---|
 | `firmware/` | PlatformIO-Projekt für den ESP32 (LVGL-Oberfläche, Regelung, OTA) |
 | `firmware/sim/` | PC-Simulation der Füllregelung (läuft in der CI bei jedem Push) |
+| `doku/display/` | [Displayansichten](doku/display/README.md) aller Seiten, dunkel und hell |
 | `hardware/` | Schaltplan (PNG/SVG/HTML) und Stückliste (MD/CSV) |
 | `mechanik/` | Gehäuse-Entwurf: CadQuery-Modell, STEP, STL, Ansichten |
 | `windows-app/` | **HonigUpdater.exe** – Firmware-Update per WLAN aus den GitHub-Releases |

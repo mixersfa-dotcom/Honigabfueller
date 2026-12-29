@@ -6,6 +6,7 @@
 Settings    gSet;
 GlassMatrix gGlass;
 SortTable   gSorts;
+uint8_t     gTheme = 0;
 
 static const uint32_t SET_MAGIC   = 0x484F4E35;  // "HON1"
 static const uint32_t GLASS_MAGIC = 0x474C5332;  // "GLS1"
@@ -79,6 +80,7 @@ void resetGlassDefaults() {
 void storageInit() {
   prefs.begin("honig", false);
   gLang = prefs.getUChar("lang", 0) ? 1 : 0;
+  gTheme = prefs.getUChar("theme", 0) ? 1 : 0;
   size_t n = prefs.getBytes("set", &gSet, sizeof(gSet));
   if (n != sizeof(gSet) || gSet.magic != SET_MAGIC) { resetSettingsDefaults(); saveSettings(); }
   n = prefs.getBytes("glass", &gGlass, sizeof(gGlass));
@@ -89,6 +91,7 @@ void storageInit() {
   if (!classActive(gSet.selClass) || !typeActive(gSet.selType)) { gSet.selClass = 0; gSet.selType = 0; }
 }
 
+void themeSave()    { prefs.putUChar("theme", gTheme); }
 void langSave()     { prefs.putUChar("lang", gLang); }
 void saveSettings() { prefs.putBytes("set", &gSet, sizeof(gSet)); }
 void saveGlass()    { prefs.putBytes("glass", &gGlass, sizeof(gGlass)); }

@@ -21,15 +21,26 @@
 namespace {
 
 // ---------------------------------------------------------------- Farben ----
-const lv_color_t C_BG     = lv_color_hex(0x15120E);
-const lv_color_t C_PANEL  = lv_color_hex(0x27211A);
-const lv_color_t C_PANEL2 = lv_color_hex(0x352C22);
-const lv_color_t C_HONEY  = lv_color_hex(0xF2A900);
-const lv_color_t C_TEXT   = lv_color_hex(0xF5EFE6);
-const lv_color_t C_DIM    = lv_color_hex(0xA89C8C);
-const lv_color_t C_OK     = lv_color_hex(0x4CC38A);
-const lv_color_t C_WARN   = lv_color_hex(0xF2A900);
-const lv_color_t C_ERR    = lv_color_hex(0xE5483A);
+// Zwei Designs (dunkel/hell), umschaltbar unter Menü > Allgemein. Schriftfarben und Flächenfarben
+// sind getrennt, weil Honiggelb auf hellem Grund als Schrift nicht lesbar ist.
+lv_color_t C_BG, C_PANEL, C_PANEL2, C_TEXT, C_DIM;      // Hintergrund, Karten, Knöpfe, Schrift, Nebentext
+lv_color_t C_HTXT, C_OK, C_WARN, C_ERR, C_FOCUS;        // Schriftfarben und Drehgeber-Rahmen
+lv_color_t C_OKBG, C_ERRBG;                             // Meldungsflächen
+const lv_color_t C_HONEY   = lv_color_hex(0xF2A900);    // Honigflächen (beide Designs)
+const lv_color_t C_ONHONEY = lv_color_hex(0x1A1408);    // Schrift auf Honig und Grün
+const lv_color_t C_ONERR   = lv_color_hex(0xFFFFFF);    // Schrift auf Rot
+
+void applyTheme() {
+  const bool hell = gTheme == 1;
+  auto c = [hell](uint32_t dunkel, uint32_t h) { return lv_color_hex(hell ? h : dunkel); };
+  C_BG    = c(0x15120E, 0xF6F1E7);  C_PANEL = c(0x27211A, 0xFFFFFF);  C_PANEL2 = c(0x352C22, 0xE6DBC6);
+  C_TEXT  = c(0xF5EFE6, 0x231C12);  C_DIM   = c(0xA89C8C, 0x665A49);
+  C_HTXT  = c(0xF2A900, 0x7E5200);  C_WARN  = c(0xF2A900, 0x7E5200);  C_FOCUS  = c(0xF2A900, 0x7E5200);
+  C_OK    = c(0x4CC38A, 0x1B7046);  C_ERR   = c(0xE5483A, 0xB3261E);
+  C_OKBG  = c(0x4CC38A, 0x5CCB96);  C_ERRBG = c(0xC93A2D, 0xB3261E);
+  lv_disp_t* d = lv_disp_get_default();
+  lv_disp_set_theme(d, lv_theme_default_init(d, C_HONEY, C_OK, !hell, &font_ui_16));
+}
 const char* MID = "  \xE2\x80\xA2  ";   // " • "
 
 lv_timer_t* pageTimer = nullptr;
@@ -59,9 +70,9 @@ lv_obj_t* button(lv_obj_t* parent, const char* txt, lv_coord_t w, lv_coord_t h,
   lv_obj_set_style_radius(b, 10, 0);
   lv_obj_set_style_shadow_width(b, 0, 0);
   lv_obj_set_style_bg_color(b, accent ? C_HONEY : C_PANEL2, 0);
-  lv_obj_set_style_outline_color(b, C_HONEY, LV_STATE_FOCUS_KEY);
+  lv_obj_set_style_outline_color(b, C_FOCUS, LV_STATE_FOCUS_KEY);
   lv_obj_set_style_outline_width(b, 3, LV_STATE_FOCUS_KEY);
-  lv_obj_t* l = label(b, txt, font, accent ? lv_color_hex(0x1A1408) : C_TEXT);
+  lv_obj_t* l = label(b, txt, font, accent ? C_ONHONEY : C_TEXT);
   lv_obj_center(l);
   if (cb) lv_obj_add_event_cb(b, cb, LV_EVENT_CLICKED, ud);
   return b;
@@ -71,19 +82,32 @@ void btnText(lv_obj_t* b, const char* txt) { lv_label_set_text(lv_obj_get_child(
 
 void btnAccent(lv_obj_t* b, bool accent) {
   lv_obj_set_style_bg_color(b, accent ? C_HONEY : C_PANEL2, 0);
-  lv_obj_set_style_text_color(lv_obj_get_child(b, 0), accent ? lv_color_hex(0x1A1408) : C_TEXT, 0);
+  lv_obj_set_style_text_color(lv_obj_get_child(b, 0), accent ? C_ONHONEY : C_TEXT, 0);
 }
+
+lv_obj_t* pageBody = nullptr;     // scrollbarer Inhalt der aktuellen Seite
 
 lv_obj_t* newScreen() {
   if (pageTimer) { lv_timer_del(pageTimer); pageTimer = nullptr; }
   if (oneShot)   { lv_timer_del(oneShot);   oneShot = nullptr; }
+  // Alte Knöpfe aus der Drehgeber-Gruppe nehmen. Sonst wandert der Fokus beim Löschen der
+  // alten Seite auf den letzten Knopf der neuen, und lange Seiten öffnen ganz unten.
+  if (lv_group_t* g = lv_group_get_default()) { lv_group_remove_all_objs(g); lv_group_set_editing(g, false); }
+  pageBody = nullptr;
   lv_obj_t* s = lv_obj_create(nullptr);
   lv_obj_set_style_bg_color(s, C_BG, 0);
   lv_obj_clear_flag(s, LV_OBJ_FLAG_SCROLLABLE);
   return s;
 }
 
-void show(lv_obj_t* scr) { lv_scr_load_anim(scr, LV_SCR_LOAD_ANIM_NONE, 0, 0, true); }
+void show(lv_obj_t* scr) {
+  // Texte direkt im Seiteninhalt umbrechen statt am Rand abschneiden
+  if (pageBody) for (uint32_t i = 0; i < lv_obj_get_child_cnt(pageBody); i++) {
+    lv_obj_t* c = lv_obj_get_child(pageBody, i);
+    if (lv_obj_check_type(c, &lv_label_class)) lv_obj_set_width(c, lv_pct(100));
+  }
+  lv_scr_load_anim(scr, LV_SCR_LOAD_ANIM_NONE, 0, 0, true);
+}
 
 // Seite mit Titel, Zurück-Knopf und scrollbarem Inhalt
 lv_obj_t* pageWithBody(lv_obj_t* scr, const char* title, lv_event_cb_t back) {
@@ -96,7 +120,7 @@ lv_obj_t* pageWithBody(lv_obj_t* scr, const char* title, lv_event_cb_t back) {
   lv_obj_clear_flag(bar, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_t* b = button(bar, TR(LV_SYMBOL_LEFT " Zur\xC3\xBC" "ck", LV_SYMBOL_LEFT " Back"), 120, 38, back);
   lv_obj_align(b, LV_ALIGN_LEFT_MID, -10, 0);
-  lv_obj_t* t = label(bar, title, &font_ui_20, C_HONEY);
+  lv_obj_t* t = label(bar, title, &font_ui_20, C_HTXT);
   lv_obj_align(t, LV_ALIGN_LEFT_MID, 124, 0);
 
   lv_obj_t* body = lv_obj_create(scr);
@@ -107,6 +131,8 @@ lv_obj_t* pageWithBody(lv_obj_t* scr, const char* title, lv_event_cb_t back) {
   lv_obj_set_style_pad_all(body, 10, 0);
   lv_obj_set_style_pad_row(body, 8, 0);
   lv_obj_set_flex_flow(body, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_scroll_dir(body, LV_DIR_VER);
+  pageBody = body;
   return body;
 }
 
@@ -215,7 +241,7 @@ void openText(const char* title, const char* initial, bool password, uint8_t max
   lv_obj_set_style_border_width(textOverlay, 0, 0);
   lv_obj_set_style_radius(textOverlay, 0, 0);
   lv_obj_set_style_pad_all(textOverlay, 6, 0);
-  lv_obj_t* t = label(textOverlay, title, &font_ui_16, C_HONEY);
+  lv_obj_t* t = label(textOverlay, title, &font_ui_16, C_HTXT);
   lv_obj_align(t, LV_ALIGN_TOP_LEFT, 4, 0);
   lv_obj_t* ta = lv_textarea_create(textOverlay);
   lv_textarea_set_one_line(ta, true);
@@ -229,6 +255,9 @@ void openText(const char* title, const char* initial, bool password, uint8_t max
   lv_obj_set_size(kb, 468, 236);
   lv_obj_align(kb, LV_ALIGN_BOTTOM_MID, 0, 0);
   lv_keyboard_set_textarea(kb, ta);
+  lv_obj_set_style_bg_color(ta, C_PANEL, 0);
+  lv_obj_set_style_bg_color(kb, C_BG, 0);
+  lv_obj_set_style_bg_color(kb, C_PANEL2, LV_PART_ITEMS);
   lv_obj_add_event_cb(kb, textKbEvt, LV_EVENT_ALL, nullptr);
 }
 
@@ -303,6 +332,7 @@ void mainTick(lv_timer_t*) {
   lv_label_set_text(M.weight, b);
   lv_obj_set_style_text_color(M.weight,
       s.state == fill::State::Done ? C_OK : (s.state == fill::State::Error ? C_ERR : C_TEXT), 0);
+  lv_obj_align_to(M.unit, M.weight, LV_ALIGN_OUT_RIGHT_BOTTOM, 8, -24);   // "g" folgt der Zahlenbreite
 
   // Zeile darunter
   if (s.state == fill::State::Idle) {
@@ -347,30 +377,30 @@ void mainTick(lv_timer_t*) {
   // Hinweiszeile – wichtigste Meldung zuerst
   bool unlearned = selProfile().tare_g <= 0;
   if (!s.valveReady) {
-    setBanner(TR("! Hahn nicht eingerichtet \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Hahn einrichten", "! Valve not set up \xE2\x80\x93 Menu \xE2\x80\xBA Set up valve"), C_WARN, lv_color_hex(0x1A1408));
+    setBanner(TR("! Hahn nicht eingerichtet \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Hahn einrichten", "! Valve not set up \xE2\x80\x93 Menu \xE2\x80\xBA Set up valve"), C_HONEY, C_ONHONEY);
   } else if (!s.mainOk) {
-    setBanner(TR("Netzausfall \xE2\x80\x93 Hahn geschlossen", "Power failure \xE2\x80\x93 valve closed"), C_ERR, C_TEXT);
+    setBanner(TR("Netzausfall \xE2\x80\x93 Hahn geschlossen", "Power failure \xE2\x80\x93 valve closed"), C_ERRBG, C_ONERR);
   } else if (s.err != fill::Err::None) {
     snprintf(b, sizeof b, TR("%s \xE2\x80\x93 Quittieren", "%s \xE2\x80\x93 acknowledge"), fill::errText(s.err));
-    setBanner(b, C_ERR, C_TEXT);
+    setBanner(b, C_ERRBG, C_ONERR);
   } else if (!s.scaleOk) {
-    setBanner(TR("Waage antwortet nicht", "Scale not responding"), C_ERR, C_TEXT);
+    setBanner(TR("Waage antwortet nicht", "Scale not responding"), C_ERRBG, C_ONERR);
   } else if (s.waitBuffer || (!s.bufferReady && (s.state == fill::State::Ready || s.state == fill::State::Idle))) {
     fmtNum(n1, sizeof n1, s.capV, 1);
     snprintf(b, sizeof b, TR("Puffer l\xC3\xA4" "dt \xE2\x80\xA6 %s V \xE2\x80\x93 Start gesperrt", "Buffer charging \xE2\x80\xA6 %s V \xE2\x80\x93 start locked"), n1);
-    setBanner(b, C_WARN, lv_color_hex(0x1A1408));
+    setBanner(b, C_HONEY, C_ONHONEY);
   } else if (s.state == fill::State::GlassCheck) {
-    setBanner(TR("! Glas passt nicht oder ist nicht leer \xE2\x80\x93 Start = trotzdem", "! Jar does not match or is not empty \xE2\x80\x93 Start = anyway"), C_WARN, lv_color_hex(0x1A1408));
+    setBanner(TR("! Glas passt nicht oder ist nicht leer \xE2\x80\x93 Start = trotzdem", "! Jar does not match or is not empty \xE2\x80\x93 Start = anyway"), C_HONEY, C_ONHONEY);
   } else if (unlearned && (s.state == fill::State::Idle || s.state == fill::State::Ready)) {
     setBanner(TR("! Glas nicht eingelernt \xE2\x80\x93 einzeln tariert, Start von Hand", "! Jar not taught \xE2\x80\x93 tared individually, start by hand"), C_PANEL2, C_WARN);
   } else if (!Rtc::valid() && (s.state == fill::State::Idle || s.state == fill::State::Ready)) {
     setBanner(TR("! Uhr nicht gestellt \xE2\x80\x93 Men\xC3\xBC \xE2\x80\xBA Allgemein", "! Clock not set \xE2\x80\x93 Menu \xE2\x80\xBA Settings"), C_PANEL2, C_WARN);
   } else if (Charges::freeKB() < 96 && (s.state == fill::State::Idle || s.state == fill::State::Ready)) {
-    setBanner(TR("! Protokollspeicher fast voll \xE2\x80\x93 an PC \xC3\xBC" "bertragen", "! Record memory almost full \xE2\x80\x93 transfer to PC"), C_WARN, lv_color_hex(0x1A1408));
+    setBanner(TR("! Protokollspeicher fast voll \xE2\x80\x93 an PC \xC3\xBC" "bertragen", "! Record memory almost full \xE2\x80\x93 transfer to PC"), C_HONEY, C_ONHONEY);
   } else if (s.state == fill::State::Done) {
     fmtNum(n1, sizeof n1, s.lastFinal, 1);
     snprintf(b, sizeof b, TR("Fertig: %s g \xE2\x80\x93 Glas abnehmen", "Done: %s g \xE2\x80\x93 remove jar"), n1);
-    setBanner(b, C_OK, lv_color_hex(0x0D1F16));
+    setBanner(b, C_OKBG, C_ONHONEY);
   } else {
     setBanner(fill::stateText(s.state), C_PANEL, C_TEXT);
   }
@@ -414,6 +444,7 @@ void showMain() {
   lv_obj_set_size(M.bar, 448, 14);
   lv_obj_align(M.bar, LV_ALIGN_TOP_MID, 0, 208);
   lv_obj_set_style_bg_color(M.bar, C_PANEL2, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(M.bar, LV_OPA_COVER, LV_PART_MAIN);
   lv_obj_set_style_bg_color(M.bar, C_HONEY, LV_PART_INDICATOR);
 
   M.counters = label(scr, "", &font_ui_16, C_DIM);
@@ -547,7 +578,7 @@ void showLearn() {
   L.combo = button(body, "", lv_pct(100), 48, learnComboEvt);
   L.weight = label(body, "", &font_ui_40);
   L.info = label(body, "", &font_ui_20);
-  label(body, TR("Leeres Glas mit Deckel auflegen, ruhig werden lassen,\ndann \xC2\xBB" "Einlernen\xC2\xAB. 3 Gl\xC3\xA4ser ergeben einen guten Mittelwert.", "Place an empty jar with lid, let it settle,\nthen \"Teach\". 3 jars give a good average."),
+  label(body, TR("Leeres Glas mit Deckel auflegen, ruhig werden lassen, dann \xC2\xBB" "Einlernen\xC2\xAB. 3 Gl\xC3\xA4ser ergeben einen guten Mittelwert.", "Place an empty jar with lid, let it settle, then \"Teach\". 3 jars give a good average."),
         &font_ui_16, C_DIM);
   lv_obj_t* r = lv_obj_create(body);
   lv_obj_set_size(r, lv_pct(100), 60);
@@ -597,13 +628,13 @@ void showGlasses() {
   numCount = 0;
   lv_obj_t* scr = newScreen();
   lv_obj_t* body = pageWithBody(scr, TR("Gl\xC3\xA4ser & Mengen", "Jars & quantities"), toMenu);
-  label(body, TR("F\xC3\xBCllmengen (0 = Platz frei)", "Fill quantities (0 = slot free)"), &font_ui_16, C_HONEY);
+  label(body, TR("F\xC3\xBCllmengen (0 = Platz frei)", "Fill quantities (0 = slot free)"), &font_ui_16, C_HTXT);
   char name[24];
   for (uint8_t c = 0; c < MAX_CLASSES; c++) {
     snprintf(name, sizeof name, TR("Platz %u", "Slot %u"), c + 1);
     addNum(body, name, K_U16, &gGlass.classes_g[c], 5, 0, 2000, 0, "g", afterClass);
   }
-  label(body, TR("Glastypen (antippen zum Umbenennen)", "Jar types (tap to rename)"), &font_ui_16, C_HONEY);
+  label(body, TR("Glastypen (antippen zum Umbenennen)", "Jar types (tap to rename)"), &font_ui_16, C_HTXT);
   for (uint8_t t = 0; t < MAX_TYPES; t++) {
     lv_obj_t* r = row(body);
     snprintf(name, sizeof name, TR("Typ %u", "Type %u"), t + 1);
@@ -615,7 +646,7 @@ void showGlasses() {
   }
   char cn[40]; comboName(cn, sizeof cn, gSet.selClass, gSet.selType);
   char title[64]; snprintf(title, sizeof title, TR("\xC3\x9C" "berf\xC3\xBCllung f\xC3\xBCr %s", "Overfill for %s"), cn);
-  label(body, title, &font_ui_16, C_HONEY);
+  label(body, title, &font_ui_16, C_HTXT);
   addNum(body, TR("Zielzugabe", "Target allowance"), K_F, &selProfile().overfill_g, 0.5f, 0, 20, 1, "g", afterGlass);
   show(scr);
 }
@@ -672,7 +703,7 @@ void showHobbock() {
   lv_obj_t* scr = newScreen();
   lv_obj_t* body = pageWithBody(scr, TR("Hobbock & Honigsorte", "Bucket & honey variety"), toMenu);
   hobInfo = label(body, "", &font_ui_20);
-  label(body, TR("Honigsorte im Hobbock", "Honey variety in the bucket"), &font_ui_16, C_HONEY);
+  label(body, TR("Honigsorte im Hobbock", "Honey variety in the bucket"), &font_ui_16, C_HTXT);
   lv_obj_t* r = lv_obj_create(body);
   lv_obj_set_size(r, lv_pct(100), LV_SIZE_CONTENT);
   lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
@@ -697,7 +728,7 @@ void showHobbock() {
   snprintf(b, sizeof b, TR("Gelernt f\xC3\xBCr %s: Nachlauf %s g \xC2\xB7 Impuls %s g \xC2\xB7 Streuung %s g", "Learned for %s: after-run %s g \xC2\xB7 pulse %s g \xC2\xB7 spread %s g"), so.name, n1, n2, n3);
   label(body, b, &font_ui_16, C_DIM);
   button(body, TR("Gelerntes dieser Sorte zur\xC3\xBC" "cksetzen", "Reset learned data of this variety"), lv_pct(100), 44, sortRelearnEvt);
-  label(body, TR("Sorten benennen (leer = Platz frei)", "Name varieties (empty = slot free)"), &font_ui_16, C_HONEY);
+  label(body, TR("Sorten benennen (leer = Platz frei)", "Name varieties (empty = slot free)"), &font_ui_16, C_HTXT);
   for (uint8_t i = 0; i < MAX_SORTS; i++) {
     lv_obj_t* rw = row(body);
     char nm[16]; snprintf(nm, sizeof nm, TR("Sorte %u", "Variety %u"), i + 1);
@@ -726,7 +757,7 @@ void showCounters() {
   snprintf(b, sizeof b, TR("Gesamt: %lu Gl\xC3\xA4ser", "Total: %lu jars"), (unsigned long)gSet.totalCount);
   label(body, b, &font_ui_20);
   button(body, TR("Neuer Abf\xC3\xBCll-Tag", "New filling day"), lv_pct(100), 48, cntDayEvt, nullptr, true);
-  label(body, TR("Je Glas", "Per jar"), &font_ui_16, C_HONEY);
+  label(body, TR("Je Glas", "Per jar"), &font_ui_16, C_HTXT);
   for (uint8_t c = 0; c < MAX_CLASSES; c++) for (uint8_t t = 0; t < MAX_TYPES; t++)
     if (classActive(c) && typeActive(t) && gGlass.p[c][t].count) {
       char cn[40]; comboName(cn, sizeof cn, c, t);
@@ -886,7 +917,7 @@ void showCharges() {
     chCloseArmed = 0;
   }
 
-  label(body, TR("Chargen (antippen f\xC3\xBCr Auswertung)", "Batches (tap for evaluation)"), &font_ui_16, C_HONEY);
+  label(body, TR("Chargen (antippen f\xC3\xBCr Auswertung)", "Batches (tap for evaluation)"), &font_ui_16, C_HTXT);
   static Charges::Info inf[40];
   int n = Charges::list(inf, 40);
   for (int i = 0; i < n; i++) {
@@ -905,7 +936,7 @@ void showCharges() {
 void drawHistogram(lv_obj_t* parent, const chg::Summary& s) {
   const int W = 456, H = 120, bw = W / chg::H_BINS;
   lv_obj_t* box = lv_obj_create(parent);
-  lv_obj_set_size(box, W + 4, H + 40);
+  lv_obj_set_size(box, W + 4, H + 50);
   lv_obj_set_style_bg_color(box, C_PANEL, 0);
   lv_obj_set_style_border_width(box, 0, 0);
   lv_obj_set_style_pad_all(box, 2, 0);
@@ -919,6 +950,7 @@ void drawHistogram(lv_obj_t* parent, const chg::Summary& s) {
     lv_obj_set_size(bar, bw - 3, h);
     lv_obj_set_pos(bar, i * bw + 1, H - h);
     lv_obj_set_style_radius(bar, 2, 0);
+    lv_obj_clear_flag(bar, LV_OBJ_FLAG_SCROLLABLE);   // sonst Rollbalken in kleinen Säulen
     lv_obj_set_style_border_width(bar, 0, 0);
     lv_color_t c = i <= 6 ? C_ERR : (i <= 12 ? C_OK : C_WARN);   // <0 / 0…3 g / >3 g
     lv_obj_set_style_bg_color(bar, c, 0);
@@ -947,9 +979,9 @@ void drawHistogram(lv_obj_t* parent, const chg::Summary& s) {
   }
   lv_obj_t* cap = lv_label_create(box);
   lv_label_set_text(cap, TR("Abweichung von der Nennf\xC3\xBCllmenge  (rot = darunter)", "Deviation from nominal quantity  (red = below)"));
-  lv_obj_set_style_text_font(cap, &lv_font_montserrat_14, 0);
+  lv_obj_set_style_text_font(cap, &font_ui_16, 0);   // Montserrat 14 hat keine Umlaute
   lv_obj_set_style_text_color(cap, C_DIM, 0);
-  lv_obj_set_pos(cap, 4, H + 20);
+  lv_obj_set_pos(cap, 4, H + 22);
 }
 
 void showChargeDetail() {
@@ -993,7 +1025,7 @@ void showChargeDetail() {
   if (h.closed) {
     snprintf(b, sizeof b, TR("Pr\xC3\xBC" "fsumme %02X%02X%02X%02X%02X%02X%02X%02X\xE2\x80\xA6 %s", "Checksum %02X%02X%02X%02X%02X%02X%02X%02X\xE2\x80\xA6 %s"), h.hash[0], h.hash[1], h.hash[2], h.hash[3],
              h.hash[4], h.hash[5], h.hash[6], h.hash[7], h.exported ? TR("\xC2\xB7 am PC gesichert", "\xC2\xB7 backed up on PC") : TR("\xC2\xB7 noch nicht am PC", "\xC2\xB7 not yet on PC"));
-    label(body, b, &lv_font_montserrat_14, C_DIM);
+    label(body, b, &font_ui_16, C_DIM);
   }
   show(scr);
 }
@@ -1039,6 +1071,12 @@ void genLangEvt(lv_event_t* e) {
   gLang = (uint8_t)(uintptr_t)lv_event_get_user_data(e);
   langSave();
   showGeneral();   // Seite in der neuen Sprache neu aufbauen
+}
+void genThemeEvt(lv_event_t* e) {
+  gTheme = (uint8_t)(uintptr_t)lv_event_get_user_data(e);
+  themeSave();
+  applyTheme();
+  showGeneral();   // Seite im neuen Design neu aufbauen
 }
 void genAutoEvt(lv_event_t* e) {
   gSet.autoStart = lv_obj_has_state(lv_event_get_target(e), LV_STATE_CHECKED);
@@ -1088,6 +1126,14 @@ void showGeneral() {
     lv_obj_align(bde, LV_ALIGN_RIGHT_MID, -128, 0);
     lv_obj_t* ben = button(rl, "English", 120, 44, genLangEvt, (void*)1, gLang == 1);
     lv_obj_align(ben, LV_ALIGN_RIGHT_MID, 0, 0);
+
+    lv_obj_t* rt = row(body, 56);
+    lv_obj_t* lt = label(rt, "Design", &font_ui_16, C_DIM);
+    lv_obj_align(lt, LV_ALIGN_LEFT_MID, 0, 0);
+    lv_obj_t* bdu = button(rt, TR("Dunkel", "Dark"), 120, 44, genThemeEvt, (void*)0, gTheme == 0);
+    lv_obj_align(bdu, LV_ALIGN_RIGHT_MID, -128, 0);
+    lv_obj_t* bhe = button(rt, TR("Hell", "Light"), 120, 44, genThemeEvt, (void*)1, gTheme == 1);
+    lv_obj_align(bhe, LV_ALIGN_RIGHT_MID, 0, 0);
   }
   lv_obj_t* r = row(body);
   lv_obj_t* l = label(r, TR("Automatisch starten, wenn Glas steht", "Start automatically when a jar is placed"), &font_ui_16, C_DIM);
@@ -1118,7 +1164,7 @@ void showGeneral() {
     clk[0] = v ? l.tm_mday : 1; clk[1] = v ? l.tm_mon + 1 : 1; clk[2] = v ? l.tm_year + 1900 : 2027;
     clk[3] = v ? l.tm_hour : 12; clk[4] = v ? l.tm_min : 0;
   }
-  label(body, TR("Uhr stellen (die Windows-App stellt sie automatisch)", "Set clock (the Windows app sets it automatically)"), &font_ui_16, C_HONEY);
+  label(body, TR("Uhr stellen (die Windows-App stellt sie automatisch)", "Set clock (the Windows app sets it automatically)"), &font_ui_16, C_HTXT);
   addNum(body, TR("Tag", "Day"), K_U16, &clk[0], 1, 1, 31, 0, "", nullptr);
   addNum(body, TR("Monat", "Month"), K_U16, &clk[1], 1, 1, 12, 0, "", nullptr);
   addNum(body, TR("Jahr", "Year"), K_U16, &clk[2], 1, 2026, 2099, 0, "", nullptr);
@@ -1202,12 +1248,13 @@ void showUpdate() {
   char b[96];
   snprintf(b, sizeof b, TR("Version %s%sWLAN: %s", "Version %s%sWi-Fi: %s"), FW_VERSION, MID, gSet.wifiSsid[0] ? gSet.wifiSsid : "Hotspot");
   label(body, b, &font_ui_16, C_DIM);
-  U.state = label(body, TR("WLAN ist aus. \xC2\xBBMit PC verbinden\xC2\xAB schlie\xC3\x9Ft den Hahn\nf\xC3\xBCr Update, Chargenprotokoll und Uhrzeit.", "Wi-Fi is off. \"Connect to PC\" closes the valve\nfor update, batch record and clock."), &font_ui_20);
-  U.net = label(body, "", &font_ui_16, C_HONEY);
+  U.state = label(body, TR("WLAN ist aus. \xC2\xBBMit PC verbinden\xC2\xAB schlie\xC3\x9Ft den Hahn f\xC3\xBCr Update, Chargenprotokoll und Uhrzeit.", "Wi-Fi is off. \"Connect to PC\" closes the valve for update, batch record and clock."), &font_ui_20);
+  U.net = label(body, "", &font_ui_16, C_HTXT);
   U.bar = lv_bar_create(body);
   lv_obj_set_size(U.bar, lv_pct(100), 14);
   lv_bar_set_range(U.bar, 0, 100);
   lv_obj_set_style_bg_color(U.bar, C_PANEL2, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(U.bar, LV_OPA_COVER, LV_PART_MAIN);
   lv_obj_set_style_bg_color(U.bar, C_HONEY, LV_PART_INDICATOR);
   U.err = label(body, "", &font_ui_16, C_ERR);
   U.startBtn = button(body, U.started ? TR("Trennen = Neustart", "Disconnect = restart") : TR("Mit PC verbinden", "Connect to PC"), lv_pct(100), 50, updCancelOrStart, nullptr, true);
@@ -1255,6 +1302,7 @@ void wifiScan(lv_timer_t* t) {
     if (!s.length()) continue;
     lv_obj_t* b = lv_list_add_btn(list, LV_SYMBOL_WIFI, s.c_str());
     lv_obj_set_style_text_font(b, &font_ui_20, 0);
+    lv_obj_set_style_bg_color(b, C_PANEL, 0);
     lv_obj_add_event_cb(b, wifiPickEvt, LV_EVENT_CLICKED, nullptr);
   }
 }
@@ -1300,9 +1348,7 @@ void showInfo() {
 
 namespace Ui {
   void begin() {
-    lv_disp_t* d = lv_disp_get_default();
-    lv_theme_t* th = lv_theme_default_init(d, C_HONEY, C_OK, true, &font_ui_16);
-    lv_disp_set_theme(d, th);
+    applyTheme();
     showMain();
   }
 }

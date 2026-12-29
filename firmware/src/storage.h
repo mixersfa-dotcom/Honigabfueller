@@ -66,6 +66,8 @@ struct Settings {
 extern Settings    gSet;
 extern GlassMatrix gGlass;
 extern SortTable   gSorts;
+extern uint8_t     gTheme;     // Design der Oberfläche: 0 = dunkel, 1 = hell (eigener Schlüssel im Flash)
+void themeSave();
 
 void storageInit();
 void saveSettings();

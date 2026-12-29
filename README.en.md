@@ -14,6 +14,7 @@ learning how much honey still runs after the valve closes. Operated via a 3.5" I
 |---|---|
 | `firmware/` | PlatformIO project for the ESP32 (LVGL user interface, control loop, OTA) |
 | `firmware/sim/` | PC simulation of the filling control (runs in CI on every push) |
+| `doku/display/` | [Display views](doku/display/README.en.md) of all pages, dark and light |
 | `hardware/` | Schematic (PNG/SVG/HTML) and bill of materials (MD/CSV) |
 | `mechanik/` | Housing design: CadQuery model, STEP, STL, views |
 | `windows-app/` | **HonigUpdater.exe** – firmware update over Wi-Fi from the GitHub releases |
