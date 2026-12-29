@@ -104,4 +104,4 @@ Status: Rev C (display Waveshare 3.5" Capacitive Touch LCD, housing flat like th
 | 51 | Base plate | PETG print, 2 parts (125 + 117 × 115 × 5 mm, dovetail, glued) | 1 | carries control box and scale |
 | 52 | Display tape | Double-sided VHB tape (e.g. 3M), 0.5 mm, 3 mm wide | 1 | cover glass on the edge of the recess |
 | 51a | Rubber feet | Ø 16 × 4 mm, self-adhesive | 6 | into the recesses of the base plate |
-| 53 | Screws | Stainless steel M3/M4/M5 + threaded inserts | 1 | scale: 4 × M3 × 12 countersunk, 2 × M5 × 12 and 2 × M5 × 16 cap (M4 with washer, depending on cell), 1 grub screw M4 × 10 |
+| 53 | Screws | Stainless steel M3/M4/M5 + threaded inserts | 1 | scale: 4 × M3 × 12 countersunk, 2 × M5 × 12 and 2 × M5 × 16 cap (M4 with washer, depending on cell), 1 grub screw M3 × 8 with M3 heat-set insert (up to 5.7 mm long) for the overload stop |

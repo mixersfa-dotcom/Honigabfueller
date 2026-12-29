@@ -104,4 +104,4 @@ Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Or
 | 51 | Bodenplatte | PETG-Druck, 2 Teile (125 + 117 × 115 × 5 mm, Schwalbenschwanz, verklebt) | 1 | trägt Steuerbox und Waage |
 | 52 | Klebeband Display | Doppelseitiges VHB-Band (z. B. 3M), 0,5 mm, 3 mm breit | 1 | Deckglas auf dem Rand der Vertiefung |
 | 51a | Gummifüße | Ø 16 × 4 mm, selbstklebend | 6 | in die Mulden der Bodenplatte |
-| 53 | Schrauben | Edelstahl M3/M4/M5 + Einschmuttern | 1 | Waage: 4 × M3 × 12 Senkkopf, 2 × M5 × 12 und 2 × M5 × 16 Zylinderkopf (M4 mit Scheibe, je nach Zelle), 1 Madenschraube M4 × 10 |
+| 53 | Schrauben | Edelstahl M3/M4/M5 + Einschmuttern | 1 | Waage: 4 × M3 × 12 Senkkopf, 2 × M5 × 12 und 2 × M5 × 16 Zylinderkopf (M4 mit Scheibe, je nach Zelle), 1 Madenschraube M3 × 8 mit Einschmelzmutter M3 (bis 5,7 mm lang) für den Überlastanschlag |

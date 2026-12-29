@@ -36,9 +36,9 @@ The PCB standoffs are taken directly from `hardware/platine/design.py`.
 | Control box | PETG 115 × 115 × 40, 4 M3 screw bosses on the side walls (12 mm high, under the display), screws from below through the base plate |
 | Scale base | PETG 115 × 115 × 22, 45° bevel at the top, 4 × M3 from below; print upside down (no supports) |
 | Weighing surface | Stainless steel cover 112 × 112, 1.5 mm, 10 mm folded edge, top edge at 35 mm (dimensions unchanged) |
-| Load carrier | PETG, 24 × 16 column on the cell, cross carries and centres the cover (0.5 mm clearance per side); print upside down, 100 % infill |
+| Load carrier | PETG, 29 × 16 column on the cell, cross carries and centres the cover (0.5 mm clearance per side); print upside down, 100 % infill |
 | Load cell | 5 kg bending beam **80 × 12.7 × 12.7 mm (TAL220; the TAL220B is only 55 mm long and does not fit)**. Holes 5 / 20 / 60 / 75 mm from the cable end (`LC_HOLES`), **measure on the real cell before printing**. Cable end fixed to the base plate, arrow on the cell pointing down |
-| Overload stop | M4 × 10 grub screw from below. Adjust: place 5 kg, turn in until it just touches, back off ¼ turn |
+| Overload stop | M3 × 8 grub screw from below in an **M3 heat-set insert** (up to 5.7 mm long, hole Ø 4.0). Melt the insert in from above before assembly until it sits on the shoulder; secure the screw with medium-strength threadlocker. Adjust: place 5 kg, turn in until it just touches, back off ¼ turn |
 
 **Scale assembly:** 1. cell onto the mount from below with 2 cap screws × 12 (M4 or M5 depending on the cell, M4 with washer) → 2. scale base with 4 × M3 × 12 countersunk from below → 3. load carrier from above with 2 cap screws × 16 onto the cell → 4. put on the cover
 

@@ -36,9 +36,9 @@ Abstandsbolzen der Platine werden direkt aus `hardware/platine/design.py` übern
 | Steuerbox | PETG 115 × 115 × 40, 4 Schraubnasen M3 an den Seitenwänden (12 mm hoch, unter dem Display), Schrauben von unten durch die Bodenplatte |
 | Waagen-Unterteil | PETG 115 × 115 × 22, oben 45° abgeschrägt, 4 × M3 von unten; kopfüber drucken (ohne Stützen) |
 | Wägefläche | Edelstahl-Haube 112 × 112, 1,5 mm, 10 mm umgekantet, Oberkante 35 mm (Maß unverändert) |
-| Lastträger | PETG, 24 × 16 Säule auf der Zelle, Kreuz trägt und zentriert die Haube (0,5 mm Luft je Seite); kopfüber drucken, 100 % Füllung |
+| Lastträger | PETG, 29 × 16 Säule auf der Zelle, Kreuz trägt und zentriert die Haube (0,5 mm Luft je Seite); kopfüber drucken, 100 % Füllung |
 | Wägezelle | 5 kg Biegebalken **80 × 12,7 × 12,7 mm (TAL220; die TAL220B ist nur 55 mm lang und passt nicht)**. Bohrungen 5 / 20 / 60 / 75 mm ab Kabelende (`LC_HOLES`), **vor dem Druck an der Zelle nachmessen**. Kabelseite fest auf die Bodenplatte, Pfeil auf der Zelle nach unten |
-| Überlastanschlag | Madenschraube M4 × 10 von unten. Einstellen: 5 kg auflegen, eindrehen bis sie gerade berührt, ¼ Umdrehung zurück |
+| Überlastanschlag | Madenschraube M3 × 8 von unten in einer **Einschmelzmutter M3** (bis 5,7 mm lang, Bohrung Ø 4,0). Die Mutter vor dem Zusammenbau von oben einschmelzen, bis sie auf der Schulter sitzt; Schraube mit mittelfestem Schraubensicherungslack. Einstellen: 5 kg auflegen, eindrehen bis sie gerade berührt, ¼ Umdrehung zurück |
 
 **Zusammenbau Waage:** 1. Zelle von unten mit 2 Zylinderschrauben × 12 auf den Sockel (M4 oder M5 je nach Zelle, bei M4 mit Scheibe) → 2. Unterteil mit 4 × M3 × 12 Senkkopf von unten → 3. Lastträger von oben mit 2 Zylinderschrauben × 16 auf die Zelle → 4. Haube auflegen
 

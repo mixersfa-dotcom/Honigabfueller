@@ -43,7 +43,9 @@ LC_HOLES = (5.0, 20.0, 60.0, 75.0)            # Bohrungen ab Kabelende (2 × M4,
 LC_BORE, LC_CB_R, LC_CB_T = 5.5, 5.0, 5.0     # Durchgang und Kopfsenkung, passt für M5 oder M4 mit Scheibe
 LC_FIX = [(LC_X0 + h, D / 2) for h in LC_HOLES[:2]]     # fest auf der Bodenplatte (Kabelseite)
 LC_LOAD = [(LC_X0 + h, D / 2) for h in LC_HOLES[2:]]    # Lastseite
-STOP = ((LC_LOAD[0][0] + LC_LOAD[1][0]) / 2, D / 2)     # Überlastanschlag: Madenschraube M4 von unten
+STOP = ((LC_LOAD[0][0] + LC_LOAD[1][0]) / 2, D / 2)     # Überlastanschlag: Madenschraube M3 von unten
+INS_R, INS_T = 2.0, 6.0       # Einschmelzmutter M3 (Bohrung Ø 4,0, bis 5,7 mm lang), von oben, sitzt unten auf einer 1,5-mm-Schulter
+STOP_H = 2.5                  # Höhe des Anschlagblocks über der Platte
 FEET_R, FEET_T, FEET_IN = 8.0, 4.0, 0.8       # Gummifüße Ø 16 × 4, 0,8 mm eingelassen
 FEET = [(14.0, 9.0), (14.0, 106.0), (138.0, 9.0), (138.0, 106.0), (218.0, 9.0), (218.0, 106.0)]
 SC_BOSSES = [(X_SC + 6.7, 36.0), (X_SC + 6.7, 79.0), (W - 6.7, 25.0), (W - 6.7, 90.0)]   # Waagen-Unterteil, M3 von unten
@@ -83,12 +85,15 @@ def base_plate():
     p = (cq.Workplane("XY").box(W, D, BASE_T, centered=(False, False, False)).edges("|Z").fillet(5))
     # M3 senkkopf von unten: Schraubnasen der Steuerbox + Abstandsbolzen der Platine
     # Sockel der Wägezelle und Block des Überlastanschlags gehören zur Platte (rechtes Teil)
-    p = p.union(cq.Workplane("XY").workplane(offset=BASE_T - 0.5).center(LC_X0 + 11, D / 2).rect(24, 20).extrude(LC_Z - BASE_T + 0.5))
-    p = p.union(cq.Workplane("XY").workplane(offset=BASE_T - 0.5).center(*STOP).rect(14, 14).extrude(2.5))
+    # Untere Stufe breiter als die Kopfsenkungen (sonst brechen sie neben dem Sockel durch), sie berührt die Zelle nicht
+    p = p.union(cq.Workplane("XY").workplane(offset=BASE_T - 0.5).center(LC_X0 + 12.5, D / 2).rect(33, 20).extrude(LC_Z - BASE_T - 1.0))
+    p = p.union(cq.Workplane("XY").workplane(offset=BASE_T - 0.5).center(LC_X0 + 11.75, D / 2).rect(25.5, 20).extrude(LC_Z - BASE_T + 0.5))
+    p = p.union(cq.Workplane("XY").workplane(offset=BASE_T - 0.5).center(*STOP).rect(14, 14).extrude(STOP_H + 0.5))
     for x, y in LC_FIX:
         p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(x, y).circle(LC_BORE / 2).extrude(20))
         p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(x, y).circle(LC_CB_R).extrude(LC_CB_T + 1))
-    p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(*STOP).circle(1.75).extrude(20))
+    p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(*STOP).circle(1.7).extrude(20))          # Durchgang für den Schlüssel
+    p = p.cut(cq.Workplane("XY").workplane(offset=BASE_T + STOP_H - INS_T).center(*STOP).circle(INS_R).extrude(20))
     for x, y in FEET:
         p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(x, y).circle(FEET_R + 0.25).extrude(FEET_IN + 1))
     for x, y in BOSSES + PCB_HOLES + SC_BOSSES:
@@ -365,7 +370,7 @@ def scale_base():
     return s
 
 
-COL = (24.0, 16.0)            # Säule des Lastträgers auf der Wägezelle
+COL = (29.0, 16.0)            # Säule des Lastträgers auf der Wägezelle
 
 
 def cell_parts():
@@ -373,8 +378,9 @@ def cell_parts():
             .rect(LC_L, LC_S, centered=False).extrude(LC_S))
     for x, y in LC_FIX + LC_LOAD:
         cell = cell.cut(cq.Workplane("XY").workplane(offset=LC_Z - 1).center(x, y).circle(2.1).extrude(LC_S + 2))
-    # Madenschraube M4 des Überlastanschlags, 0,5 mm unter der Zelle (am Gerät einstellen)
-    stop = cq.Workplane("XY").workplane(offset=0.5).center(*STOP).circle(1.75).extrude(LC_Z - 1.0)
+    # Madenschraube M3 des Überlastanschlags, 0,5 mm unter der Zelle (am Gerät einstellen)
+    stop = cq.Workplane("XY").workplane(offset=0.5).center(*STOP).circle(1.5).extrude(LC_Z - 1.0)
+    stop = stop.union(cq.Workplane("XY").workplane(offset=BASE_T + STOP_H - INS_T).center(*STOP).circle(INS_R).extrude(5.7))   # Einschmelzmutter
     return stop, cell
 
 
@@ -385,6 +391,8 @@ def carrier():
     c = cq.Workplane("XY").workplane(offset=hood_in - 4).center(*PAD_C).rect(arm, 24).extrude(4)
     c = c.union(cq.Workplane("XY").workplane(offset=hood_in - 4).center(*PAD_C).rect(16, arm).extrude(4))
     c = c.union(cq.Workplane("XY").workplane(offset=z0).center(*STOP).rect(*COL).extrude(hood_in - z0).edges("|Z").fillet(2))
+    # nur auf dem Ende der Zelle aufliegen, der Messbereich bleibt frei
+    c = c.cut(cq.Workplane("XY").workplane(offset=z0 - 1).center(LC_X0 + LC_L - 24 - 10, D / 2).rect(20, 30).extrude(2))
     for x, y in LC_LOAD:
         c = c.cut(cq.Workplane("XY").workplane(offset=z0 - 1).center(x, y).circle(LC_BORE / 2).extrude(30))
         c = c.cut(cq.Workplane("XY").workplane(offset=hood_in - 5.5).center(x, y).circle(LC_CB_R).extrude(10))
@@ -462,10 +470,29 @@ def waage_pruefen():
     for a in ("bodenplatte_rechts", "bodenplatte_links", "steuerplatine"):
         v = S[a].intersect(S["waagen_unterteil"]).Volume()
         assert v < 0.5, (a, v)
-    loecher = [(x, y, 3.2) for x, y in BOSSES + PCB_HOLES + SC_BOSSES] + [(x, y, LC_CB_R) for x, y in LC_FIX] + [(*STOP, 2)]
+    loecher = [(x, y, 3.2) for x, y in BOSSES + PCB_HOLES + SC_BOSSES] + [(x, y, LC_CB_R) for x, y in LC_FIX] + [(*STOP, 1.7)]
     for fx, fy in FEET:
         for x, y, rad in loecher:
             assert ((fx - x) ** 2 + (fy - y) ** 2) ** .5 > FEET_R + rad + 1, f"Fuß {fx, fy} verdeckt Schraube {x, y}"
+    # Rund um jede Schraubenbohrung und Kopfsenkung mindestens 1 mm Material (Ring muss voll im Teil liegen)
+    platte = cq.Compound.makeCompound(base_plate().vals())
+    ringe = [("Bodenplatte", platte, x, y, 1.7, 1.7, BASE_T) for x, y in BOSSES + PCB_HOLES + SC_BOSSES]
+    ringe += [("Bodenplatte", platte, x, y, 3.2, 0.05, 1.6) for x, y in BOSSES + PCB_HOLES + SC_BOSSES]
+    ringe += [("Sockel", platte, x, y, LC_CB_R, 0.05, LC_CB_T + 1.0) for x, y in LC_FIX]
+    ringe += [("Sockel", platte, x, y, LC_BORE / 2, LC_CB_T, LC_Z) for x, y in LC_FIX]
+    ringe += [("Anschlag", platte, *STOP, 1.7, 0, BASE_T + STOP_H - INS_T), ("Anschlag", platte, *STOP, INS_R + 1.0, BASE_T + STOP_H - INS_T, BASE_T + STOP_H)]
+    zc, zh = LC_Z + LC_S, BASE_T + SC_H + LIFT + 4.0
+    ringe += [("Lastträger", S["lasttraeger"], x, y, LC_BORE / 2, zc + 1.1, zh - 5.5) for x, y in LC_LOAD]
+    ringe += [("Lastträger", S["lasttraeger"], x, y, LC_CB_R, zh - 6.0, zh) for x, y in LC_LOAD]
+    ringe += [("Waagen-Unterteil", S["waagen_unterteil"], x, y, 1.35, BASE_T, BASE_T + 12) for x, y in SC_BOSSES]
+    ringe += [("Steuerbox", S["steuerbox"], x, y, 1.35, BASE_T, BASE_T + BOSS_H) for x, y in BOSSES]
+    schlecht = []
+    for n, teil, x, y, rad, z0, z1 in ringe:
+        ring = cq.Workplane("XY").workplane(offset=z0).center(x, y).circle(rad + 1.0).circle(rad + 0.02).extrude(z1 - z0).val()
+        fehlt = 1 - ring.intersect(teil).Volume() / ring.Volume()
+        if fehlt > 0.01: schlecht.append(f"{n} Bohrung ({x:.1f}, {y:.1f}) r {rad}: {fehlt:.0%} offen")
+    print("Bohrungsränder geprüft:", len(ringe), "offen:", schlecht or "keine")
+    assert not schlecht
     for n in ("bodenplatte_links", "bodenplatte_rechts", "waagen_unterteil", "lasttraeger", "steuerbox"):
         k = len(S[n].Solids()); assert k == 1, f"{n} besteht aus {k} Körpern"
 
