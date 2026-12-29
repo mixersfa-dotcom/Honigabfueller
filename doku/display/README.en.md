@@ -8,6 +8,7 @@ As PDF: [Display_views.pdf](Display_views.pdf). To regenerate: `firmware/sim/ui_
 
 | Page | Dark | Light |
 |---|---|---|
+| Start screen | ![](en/dunkel/00_start.png) | ![](en/hell/00_start.png) |
 | Ready | ![](en/dunkel/01_haupt_bereit.png) | ![](en/hell/01_haupt_bereit.png) |
 | Filling | ![](en/dunkel/02_haupt_fuellen.png) | ![](en/hell/02_haupt_fuellen.png) |
 | Topping up | ![](en/dunkel/03_haupt_nachdosieren.png) | ![](en/hell/03_haupt_nachdosieren.png) |

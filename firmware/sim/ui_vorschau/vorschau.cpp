@@ -16,7 +16,8 @@ static void flush(lv_disp_drv_t* d, const lv_area_t* a, lv_color_t* px) {
 
 // ---- Ersatz für Hardware und Regelung
 static Ctl::Status ST;
-namespace Ctl { void begin() {} void send(Cmd, float) {} Status status() { return ST; } }
+static bool service = false;
+namespace Ctl { void begin() {} void send(Cmd c, float) { if (c == Cmd::EnterService) service = true; if (c == Cmd::ExitService) service = false; } Status status() { return ST; } }
 namespace Buzzer { void beep(uint16_t, uint8_t) {} }
 namespace Display { void setBrightness(uint8_t) {} lv_group_t* group() { return nullptr; } }
 namespace Rtc {
@@ -92,6 +93,12 @@ int main(int argc, char** argv) {
   static lv_disp_drv_t dd; lv_disp_drv_init(&dd); dd.hor_res = 480; dd.ver_res = 320; dd.flush_cb = flush; dd.draw_buf = &db; lv_disp_drv_register(&dd);
   lv_group_set_default(lv_group_create());
   st(fill::State::Idle, 0); Ui::begin();
+  // Startbildschirm: nach 2 s noch da und Regelung gesperrt, nach 3 s Hauptbildschirm und wieder frei
+  lv_obj_t* logo = lv_scr_act();
+  shot("00_start"); run(1600);
+  bool spl = lv_scr_act() == logo && service; run(1000);
+  spl = spl && !service && oneShot == nullptr && lv_obj_get_parent(M.startBtn) == lv_scr_act();
+  printf("Startbildschirm: %s\n", spl ? "ok" : "FEHLER"); if (!spl) return 1;
 
   shot("01_haupt_bereit");
   st(fill::State::Filling, 312.4f, 38.6f); shot("02_haupt_fuellen");

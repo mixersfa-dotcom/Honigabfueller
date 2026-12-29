@@ -8,6 +8,7 @@ Als PDF: [Displayansichten.pdf](Displayansichten.pdf). Neu erzeugen: `firmware/s
 
 | Seite | Dunkel | Hell |
 |---|---|---|
+| Startbildschirm | ![](de/dunkel/00_start.png) | ![](de/hell/00_start.png) |
 | Bereit | ![](de/dunkel/01_haupt_bereit.png) | ![](de/hell/01_haupt_bereit.png) |
 | Füllen | ![](de/dunkel/02_haupt_fuellen.png) | ![](de/hell/02_haupt_fuellen.png) |
 | Nachdosieren | ![](de/dunkel/03_haupt_nachdosieren.png) | ![](de/hell/03_haupt_nachdosieren.png) |

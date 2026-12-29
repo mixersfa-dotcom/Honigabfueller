@@ -13,6 +13,7 @@
 #include "charges.h"
 #include "fonts/fonts.h"
 #include <lvgl.h>
+LV_IMG_DECLARE(logo_start)   // src/img/logo_start.c
 #include <WiFi.h>
 #include <stdio.h>
 #include <string.h>
@@ -1344,11 +1345,37 @@ void showInfo() {
   pageTimer = lv_timer_create(infoTick, 500, nullptr);
 }
 
+// ============================================================================
+//  Startbildschirm: Logo bei jedem Einschalten
+// ============================================================================
+const uint32_t SPLASH_MS = 2500;   // Anzeigedauer (mindestens 2 s)
+
+void splashDone(lv_timer_t* t) {
+  lv_timer_del(t); oneShot = nullptr;
+  toMain(nullptr);                 // Service-Modus aus, Hauptbildschirm
+}
+void showSplash() {
+  // Solange nur das Logo zu sehen ist, bleibt der Hahn zu und nichts startet automatisch.
+  // Die Netzausfall-Überwachung läuft im Regel-Task unverändert weiter.
+  Ctl::send(Ctl::Cmd::EnterService);
+  lv_obj_t* scr = newScreen();
+  lv_obj_set_style_bg_color(scr, lv_color_hex(0xFFF8E7), 0);   // Logo-Grund, in beiden Designs gleich
+  lv_obj_t* im = lv_img_create(scr);
+  lv_img_set_src(im, &logo_start);
+  lv_obj_align(im, LV_ALIGN_CENTER, 0, -8);
+  char b[40]; snprintf(b, sizeof b, "Version %s", FW_VERSION);
+  lv_obj_t* v = label(scr, b, &font_ui_16, lv_color_hex(0x5A3A0A));
+  lv_obj_align(v, LV_ALIGN_BOTTOM_MID, 0, -8);
+  show(scr);
+  lv_refr_now(nullptr);            // Logo steht, erst jetzt läuft die Zeit
+  oneShot = lv_timer_create(splashDone, SPLASH_MS, nullptr);
+}
+
 }  // namespace
 
 namespace Ui {
   void begin() {
     applyTheme();
-    showMain();
+    showSplash();
   }
 }

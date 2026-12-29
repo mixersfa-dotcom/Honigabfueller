@@ -9,7 +9,7 @@ from reportlab.pdfgen import canvas
 Z = sys.argv[1]
 for n, f in (("DV", "DejaVuSans"), ("DVB", "DejaVuSans-Bold")):
     pdfmetrics.registerFont(TTFont(n, f"/usr/share/fonts/truetype/dejavu/{f}.ttf"))
-N = {"01": ("Bereit", "Ready"), "02": ("Füllen", "Filling"), "03": ("Nachdosieren", "Topping up"), "04": ("Fertig", "Done"),
+N = {"00": ("Startbildschirm", "Start screen"), "01": ("Bereit", "Ready"), "02": ("Füllen", "Filling"), "03": ("Nachdosieren", "Topping up"), "04": ("Fertig", "Done"),
      "05": ("Glas prüfen", "Check jar"), "06": ("Fehler", "Error"), "07": ("Netzausfall", "Power failure"), "10": ("Glas wählen", "Select jar"),
      "11": ("Menü", "Menu"), "12": ("Glas einlernen", "Teach jar"), "13": ("Gläser & Mengen", "Jars & quantities"), "14": ("Hobbock & Honigsorte", "Bucket & variety"),
      "15": ("Losnummer eingeben", "Enter lot number"), "16": ("Zähler", "Counters"), "17": ("Waage kalibrieren", "Calibrate scale"), "18": ("Hahn einrichten", "Set up valve"),
