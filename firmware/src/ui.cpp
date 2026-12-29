@@ -51,7 +51,7 @@ typedef void (*PageFn)();
 // --------------------------------------------------------------- Helfer -----
 void fmtNum(char* out, size_t n, float v, int dec) {
   snprintf(out, n, "%.*f", dec, v);
-  for (char* p = out; *p; p++) if (*p == '.') *p = ',';
+  if (!gLang) for (char* p = out; *p; p++) if (*p == '.') *p = ',';   // Deutsch: Dezimalkomma
 }
 
 lv_obj_t* label(lv_obj_t* parent, const char* txt, const lv_font_t* font = &font_ui_20,
@@ -130,6 +130,8 @@ lv_obj_t* pageWithBody(lv_obj_t* scr, const char* title, lv_event_cb_t back) {
   lv_obj_set_style_bg_opa(body, LV_OPA_TRANSP, 0);
   lv_obj_set_style_border_width(body, 0, 0);
   lv_obj_set_style_pad_all(body, 10, 0);
+  lv_obj_set_style_pad_right(body, 14, 0);
+  lv_obj_set_style_pad_right(body, 4, LV_PART_SCROLLBAR);
   lv_obj_set_style_pad_row(body, 8, 0);
   lv_obj_set_flex_flow(body, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_scroll_dir(body, LV_DIR_VER);
@@ -348,6 +350,7 @@ void mainTick(lv_timer_t*) {
   int32_t aim10 = (int32_t)(s.aim * 10);
   lv_bar_set_range(M.bar, 0, aim10 > 10 ? aim10 : 10);
   lv_bar_set_value(M.bar, (s.state == fill::State::Idle) ? 0 : (int32_t)(fmaxf(0, s.net) * 10), LV_ANIM_OFF);
+  lv_obj_set_style_bg_color(M.bar, s.state == fill::State::Done ? C_OK : (s.state == fill::State::Error ? C_ERR : C_HONEY), LV_PART_INDICATOR);
 
   // Glas / Hobbock
   comboName(b, sizeof b, gSet.selClass, gSet.selType);
@@ -434,22 +437,22 @@ void showMain() {
   lv_obj_center(M.bannerTxt);
 
   M.weight = label(scr, "0,0", &font_big);
-  lv_obj_align(M.weight, LV_ALIGN_TOP_MID, -14, 86);
+  lv_obj_align(M.weight, LV_ALIGN_TOP_MID, -14, 95);
   M.unit = label(scr, "g", &font_ui_28, C_DIM);
   lv_obj_align_to(M.unit, M.weight, LV_ALIGN_OUT_RIGHT_BOTTOM, 8, -24);
 
   M.sub = label(scr, "", &font_ui_16, C_DIM);
-  lv_obj_align(M.sub, LV_ALIGN_TOP_MID, 0, 182);
+  lv_obj_align(M.sub, LV_ALIGN_TOP_MID, 0, 185);
 
   M.bar = lv_bar_create(scr);
   lv_obj_set_size(M.bar, 448, 14);
-  lv_obj_align(M.bar, LV_ALIGN_TOP_MID, 0, 208);
+  lv_obj_align(M.bar, LV_ALIGN_TOP_MID, 0, 211);
   lv_obj_set_style_bg_color(M.bar, C_PANEL2, LV_PART_MAIN);
   lv_obj_set_style_bg_opa(M.bar, LV_OPA_COVER, LV_PART_MAIN);
   lv_obj_set_style_bg_color(M.bar, C_HONEY, LV_PART_INDICATOR);
 
   M.counters = label(scr, "", &font_ui_16, C_DIM);
-  lv_obj_align(M.counters, LV_ALIGN_TOP_MID, 0, 230);
+  lv_obj_align(M.counters, LV_ALIGN_TOP_MID, 0, 232);
 
   M.startBtn = button(scr, "Start", 220, 52, mainStartEvt, nullptr, true, &font_ui_28);
   lv_obj_align(M.startBtn, LV_ALIGN_BOTTOM_LEFT, 8, -6);
@@ -539,14 +542,17 @@ void showMenu() {
   lv_obj_set_flex_flow(body, LV_FLEX_FLOW_ROW_WRAP);
   lv_obj_set_style_pad_gap(body, 8, 0);
   struct { const char* t; PageFn f; } items[] = {
-    {TR("Glas einlernen", "Teach jar"), showLearn}, {TR("Gl\xC3\xA4ser & Mengen", "Jars & quantities"), showGlasses},
-    {TR("Hobbock", "Bucket"), showHobbock},      {TR("Z\xC3\xA4hler", "Counters"), showCounters},
-    {TR("Waage kalibrieren", "Calibrate scale"), showScaleCal}, {TR("Hahn einrichten", "Set up valve"), showValve},
-    {TR("Regelung", "Control"), showControl},     {TR("Allgemein", "Settings"), showGeneral},
-    {TR("Chargenprotokoll", "Batch record"), showCharges}, {"PC / Update", showUpdate},
+    {TR("Glas\neinlernen", "Teach\njar"), showLearn}, {TR("Gl\xC3\xA4ser &\nMengen", "Jars &\nquantities"), showGlasses},
+    {TR("Hobbock &\nHonigsorte", "Bucket &\nvariety"), showHobbock}, {TR("Chargen-\nprotokoll", "Batch\nrecord"), showCharges},
+    {TR("Z\xC3\xA4hler", "Counters"), showCounters}, {TR("PC / Update", "PC / Update"), showUpdate},
+    {TR("Waage\nkalibrieren", "Calibrate\nscale"), showScaleCal}, {TR("Hahn\neinrichten", "Set up\nvalve"), showValve},
+    {TR("Regelung", "Control"), showControl}, {TR("Allgemein", "Settings"), showGeneral},
     {"Info", showInfo},
   };
-  for (auto& it : items) button(body, it.t, 221, 50, menuEvt, (void*)it.f);
+  for (auto& it : items) {             // 3 × 4 Felder, passt ohne Rollen auf eine Seite
+    lv_obj_t* b = button(body, it.t, 146, 57, menuEvt, (void*)it.f, false, &font_ui_16);
+    lv_obj_set_style_text_align(lv_obj_get_child(b, 0), LV_TEXT_ALIGN_CENTER, 0);
+  }
   show(scr);
 }
 
@@ -576,13 +582,14 @@ void showLearn() {
   Ctl::send(Ctl::Cmd::EnterService);
   lv_obj_t* scr = newScreen();
   lv_obj_t* body = pageWithBody(scr, TR("Glas einlernen", "Teach jar"), toMenu);
-  L.combo = button(body, "", lv_pct(100), 48, learnComboEvt);
+  lv_obj_set_style_pad_row(body, 8, 0);
+  L.combo = button(body, "", lv_pct(100), 42, learnComboEvt);
   L.weight = label(body, "", &font_ui_40);
   L.info = label(body, "", &font_ui_20);
-  label(body, TR("Leeres Glas mit Deckel auflegen, ruhig werden lassen, dann \xC2\xBB" "Einlernen\xC2\xAB. 3 Gl\xC3\xA4ser ergeben einen guten Mittelwert.", "Place an empty jar with lid, let it settle, then \"Teach\". 3 jars give a good average."),
+  label(body, TR("Leeres Glas mit Deckel auflegen, dann \xC2\xBB" "Einlernen\xC2\xAB. Drei Gl\xC3\xA4ser ergeben einen guten Mittelwert.", "Place an empty jar with lid, then \"Teach\". 3 jars give a good average."),
         &font_ui_16, C_DIM);
   lv_obj_t* r = lv_obj_create(body);
-  lv_obj_set_size(r, lv_pct(100), 60);
+  lv_obj_set_size(r, lv_pct(100), 54);
   lv_obj_set_style_bg_opa(r, LV_OPA_TRANSP, 0);
   lv_obj_set_style_border_width(r, 0, 0);
   lv_obj_set_style_pad_all(r, 0, 0);
@@ -1203,6 +1210,10 @@ void updTick(lv_timer_t*) {
   lv_label_set_text(U.net, b);
   lv_bar_set_value(U.bar, Ota::progress(), LV_ANIM_OFF);
   lv_label_set_text(U.err, Ota::lastError().c_str());
+  auto zeigen = [](lv_obj_t* o, bool an) { if (an) lv_obj_clear_flag(o, LV_OBJ_FLAG_HIDDEN); else lv_obj_add_flag(o, LV_OBJ_FLAG_HIDDEN); };
+  zeigen(U.net, b[0] != 0);
+  zeigen(U.err, lv_label_get_text(U.err)[0] != 0);
+  zeigen(U.bar, Ota::phase() == Ota::Phase::Receiving || Ota::phase() == Ota::Phase::Success);
 }
 void updGo(lv_timer_t* t) {
   lv_timer_del(t); oneShot = nullptr;
@@ -1257,7 +1268,10 @@ void showUpdate() {
   lv_obj_set_style_bg_color(U.bar, C_PANEL2, LV_PART_MAIN);
   lv_obj_set_style_bg_opa(U.bar, LV_OPA_COVER, LV_PART_MAIN);
   lv_obj_set_style_bg_color(U.bar, C_HONEY, LV_PART_INDICATOR);
+  lv_obj_add_flag(U.bar, LV_OBJ_FLAG_HIDDEN);      // nur beim Empfang sichtbar
   U.err = label(body, "", &font_ui_16, C_ERR);
+  lv_obj_add_flag(U.net, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_add_flag(U.err, LV_OBJ_FLAG_HIDDEN);
   U.startBtn = button(body, U.started ? TR("Trennen = Neustart", "Disconnect = restart") : TR("Mit PC verbinden", "Connect to PC"), lv_pct(100), 50, updCancelOrStart, nullptr, true);
   lv_obj_t* r = lv_obj_create(body);
   lv_obj_set_size(r, lv_pct(100), 50);

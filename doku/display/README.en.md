@@ -18,7 +18,6 @@ As PDF: [Display_views.pdf](Display_views.pdf). To regenerate: `firmware/sim/ui_
 | Power failure | ![](en/dunkel/07_haupt_netzausfall.png) | ![](en/hell/07_haupt_netzausfall.png) |
 | Select jar | ![](en/dunkel/10_glas_waehlen.png) | ![](en/hell/10_glas_waehlen.png) |
 | Menu | ![](en/dunkel/11_menue.png) | ![](en/hell/11_menue.png) |
-| Menu (2) | ![](en/dunkel/11_menue_2.png) | ![](en/hell/11_menue_2.png) |
 | Teach jar | ![](en/dunkel/12_glas_einlernen.png) | ![](en/hell/12_glas_einlernen.png) |
 | Jars & quantities | ![](en/dunkel/13_glaeser_mengen.png) | ![](en/hell/13_glaeser_mengen.png) |
 | Jars & quantities (2) | ![](en/dunkel/13_glaeser_mengen_2.png) | ![](en/hell/13_glaeser_mengen_2.png) |
@@ -49,7 +48,6 @@ As PDF: [Display_views.pdf](Display_views.pdf). To regenerate: `firmware/sim/ui_
 | Check weighing | ![](en/dunkel/23_kontrollwaegung.png) | ![](en/hell/23_kontrollwaegung.png) |
 | Check weighing (2) | ![](en/dunkel/23_kontrollwaegung_2.png) | ![](en/hell/23_kontrollwaegung_2.png) |
 | PC connection | ![](en/dunkel/24_pc_verbindung.png) | ![](en/hell/24_pc_verbindung.png) |
-| PC connection (2) | ![](en/dunkel/24_pc_verbindung_2.png) | ![](en/hell/24_pc_verbindung_2.png) |
 | Firmware update | ![](en/dunkel/25_firmware_update.png) | ![](en/hell/25_firmware_update.png) |
 | Set up Wi-Fi | ![](en/dunkel/26_wlan.png) | ![](en/hell/26_wlan.png) |
 | Info | ![](en/dunkel/27_info.png) | ![](en/hell/27_info.png) |

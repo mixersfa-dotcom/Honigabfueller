@@ -18,7 +18,6 @@ Als PDF: [Displayansichten.pdf](Displayansichten.pdf). Neu erzeugen: `firmware/s
 | Netzausfall | ![](de/dunkel/07_haupt_netzausfall.png) | ![](de/hell/07_haupt_netzausfall.png) |
 | Glas wählen | ![](de/dunkel/10_glas_waehlen.png) | ![](de/hell/10_glas_waehlen.png) |
 | Menü | ![](de/dunkel/11_menue.png) | ![](de/hell/11_menue.png) |
-| Menü (2) | ![](de/dunkel/11_menue_2.png) | ![](de/hell/11_menue_2.png) |
 | Glas einlernen | ![](de/dunkel/12_glas_einlernen.png) | ![](de/hell/12_glas_einlernen.png) |
 | Gläser & Mengen | ![](de/dunkel/13_glaeser_mengen.png) | ![](de/hell/13_glaeser_mengen.png) |
 | Gläser & Mengen (2) | ![](de/dunkel/13_glaeser_mengen_2.png) | ![](de/hell/13_glaeser_mengen_2.png) |
@@ -49,7 +48,6 @@ Als PDF: [Displayansichten.pdf](Displayansichten.pdf). Neu erzeugen: `firmware/s
 | Kontrollwägung | ![](de/dunkel/23_kontrollwaegung.png) | ![](de/hell/23_kontrollwaegung.png) |
 | Kontrollwägung (2) | ![](de/dunkel/23_kontrollwaegung_2.png) | ![](de/hell/23_kontrollwaegung_2.png) |
 | PC-Verbindung | ![](de/dunkel/24_pc_verbindung.png) | ![](de/hell/24_pc_verbindung.png) |
-| PC-Verbindung (2) | ![](de/dunkel/24_pc_verbindung_2.png) | ![](de/hell/24_pc_verbindung_2.png) |
 | Firmware-Update | ![](de/dunkel/25_firmware_update.png) | ![](de/hell/25_firmware_update.png) |
 | WLAN einrichten | ![](de/dunkel/26_wlan.png) | ![](de/hell/26_wlan.png) |
 | Info | ![](de/dunkel/27_info.png) | ![](de/hell/27_info.png) |
