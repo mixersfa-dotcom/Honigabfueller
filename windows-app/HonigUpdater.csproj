@@ -9,6 +9,7 @@
     <Version>1.0.0</Version>
     <Product>Honigabfüller Updater</Product>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <ApplicationIcon>honigwerk.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="System.Net.Http" />

@@ -155,7 +155,8 @@ namespace HonigUpdater
         public MainForm()
         {
             http.DefaultRequestHeaders.ExpectContinue = false;
-            Text = T("Honigabfüller – Update & Chargenprotokoll", "HONIGWERK honey filler – update & batch record");
+            Text = T("HONIGWERK Honigabfüller – Update & Chargenprotokoll", "HONIGWERK honey filler – update & batch record");
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }   // Logo aus der .exe für Fenster und Taskleiste
             Font = new Font("Segoe UI", 10f);
             ClientSize = new Size(860, 640);
             MinimumSize = new Size(720, 580);
