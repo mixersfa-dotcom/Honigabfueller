@@ -11,7 +11,7 @@ actors = []
 items = dict(geraet.parts)
 # Schnitt: Waagengehäuse ohne Deckel, nur für die Innenansicht
 hous = geraet.parts["waagen_unterteil"][0]
-cutbox = (cq.Workplane("XY").workplane(offset=geraet.BASE_T + geraet.SCALE_H - geraet.WALL - 0.5)
+cutbox = (cq.Workplane("XY").workplane(offset=geraet.BASE_T + geraet.SCALE_H - 12)
           .center(geraet.CON_W + 1, -10).rect(200, 200, centered=False).extrude(60))
 items["waage_offen"] = (hous.cut(cutbox), (0.30, 0.27, 0.24))
 sbox = geraet.parts["steuerbox"][0]
@@ -103,3 +103,15 @@ shot("ansicht_steuerbox_innen.png", (-110, -150, 260), (57, 70, 10),
 print("ok")
 shot("ansicht_steuerbox_vorn.png", (57, -520, 40), (57, 0, 25), angle=9,
      hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "display_hoch", "screen_hoch", "blende_hoch", "glas_500g"))
+# Waage von unten: Schrauben und Gummifüße frei zugänglich
+shot("ansicht_unten.png", (117, -260, -620), (117, 57, 0), view_up=(0, 1, 0),
+     hide=("waage_offen", "steuerbox_offen", "esp32_board", "display_modul", "stecker_innen", "display_hoch", "screen_hoch", "blende_hoch", "glas_500g", "stecker"))
+# Schnitt durch die Waagenmitte
+for n in ("bodenplatte_rechts", "waagen_unterteil", "lasttraeger", "waegeflaeche_edelstahl", "waegezelle", "anschlagschraube", "gummifuesse"):
+    wp, col = geraet.parts[n]
+    half = wp.intersect(cq.Workplane("XY").workplane(offset=-10).center(geraet.X_SC - 3, geraet.D / 2).rect(140, 100, centered=False).extrude(80))
+    p = os.path.join(tmp, "s_" + n + ".stl"); cq.exporters.export(half, p, tolerance=0.05)
+    rd = vtk.vtkSTLReader(); rd.SetFileName(p); m = vtk.vtkPolyDataMapper(); m.SetInputConnection(rd.GetOutputPort())
+    a = vtk.vtkActor(); a.SetMapper(m); a.GetProperty().SetColor(*col); a.GetProperty().SetAmbient(0.3); actors.append(("schnitt_" + n, a))
+shot("ansicht_waage_schnitt.png", (176, -420, 45), (176, 57, 18), size=(2400, 1000), angle=9,
+     hide=tuple(n for n, _ in actors if not n.startswith("schnitt_")))

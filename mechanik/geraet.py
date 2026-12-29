@@ -1,5 +1,6 @@
 """
-HONIGWERK Honigabfüller – Gehäuse-Entwurf Rev H (ohne Servohalter)
+HONIGWERK Honigabfüller – Gehäuse-Entwurf Rev J (ohne Servohalter)
+Rev J: Waage überarbeitet – Haube und Lastträger frei beweglich, alle Schraubenlöcher, einstellbarer Überlastanschlag, Gummifüße statt Gummimatte
 Rev H: Bodenplatte gedruckt (5 mm, zweiteilig mit Schwalbenschwänzen), hinten 3 × GX12 (Hahn, Schale, Temp) + 12 V, links Fußbuchse + Schalter, Name und Logo vorn eingraviert, Beschriftung der Anschlüsse hinten, Bolzenpositionen aus design.py,
 
 Flach wie das Original: zwei Quadrate nebeneinander auf einer Bodenplatte.
@@ -24,19 +25,28 @@ SC_W = 115.0                  # Waage 115 × 115
 GAP_X = 4.0                   # Fuge zwischen Box und Waage
 W = BOX + GAP_X + SC_W        # 234
 D = 115.0
-BASE_T = 5.0                  # Bodenplatte (3D-Druck PETG 234 × 115, unten Gummi)
+BASE_T = 5.0                  # Bodenplatte (3D-Druck PETG 234 × 115, unten Gummifüße)
 WALL = 2.5
 X_SC = BOX + GAP_X            # Beginn Waage
 SC_H = 22.0                   # Waagen-Unterteil
 PAD = 112.0                   # Edelstahl-Wägefläche (Haube mit umgekantetem Rand)
 PAD_T, PAD_SKIRT = 1.5, 10.0
 PAD_C = (X_SC + SC_W / 2, D / 2)
-LIFT = 4.0                    # Luft zwischen Unterteil und Haube
+LIFT = 2.5                    # Luft zwischen Waagen-Unterteil und Lastträger (bewegt sich mit)
+CONE_Z, DECK = 14.0, 8.0      # Waagen-Unterteil: ab dieser Höhe 45°-Schräge, um DECK je Seite nach innen (Platz für den Haubenrand)
 
-# Wägezelle TAL220B 5 kg, längs X, mittig unter der Wägefläche
+# Wägezelle 5 kg, Bauform 80 × 12,7 × 12,7 (TAL220, nicht TAL220B: die ist nur 55 mm lang), längs X, mittig
 LC_L, LC_S = 80.0, 12.7
 LC_X0 = PAD_C[0] - LC_L / 2
 LC_Z = BASE_T + 4.0
+LC_HOLES = (5.0, 20.0, 60.0, 75.0)            # Bohrungen ab Kabelende (2 × M4, 2 × M5) – vor dem Druck an der Zelle nachmessen!
+LC_BORE, LC_CB_R, LC_CB_T = 5.5, 5.0, 5.0     # Durchgang und Kopfsenkung, passt für M5 oder M4 mit Scheibe
+LC_FIX = [(LC_X0 + h, D / 2) for h in LC_HOLES[:2]]     # fest auf der Bodenplatte (Kabelseite)
+LC_LOAD = [(LC_X0 + h, D / 2) for h in LC_HOLES[2:]]    # Lastseite
+STOP = ((LC_LOAD[0][0] + LC_LOAD[1][0]) / 2, D / 2)     # Überlastanschlag: Madenschraube M4 von unten
+FEET_R, FEET_T, FEET_IN = 8.0, 4.0, 0.8       # Gummifüße Ø 16 × 4, 0,8 mm eingelassen
+FEET = [(14.0, 9.0), (14.0, 106.0), (138.0, 9.0), (138.0, 106.0), (218.0, 9.0), (218.0, 106.0)]
+SC_BOSSES = [(X_SC + 6.7, 36.0), (X_SC + 6.7, 79.0), (W - 6.7, 25.0), (W - 6.7, 90.0)]   # Waagen-Unterteil, M3 von unten
 
 # Display Waveshare 3,5" Capacitive Touch LCD (quer): Modul 92,44 × 61, aktive Fläche 73,44 × 48,96
 VIEW_W, VIEW_H = 73.44, 48.96
@@ -72,7 +82,16 @@ BOSS_H = 12.0                                 # Schraubnasen: niedrig, darüber 
 def base_plate():
     p = (cq.Workplane("XY").box(W, D, BASE_T, centered=(False, False, False)).edges("|Z").fillet(5))
     # M3 senkkopf von unten: Schraubnasen der Steuerbox + Abstandsbolzen der Platine
-    for x, y in BOSSES + PCB_HOLES:
+    # Sockel der Wägezelle und Block des Überlastanschlags gehören zur Platte (rechtes Teil)
+    p = p.union(cq.Workplane("XY").workplane(offset=BASE_T - 0.5).center(LC_X0 + 11, D / 2).rect(24, 20).extrude(LC_Z - BASE_T + 0.5))
+    p = p.union(cq.Workplane("XY").workplane(offset=BASE_T - 0.5).center(*STOP).rect(14, 14).extrude(2.5))
+    for x, y in LC_FIX:
+        p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(x, y).circle(LC_BORE / 2).extrude(20))
+        p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(x, y).circle(LC_CB_R).extrude(LC_CB_T + 1))
+    p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(*STOP).circle(1.75).extrude(20))
+    for x, y in FEET:
+        p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(x, y).circle(FEET_R + 0.25).extrude(FEET_IN + 1))
+    for x, y in BOSSES + PCB_HOLES + SC_BOSSES:
         p = p.cut(cq.Workplane("XY").workplane(offset=-1).center(x, y).circle(1.7).extrude(BASE_T + 2))
         p = p.cut(cq.Workplane("XY").workplane(offset=-0.01).center(x, y).circle(3.2).workplane(offset=1.6).circle(1.7).loft())
     return p
@@ -104,8 +123,8 @@ def base_plate_parts():
 
 
 def rubber():
-    return (cq.Workplane("XY").workplane(offset=-1.5).center(2, 2).rect(W - 4, D - 4, centered=False)
-            .extrude(1.5).edges("|Z").fillet(4))
+    """Sechs Gummifüße – alle Schrauben bleiben von unten zugänglich."""
+    return cq.Workplane("XY").workplane(offset=FEET_IN - FEET_T).pushPoints(FEET).circle(FEET_R).extrude(FEET_T)
 
 
 def control_box():
@@ -309,46 +328,71 @@ def controls():
     return green, red, knob, rocker, plugs
 
 
+def _rr(z, half, rad):
+    """Abgerundetes Quadrat um die Waagenmitte als Draht in Höhe z."""
+    return (cq.Workplane("XY").workplane(offset=z).center(*PAD_C).rect(2 * half, 2 * half).extrude(1)
+            .edges("|Z").fillet(rad).faces("<Z").wires().val())
+
+
+def _stufe(z0, z1, z2, half, inset, rad):
+    """Quader bis z1, darüber 45°-Schräge bis z2 (um inset nach innen)."""
+    lo = (cq.Workplane("XY").workplane(offset=z0).center(*PAD_C).rect(2 * half, 2 * half).extrude(z1 - z0).edges("|Z").fillet(rad))
+    return lo.union(cq.Workplane(obj=cq.Solid.makeLoft([_rr(z1, half, rad), _rr(z2, half - inset, rad)], True)))
+
+
 def scale_base():
-    outer = (cq.Workplane("XY").workplane(offset=BASE_T).center(X_SC, 0).rect(SC_W, D, centered=False)
-             .extrude(SC_H).edges("|Z").fillet(6))
-    inner = (cq.Workplane("XY").workplane(offset=BASE_T - 1).center(X_SC + WALL, WALL)
-             .rect(SC_W - 2 * WALL, D - 2 * WALL, centered=False).extrude(SC_H - WALL + 1))
+    """Waagen-Unterteil: oben schräg, damit der Rand der Haube frei darüber hängt.
+    Druck kopfüber (Deck auf dem Bett), dann ohne Stützen."""
+    half, top = SC_W / 2, BASE_T + SC_H
+    outer = _stufe(BASE_T, top - DECK, top, half, DECK, 6)
+    zi = top - WALL                                     # Unterseite Deck
+    ii = DECK - 1.0                                     # innen gleiche Schräge, Wand rechtwinklig rund 2,5 mm
+    inner = _stufe(BASE_T - 1, zi - ii + 0.5, zi, half - WALL, ii - 0.5, 3.5)
     s = outer.cut(inner)
-    top = BASE_T + SC_H
-    bx = PAD_C[0] + 25
-    s = s.cut(cq.Workplane("XY").workplane(offset=top - WALL - 1).center(bx, PAD_C[1]).circle(10).extrude(WALL + 2))
-    s = s.union(cq.Workplane("XY").workplane(offset=top).center(bx, PAD_C[1]).circle(14).circle(10).extrude(2.5))
-    s = s.cut(cq.Workplane("YZ").workplane(offset=X_SC - 1).center(CABLE_Y, BASE_T + 14).circle(4).extrude(WALL + 2))
+    nose = None
+    for x, y in SC_BOSSES:                              # Schraubnasen bis unter das Deck, an die Wand angebunden
+        wall = X_SC + 1 if x < PAD_C[0] else W - 1
+        n = (cq.Workplane("XY").workplane(offset=BASE_T).center(x, y).circle(4.2).extrude(SC_H - 1)
+             .union(cq.Workplane("XY").workplane(offset=BASE_T).center((x + wall) / 2, y).rect(abs(x - wall), 8.4).extrude(SC_H - 1)))
+        nose = n if nose is None else nose.union(n)
+    s = s.union(nose.intersect(outer))
+    for x, y in SC_BOSSES:
+        s = s.cut(cq.Workplane("XY").workplane(offset=BASE_T - 1).center(x, y).circle(1.35).extrude(13))
+    # Durchlass für den Lastträger, rundum 2,5 mm Luft
+    s = s.cut(cq.Workplane("XY").workplane(offset=zi - 1).center(*STOP).rect(COL[0] + 5, COL[1] + 5).extrude(WALL + 2).edges("|Z").fillet(3))
+    # Kabel der Wägezelle (Langloch, reicht bis auf Höhe des Lochs in der Steuerbox)
+    s = s.cut(cq.Workplane("YZ").workplane(offset=X_SC - 1).center(CABLE_Y + 6, BASE_T + 10).slot2D(12, 7).extrude(WALL + 2))
     return s
 
 
+COL = (24.0, 16.0)            # Säule des Lastträgers auf der Wägezelle
+
+
 def cell_parts():
-    sock = (cq.Workplane("XY").workplane(offset=BASE_T).center(LC_X0, PAD_C[1] - 10)
-            .rect(22, 20, centered=False).extrude(LC_Z - BASE_T))
-    stop = (cq.Workplane("XY").workplane(offset=BASE_T).center(LC_X0 + LC_L - 18, PAD_C[1] - 8)
-            .rect(14, 16, centered=False).extrude(LC_Z - BASE_T - 1.5))
     cell = (cq.Workplane("XY").workplane(offset=LC_Z).center(LC_X0, PAD_C[1] - LC_S / 2)
             .rect(LC_L, LC_S, centered=False).extrude(LC_S))
-    return sock.union(stop), cell
+    for x, y in LC_FIX + LC_LOAD:
+        cell = cell.cut(cq.Workplane("XY").workplane(offset=LC_Z - 1).center(x, y).circle(2.1).extrude(LC_S + 2))
+    # Madenschraube M4 des Überlastanschlags, 0,5 mm unter der Zelle (am Gerät einstellen)
+    stop = cq.Workplane("XY").workplane(offset=0.5).center(*STOP).circle(1.75).extrude(LC_Z - 1.0)
+    return stop, cell
 
 
 def carrier():
-    z0 = LC_Z + LC_S
-    hood_in = BASE_T + SC_H + 2.5 + LIFT
-    x = PAD_C[0] + 25
-    col = cq.Workplane("XY").workplane(offset=z0).center(x, PAD_C[1]).circle(8).extrude(hood_in - 4 - z0)
-    cross = None
-    for a in (0, 90):
-        arm = (cq.Workplane("XY").workplane(offset=hood_in - 4).center(*PAD_C)
-               .transformed(rotate=(0, 0, a)).rect(PAD - 20, 12).extrude(4))
-        cross = arm if cross is None else cross.union(arm)
-    hub = cq.Workplane("XY").workplane(offset=hood_in - 4).center(x, PAD_C[1]).circle(10).extrude(4)
-    return col.union(cross).union(hub)
+    """Lastträger: Säule auf der Wägezelle, Kreuz trägt und zentriert die Haube. Druck kopfüber."""
+    z0, hood_in = LC_Z + LC_S, BASE_T + SC_H + LIFT + 4.0
+    arm = PAD - 2 * PAD_T - 1.0                         # 0,5 mm Luft je Seite zum Haubenrand
+    c = cq.Workplane("XY").workplane(offset=hood_in - 4).center(*PAD_C).rect(arm, 24).extrude(4)
+    c = c.union(cq.Workplane("XY").workplane(offset=hood_in - 4).center(*PAD_C).rect(16, arm).extrude(4))
+    c = c.union(cq.Workplane("XY").workplane(offset=z0).center(*STOP).rect(*COL).extrude(hood_in - z0).edges("|Z").fillet(2))
+    for x, y in LC_LOAD:
+        c = c.cut(cq.Workplane("XY").workplane(offset=z0 - 1).center(x, y).circle(LC_BORE / 2).extrude(30))
+        c = c.cut(cq.Workplane("XY").workplane(offset=hood_in - 5.5).center(x, y).circle(LC_CB_R).extrude(10))
+    return c
 
 
 def pad():
-    top = BASE_T + SC_H + 2.5 + LIFT + PAD_T
+    top = BASE_T + SC_H + LIFT + 4.0 + PAD_T
     o = (cq.Workplane("XY").workplane(offset=top - PAD_SKIRT).center(*PAD_C).rect(PAD, PAD)
          .extrude(PAD_SKIRT).edges("|Z").fillet(6))
     i = (cq.Workplane("XY").workplane(offset=top - PAD_SKIRT - 1).center(*PAD_C)
@@ -376,7 +420,7 @@ hood, pad_top = pad()
 parts = {
     "bodenplatte_links": (base_plate_parts()[0], (0.33, 0.24, 0.10)),
     "bodenplatte_rechts": (base_plate_parts()[1], (0.38, 0.28, 0.12)),
-    "gummi": (rubber(), (0.08, 0.08, 0.08)),
+    "gummifuesse": (rubber(), (0.08, 0.08, 0.08)),
     "steuerbox": (box, (0.96, 0.78, 0.08)),
     "display": (screen, (0.75, 0.86, 0.95)),
     "display_glas": (display_glass(), (0.06, 0.06, 0.07)),
@@ -392,15 +436,39 @@ parts = {
     "stecker_innen": (conn_bodies, (0.35, 0.35, 0.38)),
     "stecker": (plugs, (0.12, 0.12, 0.12)),
     "waagen_unterteil": (scale_base(), (0.96, 0.78, 0.08)),
-    "zellensockel": (sock, (0.30, 0.27, 0.24)),
+    "anschlagschraube": (sock, (0.45, 0.45, 0.48)),
     "waegezelle": (cell, (0.72, 0.74, 0.76)),
     "lasttraeger": (carrier(), (0.55, 0.40, 0.10)),
     "waegeflaeche_edelstahl": (hood, (0.82, 0.84, 0.86)),
     "glas_500g": (glass(pad_top), (0.95, 0.70, 0.15)),
 }
-PRINT = {"bodenplatte_links", "bodenplatte_rechts", "steuerbox", "waagen_unterteil", "lasttraeger", "zellensockel"}
+PRINT = {"bodenplatte_links", "bodenplatte_rechts", "steuerbox", "waagen_unterteil", "lasttraeger"}
 SCALE_H = SC_H        # für render.py
 CON_W = X_SC          # für render.py
+
+def waage_pruefen():
+    """Bewegte Teile der Waage dürfen feste nirgends berühren, Schrauben müssen frei bleiben. Bricht sonst ab."""
+    S = {k: cq.Compound.makeCompound(v[0].vals()) for k, v in parts.items()}
+    fest = ("bodenplatte_rechts", "bodenplatte_links", "waagen_unterteil", "steuerbox", "anschlagschraube")
+    for a in ("lasttraeger", "waegeflaeche_edelstahl", "waegezelle"):
+        for b in fest:
+            d = S[a].distance(S[b])
+            if a == "waegezelle" and b == "bodenplatte_rechts": continue          # dort ist sie verschraubt
+            soll = 0.4 if b == "anschlagschraube" else 1.5
+            print(f"Luft {a}/{b}: {d:.2f} mm")
+            assert d >= soll, f"{a} zu nah an {b}: {d:.2f} mm"
+    v = S["lasttraeger"].intersect(S["waegeflaeche_edelstahl"]).Volume()
+    assert v < 0.5, f"Haube klemmt auf dem Lastträger: {v:.1f} mm3"
+    for a in ("bodenplatte_rechts", "bodenplatte_links", "steuerplatine"):
+        v = S[a].intersect(S["waagen_unterteil"]).Volume()
+        assert v < 0.5, (a, v)
+    loecher = [(x, y, 3.2) for x, y in BOSSES + PCB_HOLES + SC_BOSSES] + [(x, y, LC_CB_R) for x, y in LC_FIX] + [(*STOP, 2)]
+    for fx, fy in FEET:
+        for x, y, rad in loecher:
+            assert ((fx - x) ** 2 + (fy - y) ** 2) ** .5 > FEET_R + rad + 1, f"Fuß {fx, fy} verdeckt Schraube {x, y}"
+    for n in ("bodenplatte_links", "bodenplatte_rechts", "waagen_unterteil", "lasttraeger", "steuerbox"):
+        k = len(S[n].Solids()); assert k == 1, f"{n} besteht aus {k} Körpern"
+
 
 if __name__ == "__main__":
     for f in os.listdir(OUT):
@@ -436,4 +504,5 @@ if __name__ == "__main__":
             except Exception:
                 v = 0.0
             if v > 0.5: print(f"KOLLISION {a}/{b}: {v:.1f} mm3")
+    waage_pruefen()
     print("ok", round(W), round(D), "Hoehe Box", BASE_T + BOX_H, "Waegeflaeche", round(pad_top, 1))

@@ -34,7 +34,7 @@ Status: Rev C (display Waveshare 3.5" Capacitive Touch LCD, housing flat like th
 | Item | Part | Type / value | Qty | Note |
 |---|---|---|---|---|
 | 11 | Load cell ADC | NAU7802 breakout (e.g. SparkFun Qwiic Scale) | 1 | AVDD 3.0 V, 80 SPS |
-| 12 | Load cell | Bending beam 5 kg (e.g. TAL220B) | 1 | provide an overload stop |
+| 12 | Load cell | Bending beam 5 kg, 80 × 12.7 × 12.7 mm, 4 holes (TAL220) | 1 | not TAL220B, which is only 55 mm long |
 | 13 | Load cell cable | 4-wire shielded, short | 1 | shield to AGND on one end only |
 
 ## Drive
@@ -101,6 +101,7 @@ Status: Rev C (display Waveshare 3.5" Capacitive Touch LCD, housing flat like th
 | 48 | Servo bracket | PETG print with pipe clamp on the pinch valve | 1 | flange dimensions still missing |
 | 49 | Load carrier | PETG print: bridge + cross under the weighing surface | 1 | carries the stainless steel weighing surface |
 | 50 | Weighing surface | Stainless steel cover 112 × 112, 1.5 mm, edge folded 10 mm | 1 | removable for washing |
-| 51 | Base plate | PETG print, 2 parts (125 + 117 × 115 × 5 mm, dovetail, glued) + rubber underneath | 1 | carries control box and scale |
+| 51 | Base plate | PETG print, 2 parts (125 + 117 × 115 × 5 mm, dovetail, glued) | 1 | carries control box and scale |
 | 52 | Display tape | Double-sided VHB tape (e.g. 3M), 0.5 mm, 3 mm wide | 1 | cover glass on the edge of the recess |
-| 53 | Screws | Stainless steel M3/M4/M5 + threaded inserts | 1 |  |
+| 51a | Rubber feet | Ø 16 × 4 mm, self-adhesive | 6 | into the recesses of the base plate |
+| 53 | Screws | Stainless steel M3/M4/M5 + threaded inserts | 1 | scale: 4 × M3 × 12 countersunk, 2 × M5 × 12 and 2 × M5 × 16 cap (M4 with washer, depending on cell), 1 grub screw M4 × 10 |

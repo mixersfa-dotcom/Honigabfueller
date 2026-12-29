@@ -34,7 +34,7 @@ Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Or
 | Pos | Bauteil | Typ / Wert | Menge | Hinweis |
 |---|---|---|---|---|
 | 11 | ADC Wägezelle | NAU7802-Breakout (z. B. SparkFun Qwiic Scale) | 1 | AVDD 3,0 V, 80 SPS |
-| 12 | Wägezelle | Biegebalken 5 kg (z. B. TAL220B) | 1 | Überlastanschlag vorsehen |
+| 12 | Wägezelle | Biegebalken 5 kg, 80 × 12,7 × 12,7 mm, 4 Bohrungen (TAL220) | 1 | nicht TAL220B, die ist nur 55 mm lang |
 | 13 | Kabel Wägezelle | 4-adrig geschirmt, kurz | 1 | Schirm einseitig an AGND |
 
 ## Antrieb
@@ -101,6 +101,7 @@ Stand: Rev C (Display Waveshare 3,5" Capacitive Touch LCD, Gehäuse flach wie Or
 | 48 | Servohalter | PETG-Druck mit Rohrschelle am Quetschhahn | 1 | Flanschmaß fehlt noch |
 | 49 | Lastträger | PETG-Druck: Brücke + Kreuz unter der Wägefläche | 1 | trägt die Edelstahl-Wägefläche |
 | 50 | Wägefläche | Edelstahl-Haube 112 × 112, 1,5 mm, Rand 10 mm umgekantet | 1 | abnehmbar zum Spülen |
-| 51 | Bodenplatte | PETG-Druck, 2 Teile (125 + 117 × 115 × 5 mm, Schwalbenschwanz, verklebt) + Gummi unten | 1 | trägt Steuerbox und Waage |
+| 51 | Bodenplatte | PETG-Druck, 2 Teile (125 + 117 × 115 × 5 mm, Schwalbenschwanz, verklebt) | 1 | trägt Steuerbox und Waage |
 | 52 | Klebeband Display | Doppelseitiges VHB-Band (z. B. 3M), 0,5 mm, 3 mm breit | 1 | Deckglas auf dem Rand der Vertiefung |
-| 53 | Schrauben | Edelstahl M3/M4/M5 + Einschmuttern | 1 |  |
+| 51a | Gummifüße | Ø 16 × 4 mm, selbstklebend | 6 | in die Mulden der Bodenplatte |
+| 53 | Schrauben | Edelstahl M3/M4/M5 + Einschmuttern | 1 | Waage: 4 × M3 × 12 Senkkopf, 2 × M5 × 12 und 2 × M5 × 16 Zylinderkopf (M4 mit Scheibe, je nach Zelle), 1 Madenschraube M4 × 10 |

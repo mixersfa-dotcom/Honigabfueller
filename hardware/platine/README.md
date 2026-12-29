@@ -3,6 +3,8 @@
 # Steuerplatine HONIGWERK – Rev F
 
 > 🔒 **Hardware eingefroren (29.12.2026):** Platinen Rev F sind bestellt. Platine, Schaltplan, Stückliste und Bestellliste werden nicht mehr geändert, ab jetzt nur noch Software (Firmware, Windows-App). Hardware-Stand: Commit `b249492`.
+>
+> Nachtrag 29.12.2026, vom Besitzer freigegeben: Gehäuse Rev J (nur Waage und Gummifüße) und passende Wägezelle in der Geräte-Stückliste. Platine und Schaltplan bleiben unverändert.
 
 > **Stand Rev F (Hardware-Freeze, 24.12.2026): geroutet, DRC ohne Fehler (3 harmlose Wärmefallen-Warnungen). Am 28.12. auf 0805 umgestellt, neu geroutet und ein drittes Mal extern geprüft (bestellbereit, Empfehlungen umgesetzt).**
 > Bestückung **von Hand** mit Teilen von reichelt (Liste `fertigung/reichelt_bestellung.csv`); U3 AP63205, U5 NAU7802,
