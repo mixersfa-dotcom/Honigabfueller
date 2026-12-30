@@ -100,7 +100,7 @@ Status: Rev C (display Waveshare 3.5" Capacitive Touch LCD, housing flat like th
 | 47 | Housing | PETG print: control box 115 × 115 × 40 + scale base 115 × 115 × 22 | 1 | flat like the original; control box left, scale right, connectors at the rear |
 | 48 | Servo bracket | PETG print with pipe clamp on the pinch valve | 1 | flange dimensions still missing |
 | 49 | Load carrier | PETG print: bridge + cross under the weighing surface | 1 | carries the stainless steel weighing surface |
-| 50 | Weighing surface | Stainless steel cover 112 × 112, 1.5 mm, edge folded 10 mm | 1 | removable for washing |
+| 50 | Weighing surface | Stainless steel cover 112 × 112, 1.5 mm, edge folded 10 mm | 1 | removable for washing; laser-cut/bent part, files `mechanik/export/haube_*` |
 | 51 | Base plate | PETG print, 2 parts (125 + 117 × 115 × 5 mm, dovetail, glued) | 1 | carries control box and scale |
 | 52 | Display tape | Double-sided VHB tape (e.g. 3M), 0.5 mm, 3 mm wide | 1 | cover glass on the edge of the recess |
 | 51a | Rubber feet | Ø 16 × 4 mm, self-adhesive | 6 | into the recesses of the base plate |

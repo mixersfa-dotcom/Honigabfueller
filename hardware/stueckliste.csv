@@ -56,7 +56,7 @@
 47;Mechanik;Gehäuse;PETG-Druck: Steuerbox 115 × 115 × 40 + Waagen-Unterteil 115 × 115 × 22;1;drucken;"flach wie Original; Steuerbox links, Waage rechts, Anschlüsse hinten"
 48;Mechanik;Servohalter;PETG-Druck mit Rohrschelle am Quetschhahn;1;drucken;Flanschmaß fehlt noch
 49;Mechanik;Lastträger;PETG-Druck: Brücke + Kreuz unter der Wägefläche;1;drucken;trägt die Edelstahl-Wägefläche
-50;Mechanik;Wägefläche;Edelstahl-Haube 112 × 112, 1,5 mm, Rand 10 mm umgekantet;1;bestellen;abnehmbar zum Spülen
+50;Mechanik;Wägefläche;Edelstahl-Haube 112 × 112, 1,5 mm, Rand 10 mm umgekantet;1;bestellen;abnehmbar zum Spülen, Laser-/Kantteil, Dateien mechanik/export/haube_*
 51;Mechanik;Bodenplatte;PETG-Druck 2 Teile (125 + 117 × 115 × 5 mm) Schwalbenschwanz verklebt;1;drucken;trägt Steuerbox und Waage
 52;Mechanik;Klebeband Display;Doppelseitiges VHB-Band (z. B. 3M), 0,5 mm, 3 mm breit;1;bestellen;Deckglas auf dem Rand der Vertiefung
 51a;Mechanik;Gummifüße;Ø 16 × 4 mm selbstklebend;6;bestellen;in die Mulden der Bodenplatte

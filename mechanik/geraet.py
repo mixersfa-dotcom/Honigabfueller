@@ -390,6 +390,8 @@ def carrier():
     arm = PAD - 2 * PAD_T - 1.0                         # 0,5 mm Luft je Seite zum Haubenrand
     c = cq.Workplane("XY").workplane(offset=hood_in - 4).center(*PAD_C).rect(arm, 24).extrude(4)
     c = c.union(cq.Workplane("XY").workplane(offset=hood_in - 4).center(*PAD_C).rect(16, arm).extrude(4))
+    # Fase 2 mm an den Armenden: Platz für den Biegeradius der Haube
+    c = c.intersect(cq.Workplane("XY").workplane(offset=hood_in - 4).center(*PAD_C).rect(arm, arm).extrude(4).faces(">Z").edges().chamfer(2.0))
     c = c.union(cq.Workplane("XY").workplane(offset=z0).center(*STOP).rect(*COL).extrude(hood_in - z0).edges("|Z").fillet(2))
     # nur auf dem Ende der Zelle aufliegen, der Messbereich bleibt frei
     c = c.cut(cq.Workplane("XY").workplane(offset=z0 - 1).center(LC_X0 + LC_L - 24 - 10, D / 2).rect(20, 30).extrude(2))
@@ -400,17 +402,11 @@ def carrier():
 
 
 def pad():
+    """Edelstahl-Haube als echtes Kantteil (Biegeradius, offene Ecken), siehe haube.py."""
+    import haube
+    assert (haube.A, haube.H, haube.T) == (PAD, PAD_SKIRT, PAD_T)
     top = BASE_T + SC_H + LIFT + 4.0 + PAD_T
-    o = (cq.Workplane("XY").workplane(offset=top - PAD_SKIRT).center(*PAD_C).rect(PAD, PAD)
-         .extrude(PAD_SKIRT).edges("|Z").fillet(6))
-    i = (cq.Workplane("XY").workplane(offset=top - PAD_SKIRT - 1).center(*PAD_C)
-         .rect(PAD - 2 * PAD_T, PAD - 2 * PAD_T).extrude(PAD_SKIRT + 1 - PAD_T).edges("|Z").fillet(6 - PAD_T))
-    h = o.cut(i)
-    try:
-        h = h.faces(">Z").edges().fillet(1.2)
-    except Exception:
-        pass
-    return h, top
+    return haube.haube(top, PAD_C), top
 
 
 def glass(z):
